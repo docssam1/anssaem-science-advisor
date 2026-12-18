@@ -185,3 +185,14 @@
   .theater .watchrow button, .theater .watchrow select { font-size: 13px; padding-inline: 3px }
 }
 
+
+@media screen{
+ .theater .pager [data-slide]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+ .theater .pager [data-slide] span{display:none;font:680 14px/1 P,sans-serif;padding-top:4px}
+ .theater .pager #folio{font-variant-numeric:tabular-nums;letter-spacing:0}
+ .theater .pager [data-slide]:not(:disabled){background:#e5f5ed;color:#075e50;border-color:#b9dfcf}
+}
+@media screen and (min-width:980px),screen and (orientation:portrait) and (min-width:480px){
+ .theater .pager [data-slide] span{display:inline}
+ .theater .pager [data-slide]{padding-inline:11px}
+}

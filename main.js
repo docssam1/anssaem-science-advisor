@@ -167,34 +167,69 @@ let theaterStop=null;
 function video(i){
  stopSpeech();if(ticker)clock();
  const src=BOOK[g].videos[i],list=rounds()[i],mem='movie-'+g+'-'+i;
- const back=saved[mem]||{idx:0,t:0};let at=['solve','exam'].includes(mode)&&r===i?q:back.idx,zoom=100;
+ const times=BOOK[g].chapters[i],stamp=j=>mm(Math.floor(times[j]));
+ const direct=['solve','exam'].includes(mode)&&r===i;
+ const indexAt=t=>{
+  let j=times.length-1;while(j>0&&times[j]>t+.001)j--;return j
+ };
+ const resume=Number(saved[mem]?.t)||0;
+ let pending=direct?times[q]:resume,at=direct?q:indexAt(resume),zoom=100;
  modal.classList.add('theater');
  modal.innerHTML=`<div class="filmhead"><div><small>${g}학년</small>　실전 모의고사 ${i+1}회 <span>풀이 강의</span></div>${btn('닫기 ×','close','plain')}</div>
- <div class="cinema"><section class="manuscript"><div class="pager"><button data-slide="-1" aria-label="이전 문항">‹</button><select id="folio" aria-label="문항 번호">${list.map(z=>`<option value="${z.n-1}">${z.n}번 · ${z.n<=20?'객관식':'서술형'}</option>`).join('')}</select><button data-slide="1" aria-label="다음 문항">›</button><button data-zoom="-1" aria-label="축소">−</button><output>100%</output><button data-zoom="1" aria-label="확대">＋</button></div>
+ <div class="cinema"><section class="manuscript"><div class="pager"><button data-slide="-1" aria-label="이전 문항 풀이로 이동" title="이전 문항">‹<span>이전</span></button><select id="folio" aria-label="문항 번호와 시작 시간">${list.map(z=>`<option value="${z.n-1}">${z.n}번 · ${stamp(z.n-1)}</option>`).join('')}</select><button data-slide="1" aria-label="다음 문항 풀이로 이동" title="다음 문항"><span>다음</span>›</button><button data-zoom="-1" aria-label="축소">−</button><output>100%</output><button data-zoom="1" aria-label="확대">＋</button></div>
  <div id="leaf" tabindex="0" aria-label="시험지 보기"><img id="paperleaf"></div></section>
  <section class="watch"><video controls playsinline preload="metadata" src="${esc(src)}"></video>
  <div class="watchrow"><button id="rewind">↶ 10초</button><select aria-label="강의 속도" id="rate">${[.75,1,1.25,1.5,1.75,2].map(t=>`<option value="${t}" ${t===1?'selected':''}>${t}배속</option>`).join('')}</select><button id="ffwd">10초 ↷</button></div>
  <div id="videoMsg" role="status"></div>
- <section class="sheetnav"><b>시험지 문항 선택</b><div>${list.map((z,j)=>`<button data-sheet="${j}">${z.n}</button>`).join('')}</div><p id="under"></p></section>
+ <section class="sheetnav"><b>시험지 문항 선택</b><div>${list.map((z,j)=>`<button data-sheet="${j}" title="${z.n}번 풀이 · ${stamp(j)}">${z.n}</button>`).join('')}</div><p id="under"></p></section>
  <div class="links">${link('강의 새 창',src)+link('강의 목록',BOOK[g].qr[0])}</div>
  </section></div>`;
  modal.showModal();const v=$('video'),leaf=$('#leaf'),img=$('#paperleaf'),f=$('#folio');
- function page(j){
+ function displayPage(j){
   at=Math.max(0,Math.min(23,j));f.value=at;let z=list[at];img.alt=z.alt;img.src=pic(z);leaf.scrollTo(0,0);
   $$('[data-sheet]').forEach((b,k)=>{b.classList.toggle('selected',k===at);b.setAttribute('aria-current',String(k===at))});
-  $('#under').textContent=z.n+'번　'+z.topics.join(' · ');
+  $('#under').textContent=z.n+'번　'+z.topics.join(' · ')+'　·　'+stamp(at);
   $$('[data-slide]')[0].disabled=!at;$$('[data-slide]')[1].disabled=at===23
+ }
+ // Store only the latest navigation request while the browser reads metadata.
+ function applyPending(){
+  if(pending===null||!v.readyState)return;
+  const target=pending;
+  if(Number.isFinite(v.duration)&&target>=v.duration){
+   pending=null;displayPage(0);v.currentTime=0;return
+  }
+  pending=null;
+  if(target!==v.currentTime)v.currentTime=target
+ }
+ function page(j){
+  displayPage(j);pending=times[at];applyPending()
+ }
+ // Playback and native seeking move the sheet without seeking back into the movie.
+ function follow(){
+  if(pending!==null||v.seeking||!v.readyState)return;
+  const next=indexAt(v.currentTime);
+  if(next!==at)displayPage(next)
  }
  f.onchange=()=>page(+f.value);$$('[data-sheet]').forEach(b=>b.onclick=()=>page(+b.dataset.sheet));$$('[data-slide]').forEach(b=>b.onclick=()=>page(at+(+b.dataset.slide)));
  $$('[data-zoom]').forEach(b=>b.onclick=()=>{zoom=Math.min(275,Math.max(75,zoom+25*b.dataset.zoom));img.style.width=zoom+'%';$('.pager output').textContent=zoom+'%'});
- $('#rewind').onclick=()=>v.currentTime=Math.max(0,v.currentTime-10);$('#ffwd').onclick=()=>v.currentTime+=10;$('#rate').onchange=e=>v.playbackRate=+e.target.value;
- function record(){saved[mem]={idx:at,t:v.ended?0:v.currentTime||back.t||0};save()}
- v.onloadedmetadata=()=>{if(back.t>4&&back.t<v.duration-3)v.currentTime=back.t};
+ function move(seconds){
+  const next=Math.max(0,Math.min((pending??v.currentTime)+seconds,Number.isFinite(v.duration)?v.duration-.01:Infinity));
+  pending=next;displayPage(indexAt(next));applyPending()
+ }
+ $('#rewind').onclick=()=>move(-10);$('#ffwd').onclick=()=>move(10);$('#rate').onchange=e=>v.playbackRate=+e.target.value;
+ function record(){
+  const t=v.ended?0:pending??v.currentTime;
+  saved[mem]={idx:indexAt(t),t};save()
+ }
+ v.onloadedmetadata=applyPending;
+ v.ontimeupdate=v.onseeked=follow;
+ v.onended=record;
+ window.addEventListener('pagehide',record);
  v.onpause=record;v.onerror=()=>{$('#videoMsg').textContent='재생이 멈추면 강의 목록에서 해당 회차를 선택하세요.'};
  const keyboard=e=>{if(e.target.matches('video,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();page(at+(e.key==='ArrowLeft'?-1:1))}};
  modal.addEventListener('keydown',keyboard);
- theaterStop=()=>{record();v.onpause=v.onerror=null;modal.removeEventListener('keydown',keyboard);modal.classList.remove('theater');theaterStop=null};
- page(at);v.play().catch(()=>{})
+ theaterStop=()=>{record();v.onpause=v.onerror=v.onloadedmetadata=v.ontimeupdate=v.onseeked=v.onended=null;window.removeEventListener('pagehide',record);modal.removeEventListener('keydown',keyboard);modal.classList.remove('theater');theaterStop=null};
+ displayPage(at);applyPending();v.play().catch(()=>{})
 }
 
 const variant=(z,grade=g)=>VARIANTS[grade+'-'+z.id];
