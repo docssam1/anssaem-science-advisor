@@ -54,7 +54,7 @@ function exam(i,keep=false){
  let s=state(),z=data()[i],resume=ticker&&Math.floor(i/20)===Math.floor(q/20);q=i;s.last=i;save();
  const grid=(from,to)=>data().slice(from,to).map((a,x)=>btn(x+from+1,'jump',(q===x+from?'current ':'')+(answered(s,x+from)?'filled':''),x+from)).join('');
  render('exam',`<div class="examtop"><div>${btn('← 목록','home','back')}<strong>${g}학년 · 실전 모의고사 ${r+1}회</strong></div><div class="timer"><b>${q>=20?2:1}교시</b><span id="clock">${mm(m())}</span><button class="plain" id="tick" data-go="clock">${m()?'시간 재기':'시간 초기화'}</button></div></div>
- <div class="testgrid"><section class="sheet"><div class="qtools"><small>${q>=20?'서술형':'객관식'}　${i+1} / 24</small><div class="row">${btn('풀이 강의','video','text',r)+btn('유사문제','twin','soft',i)+btn('답안 입력','all','plain mobileAns')}</div></div>
+ <div class="testgrid"><section class="sheet"><div class="qtools"><small>${q>=20?'서술형':'객관식'}　${i+1} / 24</small><div class="row">${btn('풀이 강의','video','text',r)+btn(bankItems([i],true).length?'유사문제':'다시 연습','twin','soft',i)+btn('답안 입력','all','plain mobileAns')}</div></div>
  <button class="qimage" aria-label="문제 확대" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button>
  <div class="response">${q<20?`<div class="choices">${[1,2,3,4,5].map(v=>btn(v+'번','answer',+s.a[q]===v?'selected':'',v)).join('')}</div>`:written(s,i)}</div>
  <div class="row between">${q?btn('← 이전','jump','plain',q-1):'<span></span>'}${q<23?btn(q===19?'2교시로 →':'다음 문항 →','jump','primary',q+1):btn('채점·진단','submit','primary')}</div></section>
@@ -74,7 +74,7 @@ function solve(i){
  q=i;let z=data()[i],s=state();
  render('solve',`<div class="examtop">${btn('← 진단지','result','back')}<strong>${g}학년　${r+1}회　${i+1}번</strong><div class="row">${i?btn('이전','solve','plain',i-1):''}${i<23?btn('다음','solve','soft',i+1):''}</div></div>
  <div class="split"><section class="sheet"><h3>문제</h3><button class="qimage" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button>${q>=20?written(s,q):`<div class="myans"><b>나의 답</b><p>${esc(s.a[q]||'미입력')}</p></div>`}</section><section class="sheet"><div class="sectionhead"><h3>${q<20?'정답 '+(z.accept||[z.a]).join('·')+'번 · 해설':'모범답안과 해설'}</h3>${btn('▷ '+(r+1)+'회 강의','video','soft',r)}</div>${z.notice||z.correction?`<p class="notice">${z.notice||z.correction}</p>`:''}<button class="qimage" aria-label="해설 확대" data-go="zoomA"><img class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button>${q>=20?`<div id="checklist"></div><div class="row self">${btn('다시 공부하기','check','plain','again')+btn('근거까지 맞음','check','plain','ok')}</div>`:''}
- <div class="pair row">${btn('풀이 듣기','read','plain')+btn('이 문항 유사문제','twin','primary',i)}</div>
+ <div class="pair row">${btn('풀이 듣기','read','plain')+btn(bankLabel(i,'이 문항 유사문제'),'twin','primary',i)}</div>
  ${z.topics.map(t=>`<div class="nextlearn"><small>${t}</small><h3>${U(t).title}</h3><div class="row">${btn('개념 실험실','lesson','soft',t)+btn('단원 연습','similar','plain',t)}</div></div>`).join('')}</section></div>`);
  if(i>=20){attach(s,i);mark()}
 }
@@ -250,7 +250,7 @@ function practice(){
  const nav=`<div class="examtop">${btn('← '+({solve:'문항 해설',result:'진단지',exam:'시험지',review:'오답 노트',home:'모의고사'}[origin]||'개념 목록'),'return','back')}<strong>${g}학년　${a.uid?'유사문제':'단원 연습'}</strong><b>${item+1} / ${quiz.length}</b></div>`;
  const essay=`<label>나의 풀이<textarea maxlength="3000" rows="6" placeholder="주장을 뒷받침하는 까닭을 적으세요.">${esc(a.draft||'')}</textarea></label>${choice?'':btn('모범답안과 비교','compare','primary full')}`;
  const options=`<div class="options">${a.choices.map((s,i)=>btn('<i>'+(i+1)+'</i>'+esc(s),'pick',choice?(a.a===i+1?'good':choice===i+1?'bad':''):'',i+1)).join('')}</div>`;
- render('practice',nav+`<section class="practice"><small>${a.from?a.from+' · 유사문제 '+(a.b+1)+'　/　':''}${a.u}</small><h2>${esc(a.q)}</h2>${open?essay:options}
+ render('practice',nav+`<section class="practice"><small>${a.from?a.from+' · 유사문제 '+(a.b+1)+(saved.drilled?.[a.uid]&&!choice?' · 다시 풀기':'')+'　/　':''}${a.u}</small><h2>${esc(a.q)}</h2>${open?essay:options}
  ${choice?`<div class="why"><h3>${open?'모범답안':choice===a.a?'정답입니다.':'정답은 '+a.a+'번입니다.'}</h3>
  ${open?`<p>${esc(a.example)}</p><h3>채점 기준</h3>${a.criteria.map(t=>`<label><input type="checkbox"> ${esc(t)}</label>`).join('')}`:''}<p>${esc(a.why)}</p>${btn('▷ 풀이 듣기','read','plain')}</div>
  <div class="row between">${btn('개념 다시 보기','replay','plain',a.u)+btn(item===quiz.length-1?'결과 보기':'다음 문제 →','proceed','primary')}</div>`:''}</section>`,!choice);
@@ -267,6 +267,9 @@ function proceed(){
 
 const allIds=()=>data().map((_,i)=>i);
 const wrongIds=()=>data().flatMap((z,i)=>(i<20?answered(state(),i)&&!right(state(),z,i):state().checks[i]==='again')?[i]:[]);
+function bankLabel(i,label){
+ return bankItems([i],true).length?label:'푼 문제 다시 보기'
+}
 const bankHidden=()=>saved.hideSolved!==false;
 function bankItems(ids,filter=bankHidden()){
  const list=[];
@@ -294,14 +297,14 @@ function bankPanel(){
  const rows=ids=>ids.map(i=>{
   const z=data()[i],left=bankItems([i]),b=left[0],a=variant(z);
   if(!b)return '';
-  return `<div class="simline"><b>${i+1}번</b><div><strong>${esc(a.skill)}</strong><small>${esc(z.area)} · ${esc(a.process)}　${left.length}문제</small></div><div class="bankActions">${btn('해설','solve','text',i)}${btn('풀기 ›','twin','soft',i)}</div></div>`
+  return `<div class="simline"><b>${i+1}번</b><div><strong>${esc(a.skill)}</strong><small>${esc(z.area)} · ${esc(a.process)}　${left.length}문제${bankHidden()?'':' (푼 문제 '+(2-bankItems([i],true).length)+'개)'}</small></div><div class="bankActions">${btn('해설','solve','text',i)}${btn('풀기 ›','twin','soft',i)}</div></div>`
  }).join('');
  const others=allIds().filter(i=>!wrong.includes(i));
  let preview=bankItems(wrong)[0];
  return `<div class="studyhead"><h2>새로운 문제로 더 공부하기</h2>
  <label class="hidecheck"><input type="checkbox" id="hideSolved" ${bankHidden()?'checked':''}>이미 푼 문제 숨기기</label></div>
  ${wrong.length?`<div class="bankstart"><div><strong>틀린 문제 ${wrong.length}개</strong><span>　유사문제 ${count}개</span></div>${count?btn(bankHidden()?'오답 유사문제 풀기 →':'오답 유사문제 다시 풀기 →','weak','primary'):'<strong>복습 완료 ✓</strong>'}</div>
- ${preview?`<div class="peek"><b>${preview.from} 유사문제</b><p>${esc(preview.q)}</p>${btn('이 문제부터 풀기 ›','twin','text',preview.idx)}</div>`:'<p class="bankdone">틀린 문항에 연결된 문제를 모두 풀었습니다.</p>'}
+ ${preview?`<div class="peek"><b>${preview.from} 유사문제</b><p>${esc(preview.q)}</p>${btn('이 문제부터 풀기 ›','twin','text',preview.idx)}</div>`:'<p class="bankdone finished">틀린 문항에 연결된 문제를 모두 풀었습니다.</p>'}
  ${rows(wrong)}`:`<p class="bankdone">${data().slice(0,20).every((z,i)=>!answered(s,i))?'채점한 객관식 답안이 없습니다.':'현재 오답으로 표시된 문항이 없습니다.'}</p>`}
  <details class="morebank" ${wrong.length?'':'open'}><summary>${wrong.length?'다른 문항의 유사문제':'문항별 유사문제'}　${all-count}개</summary>
  ${all?btn('이번 회차 유사문제 '+all+'개 풀기','similarAll','soft'):''}
