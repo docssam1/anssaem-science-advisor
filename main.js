@@ -5,10 +5,10 @@ let saved={},persist=true;
 try{saved=JSON.parse(localStorage.getItem('sts-advisor-1')||'{}')}catch{persist=false}
 let g=+saved.grade||3,r=0,q=0,mode='',ticker=null,dispose=null,seq=null,unit='',item=0,choice=0,quiz=[],origin='';
 const rounds=()=>BOOK[g].rounds, data=()=>rounds()[r], key=()=>g+'-'+r, photoId=j=>key()+'-'+j;
-const state=()=>(saved[key()]??={a:{},checks:{},time:[3000,3000],last:0}), answered=(s,i)=>!!String(s.a[i]||'').trim(), right=(s,z,i)=>+s.a[i]===z.a, count=s=>Array.from({length:24},(_,i)=>answered(s,i)).filter(Boolean).length;
+const state=()=>(saved[key()]??={a:{},checks:{},time:[3000,3000],last:0}), answered=(s,i)=>!!String(s.a[i]||'').trim(), right=(s,z,i)=>(z.accept||[z.a]).includes(+s.a[i]), count=s=>Array.from({length:24},(_,i)=>answered(s,i)).filter(Boolean).length;
 function save(){saved.grade=g;try{localStorage.setItem('sts-advisor-1',JSON.stringify(saved))}catch{if(persist)note('이 브라우저에서는 학습 기록을 저장할 수 없습니다.');persist=false}}
 function note(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>$('#toast').hidden=true,3000)}
-const pic=(z,a='q')=>window.MEDIA?.[g+'/'+z.id+a]||'papers/'+g+'/'+z.id+a+'.webp';
+const pic=(z,a='q')=>window.MEDIA?.[g+'/'+z.id+a]||'papers/'+g+'/'+z.id+a+'.webp?v=3';
 const btn=(label,go,cl='',v='')=>`<button class="${cl}" data-go="${go}" data-v="${esc(v)}">${label}</button>`;
 const link=(label,url)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} <span>↗</span></a>`;
 const m=()=>state().time[+(q>=20)], mm=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
@@ -16,28 +16,23 @@ const title=(t,l='')=>`<div class="title"><div><small>${g}학년${l?'　/　'+l:
 const links=()=>`<div class="links">${link('동영상 강의',BOOK[g].qr[0])}${link('정답 및 해설 PDF',BOOK[g].qr[1])}</div>`;
 const units=()=>[...new Set(rounds().flat().flatMap(z=>z.topics))], U=u=>LESSONS[u];
 const pathName={home:'home',exam:'home',result:'review',solve:'review',learn:'learn',lesson:'learn',practice:'learn',guide:'guide',review:'review'};
-function stop(){if(ticker){clearInterval(ticker);ticker=null;save()}if(dispose){dispose();dispose=null}if(seq){clearTimeout(seq);seq=null}}
+function stop(){stopSpeech();if(ticker){clearInterval(ticker);ticker=null;save()}if(dispose){dispose();dispose=null}if(seq){clearTimeout(seq);seq=null}}
 function render(page,html,scroll=true){
  stop();mode=page;main.innerHTML=html;document.body.dataset.page=page;
  $$('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===pathName[page])));
  $('#grade').value=g;if(scroll)window.scrollTo(0,0)
 }
 function ask(message,go,yes='확인'){modal.innerHTML=`<h2>${message}</h2><div class="row">${btn('돌아가기','close','plain')+btn(yes,go,'primary')}</div>`;modal.showModal()}
-function video(i){
- const src=BOOK[g].videos[i];
- modal.innerHTML=`<div class="sectionhead"><h2>${g}학년 · ${i+1}회 풀이 강의</h2>${btn('닫기','close','plain')}</div><video controls playsinline preload="metadata" src="${esc(src)}"></video><p id="videoMsg"></p><div class="links">${link('강의 새 창에서 열기',src)+link('교재 강의 목록',BOOK[g].qr[0])}</div>`;
- modal.showModal();let v=$('video');v.onerror=()=>{$('#videoMsg').textContent='이 창에서 재생되지 않으면 교재 강의 목록을 열어 주세요.'};v.play().catch(()=>{});
-}
 function home(){
  const active=rounds().findIndex((set,i)=>!saved[g+'-'+i]?.done);
  const cards=rounds().map((set,i)=>{
  let s=saved[g+'-'+i],n=s?count(s):0;
- return `<article class="paperRow round${i}"><div class="book"><b>과학</b><i></i><strong>${i+1}회</strong></div><div class="paperName"><h3>실전 모의고사 ${i+1}회</h3><p>${s?.done?'객관식 '+set.slice(0,20).filter((z,j)=>right(s,z,j)).length+'개 정답':n?n+' / 24문항 입력':'객관식 20문항 · 서술형 4문항'}</p></div><div class="row">${btn('인쇄','print','text',i)}${btn('▷ 풀이 강의','video','plain',i)}${btn(s?.done?'결과 보기':n?'이어서 풀기':'시작하기','enter',i===active?'primary':'soft',i)}</div></article>`}).join('');
+ return `<article class="paperRow round${i}"><div class="book"><b>과학</b><i></i><strong>${i+1}회</strong></div><div class="paperName"><h3>실전 모의고사 ${i+1}회</h3><p>${s?.done?'객관식 '+set.slice(0,20).filter((z,j)=>right(s,z,j)).length+'개 정답':n?n+' / 24문항 입력':'객관식 20문항 · 서술형 4문항'}</p></div><div class="row">${btn('인쇄','print','text',i)}${btn('▷ 풀이 강의','video','plain',i)}${btn(s?.done?'진단지':'채점·진단','diagnose','soft',i)}${btn(s?.done?'해설 보기':n?'이어서 풀기':'시작하기',s?.done?'answers':'enter',i===active?'primary':'plain',i)}</div></article>`}).join('');
  const first=units().find(u=>U(u).type)||units()[0];
  render('home',`<section class="hero"><div class="art">${studio(0)}</div><div class="intro"><small>안쌤의 전국 초등 과학</small><h1>창의사고력대회<br><em>어드바이저</em></h1><p>나의 학년을 선택하세요.</p><div class="grades">${Object.keys(BOOK).map(a=>btn(a+'학년','grade',+a===g?'selected':'',a)).join('')}</div></div></section>
  <div class="homegrid"><section><div class="sectionhead"><h2>${g}학년 실전 모의고사</h2><span>교시별 50분</span></div>${cards}<div class="subline"><strong>교재 QR 자료</strong>${links()}</div></section>
  <aside><div class="sectionhead"><h2>오늘의 탐구</h2>${btn('전체 보기 ›','learn','text')}</div><button class="tease" data-go="lesson" data-v="${first}"><div id="preview"></div><span>${first}</span><strong>${U(first).title} <b>→</b></strong></button></aside></div>`);
- const el=$('#preview');if(U(first).type){dispose=runExperiment(el,U(first).type);el.inert=true}
+ const el=$('#preview');if(U(first).type){const stopPreview=showModel(el,U(first).type),endFace=faceRun($('.art .stage'),null,'');dispose=()=>{stopPreview?.();endFace()};el.inert=true}
  if(!persist)note('현재 창을 닫으면 학습 기록이 사라질 수 있습니다.')
 }
 function clock(){
@@ -59,27 +54,17 @@ function exam(i,keep=false){
  let s=state(),z=data()[i],resume=ticker&&Math.floor(i/20)===Math.floor(q/20);q=i;s.last=i;save();
  const grid=(from,to)=>data().slice(from,to).map((a,x)=>btn(x+from+1,'jump',(q===x+from?'current ':'')+(answered(s,x+from)?'filled':''),x+from)).join('');
  render('exam',`<div class="examtop"><div>${btn('← 목록','home','back')}<strong>${g}학년 · 실전 모의고사 ${r+1}회</strong></div><div class="timer"><b>${q>=20?2:1}교시</b><span id="clock">${mm(m())}</span><button class="plain" id="tick" data-go="clock">${m()?'시간 재기':'시간 초기화'}</button></div></div>
- <div class="testgrid"><section class="sheet"><div class="qtools"><small>${q>=20?'서술형':'객관식'}　${i+1} / 24</small>${btn('문제 확대','zoom','text')}</div>
+ <div class="testgrid"><section class="sheet"><div class="qtools"><small>${q>=20?'서술형':'객관식'}　${i+1} / 24</small><div class="row">${btn('풀이 강의','video','text',r)+btn('유사문제','twin','soft',i)+btn('답안 입력','all','plain mobileAns')}</div></div>
  <button class="qimage" aria-label="문제 확대" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button>
  <div class="response">${q<20?`<div class="choices">${[1,2,3,4,5].map(v=>btn(v+'번','answer',+s.a[q]===v?'selected':'',v)).join('')}</div>`:written(s,i)}</div>
- <div class="row between">${q?btn('← 이전','jump','plain',q-1):'<span></span>'}${q<23?btn(q===19?'2교시로 →':'다음 문항 →','jump','primary',q+1):btn('채점하기','submit','primary')}</div></section>
- <aside class="omr"><div class="sectionhead"><h2>답안지</h2><span id="counter">${count(s)} / 24</span></div><b>1교시　객관식</b><div class="numbers">${grid(0,20)}</div><b>2교시　서술형 · 사진 또는 글</b><div class="numbers">${grid(20,24)}</div>${btn('전체 답안 입력','all','soft full')+btn('채점하기','submit','primary full')}</aside></div>`,!keep);
+ <div class="row between">${q?btn('← 이전','jump','plain',q-1):'<span></span>'}${q<23?btn(q===19?'2교시로 →':'다음 문항 →','jump','primary',q+1):btn('채점·진단','submit','primary')}</div></section>
+ <aside class="omr"><div class="sectionhead"><h2>답안지</h2><span id="counter">${count(s)} / 24</span></div><b>1교시　객관식</b><div class="numbers">${grid(0,20)}</div><b>2교시　서술형 · 사진 또는 글</b><div class="numbers">${grid(20,24)}</div>${btn('전체 답안 입력','all','soft full')+btn('채점·진단','submit','primary full')}</aside></div>`,!keep);
  if(resume)clock();if(q>=20)attach(s,i)
 }
 function allAnswers(){
- let s=state();modal.innerHTML=`<div class="sectionhead"><h2>전체 답안 입력</h2>${btn('닫기','close','plain')}</div><div class="allgrid">${data().slice(0,20).map((z,i)=>`<div class="one"><b>${i+1}</b>${[1,2,3,4,5].map(v=>btn(v,'fill',+s.a[i]===v?'selected':'',i+','+v)).join('')}</div>`).join('')}</div><div class="row end">${btn('서술형 입력','jump','soft',20)+btn('채점하기','submit','primary')}</div>`;modal.showModal()
+ let s=state();modal.innerHTML=`<div class="sectionhead"><h2>전체 답안 입력</h2>${btn('닫기','close','plain')}</div><div class="allgrid">${data().slice(0,20).map((z,i)=>`<div class="one"><b>${i+1}</b>${[1,2,3,4,5].map(v=>btn(v,'fill',+s.a[i]===v?'selected':'',i+','+v)).join('')}</div>`).join('')}</div><div class="row end allfoot"><span id="answerCount">${Object.keys(s.a).filter(j=>+j<20&&answered(s,j)).length} / 20</span>${btn('서술형 입력','jump','soft',20)+btn('채점·진단','submit','primary')}</div>`;modal.showModal()
 }
 
-function result(){
- const s=state(),qs=data(),mc=qs.slice(0,20),n=mc.filter((z,i)=>right(s,z,i)).length,bad=mc.filter((z,i)=>!right(s,z,i)),areas=[...new Set(mc.map(z=>z.area))];
- const weak=[...new Set([...bad,...qs.slice(20).filter((z,i)=>s.checks[i+20]==='again')].flatMap(z=>z.topics))],written=qs.slice(20).filter((z,i)=>s.checks[i+20]==='ok').length;
- render('result',title('학습 분석지','실전 모의고사 '+(r+1)+'회')+`<div class="score"><div class="total"><small>객관식 정답</small><div><strong>${n}</strong> / 20</div><p>서술형 스스로 확인　${written} / 4</p></div><div class="chart"><h3>영역별 객관식 정답</h3>${areas.map(a=>{let t=mc.filter(z=>z.area===a).length,c=mc.filter((z,i)=>z.area===a&&right(s,z,i)).length;return `<div class="bar"><b>${a}</b><i><span style="width:${100*c/t}%"></span></i><strong>${c} / ${t}</strong></div>`}).join('')}</div></div>
- <div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('▷ 풀이 강의','video','soft',r)+btn('분석지 인쇄','reportprint','plain')}</div></div><div class="reviewnums">${qs.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(s.checks[i]==='ok'?'확인':s.checks[i]==='again'?'복습':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
- <div class="sectionhead"><h2>서술형 채점 근거</h2><span>그림과 열린 답은 직접 확인</span></div>
- <div class="essayrows">${qs.slice(20).map((z,h)=>{const j=h+20,criteria=checkWriting(g,z.id,s.a[j]||''),found=criteria.filter(t=>t.status==='found').length;return btn('<b>'+z.n+'번</b> '+(s.checks[j]==='ok'?'확인 완료':s.checks[j]==='again'?'다시 공부하기':answered(s,j)?'근거 '+found+'개 감지 · '+(criteria.length-found)+'개 확인 필요':'답안 확인')+'　›','solve','',j)}).join('')}</div>
- <div class="sectionhead"><h2>${weak.length?'다시 살펴볼 단원':'개념 더 알아보기'}</h2>${btn('유사문제 풀기','weak','primary')}</div>
- <div class="rows">${(weak.length?weak:units()).map(u=>`<div><strong>${u}</strong><span>${[...bad,...qs.slice(20).filter((z,i)=>s.checks[i+20]==='again')].filter(z=>z.topics.includes(u)).map(z=>z.n+'번').join(' · ')}</span>${btn('개념 보기 ›','lesson','text',u)}</div>`).join('')}</div><div class="subline">${btn('다시 풀기','reset','plain')+links()}</div>`)
-}
 function mark(){
  let review=checkWriting(g,data()[q].id,state().a[q]||'');
  $('#checklist').innerHTML='<h3>서술형 채점 근거</h3><p>인식한 글과 그림을 모범답안에 비춰 마지막으로 확인하세요.</p>'+review.map(t=>`<section><b class="${t.status}">${t.status==='found'?'근거 감지':'확인 필요'}</b> ${esc(t.label)}<p>${esc(t.proof)}</p></section>`).join('');
@@ -87,49 +72,328 @@ function mark(){
 }
 function solve(i){
  q=i;let z=data()[i],s=state();
- render('solve',`<div class="examtop">${btn('← 분석지','result','back')}<strong>${g}학년　${r+1}회　${i+1}번</strong><div class="row">${i?btn('이전','solve','plain',i-1):''}${i<23?btn('다음','solve','soft',i+1):''}</div></div>
- <div class="split"><section class="sheet"><h3>문제</h3><button class="qimage" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button>${q>=20?written(s,q):`<div class="myans"><b>나의 답</b><p>${esc(s.a[q]||'미입력')}</p></div>`}</section><section class="sheet"><div class="sectionhead"><h3>${q<20?'정답 '+z.a+'번 · 해설':'모범답안과 해설'}</h3>${btn('▷ '+(r+1)+'회 강의','video','soft',r)}</div><button class="qimage" aria-label="해설 확대" data-go="zoomA"><img class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button>${q>=20?`<div id="checklist"></div><div class="row self">${btn('다시 공부하기','check','plain','again')+btn('근거까지 맞음','check','plain','ok')}</div>`:''}
- ${z.topics.map(t=>`<div class="nextlearn"><small>${t}</small><h3>${U(t).title}</h3><div class="row">${btn('개념 실험실','lesson','soft',t)+btn('유사문제','similar','primary',t)}</div></div>`).join('')}</section></div>`);
+ render('solve',`<div class="examtop">${btn('← 진단지','result','back')}<strong>${g}학년　${r+1}회　${i+1}번</strong><div class="row">${i?btn('이전','solve','plain',i-1):''}${i<23?btn('다음','solve','soft',i+1):''}</div></div>
+ <div class="split"><section class="sheet"><h3>문제</h3><button class="qimage" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button>${q>=20?written(s,q):`<div class="myans"><b>나의 답</b><p>${esc(s.a[q]||'미입력')}</p></div>`}</section><section class="sheet"><div class="sectionhead"><h3>${q<20?'정답 '+(z.accept||[z.a]).join('·')+'번 · 해설':'모범답안과 해설'}</h3>${btn('▷ '+(r+1)+'회 강의','video','soft',r)}</div>${z.notice||z.correction?`<p class="notice">${z.notice||z.correction}</p>`:''}<button class="qimage" aria-label="해설 확대" data-go="zoomA"><img class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button>${q>=20?`<div id="checklist"></div><div class="row self">${btn('다시 공부하기','check','plain','again')+btn('근거까지 맞음','check','plain','ok')}</div>`:''}
+ <div class="pair row">${btn('풀이 듣기','read','plain')+btn('이 문항 유사문제','twin','primary',i)}</div>
+ ${z.topics.map(t=>`<div class="nextlearn"><small>${t}</small><h3>${U(t).title}</h3><div class="row">${btn('개념 실험실','lesson','soft',t)+btn('단원 연습','similar','plain',t)}</div></div>`).join('')}</section></div>`);
  if(i>=20){attach(s,i);mark()}
 }
 function review(){
  let sets=rounds().map((qs,i)=>({qs,i,s:saved[g+'-'+i]})).filter(t=>t.s?.done);
  render('review',title('오답 노트')+(sets.length?sets.map(({qs,i,s})=>{
  let wrong=qs.filter((z,j)=>j>=20?s.checks[j]!=='ok':!right(s,z,j));
- return `<div class="sectionhead"><h2>실전 모의고사 ${i+1}회</h2>${btn('분석지','enter','soft',i)}</div><div class="rows">${wrong.map(z=>`<div><strong>${z.n}번　${z.topics[0]}</strong><span>${z.n>20?'서술형':s.a[z.n-1]?'오답':'미입력'}</span>${btn('해설 보기 ›','reviewq','text',i+','+(z.n-1))}</div>`).join('')||'<p>모든 문항을 확인했습니다.</p>'}</div>`}).join(''):'<section class="blank"><h2>첫 모의고사를 풀어 볼까요?</h2><p>채점을 마치면 틀린 문항과 서술형 답안을 이곳에서 다시 볼 수 있습니다.</p>'+btn('모의고사 선택','home','primary')+'</section>'))
+ return `<div class="sectionhead"><h2>실전 모의고사 ${i+1}회</h2>${btn('진단지','enter','soft',i)}</div><div class="rows">${wrong.map(z=>`<div><strong>${z.n}번　${z.topics[0]}</strong><span>${z.n>20?'서술형':s.a[z.n-1]?'오답':'미입력'}</span>${btn('해설 보기 ›','reviewq','text',i+','+(z.n-1))}</div>`).join('')||'<p>모든 문항을 확인했습니다.</p>'}</div>`}).join(''):'<section class="blank"><h2>첫 모의고사를 풀어 볼까요?</h2><p>채점을 마치면 틀린 문항과 서술형 답안을 이곳에서 다시 볼 수 있습니다.</p>'+btn('모의고사 선택','home','primary')+'</section>'))
 }
 function learn(){
- render('learn',title('개념 실험실')+`<div class="directory">${[...new Set([...units(),...Object.keys(LESSONS).filter(k=>LESSONS[k].extra)])].map((u,i)=>`<button data-go="lesson" data-v="${u}"><small>${String(i+1).padStart(2,'0')}　${u}</small><strong>${U(u).title}</strong><div>${U(u).type?'움직이는 실험':'탐구 노트'}　·　유사문제 ${U(u).items.length}개 <b>→</b></div></button>`).join('')}</div>`)
-}
-function lesson(u){
- unit=u;let l=U(u),variant=Object.keys(LESSONS).indexOf(u)%3;
- render('lesson',`<div class="examtop">${btn('← '+(origin==='solve'?'문항 해설':origin==='result'?'분석지':'개념 목록'),'return','back')}<strong>${g}학년　/　${u}</strong>${btn('유사문제 →','similar','primary',u)}</div><h1 class="lessonTitle">${l.title}</h1>
- <div class="lesson"><div><div id="demo"><div class="movie">${studio(variant,l.hook)}</div></div><div class="subline" id="movietools">${btn('일시 정지','pause','plain')+btn(l.type?'바로 실험하기 →':'개념 펼치기 →','skip','soft')}</div></div><div id="steps"><small>안쌤의 탐구 질문</small><h2>먼저 결과를 예상해 볼까요?</h2><p>예상한 결과와 그 까닭을 한 문장으로 말한 뒤, 관찰한 내용과 비교하세요.</p></div></div>`);
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('.stage').classList.add('paused');$('#movietools button').textContent='재생'}else seq=setTimeout(openLab,5200)
-}
-function openLab(){
- clearTimeout(seq);seq=null;const l=U(unit);
- $('#steps').innerHTML=`<small>핵심 개념</small>${l.concept.map((a,j)=>`<section><b>${['01　원리','02　관찰','03　한 걸음 더'][j]}</b><p>${a}</p></section>`).join('')}${btn('유사문제 풀기 →','similar','primary',unit)}`;
- $('#movietools').innerHTML=btn('도입 다시 보기','replay','plain')+btn('다른 개념','learn','text');
- if(l.type){$('#demo').innerHTML='';dispose=runExperiment($('#demo'),l.type)}else{$('.movie').classList.add('end');$('.speech').textContent=l.title;$('.stage').classList.add('paused')}
+ render('learn',title('개념 실험실')+`<div class="directory">${[...new Set([...units(),...Object.keys(LESSONS).filter(k=>LESSONS[k].extra)])].map((u,i)=>`<button data-go="lesson" data-v="${u}"><small>${String(i+1).padStart(2,'0')}　${u}</small><strong>${U(u).title}</strong><div>${U(u).type?'3D 실험':'탐구 노트'}　·　단원 연습 ${U(u).items.length}개 <b>→</b></div></button>`).join('')}</div>`)
 }
 function startQuiz(us){
  quiz=[...new Set(us)].flatMap(t=>U(t).items.map(x=>({...x,u:t})));item=0;choice=0;practice()
-}
-function practice(){
- const a=quiz[item];
- render('practice',`<div class="examtop">${btn('← '+(origin==='solve'?'해설':origin==='result'?'분석지':'개념 목록'),'return','back')}<strong>${g}학년　유사문제</strong><b>${item+1} / ${quiz.length}</b></div>
- <section class="practice"><small>${a.u}</small><h2>${a.q}</h2><div class="options">${a.choices.map((s,i)=>btn('<i>'+(i+1)+'</i>'+esc(s),'pick',choice?(a.a===i+1?'good':choice===i+1?'bad':''):'',i+1)).join('')}</div>
- ${choice?`<div class="why"><h3>${choice===a.a?'정답입니다.':'정답은 '+a.a+'번입니다.'}</h3><p>${a.why}</p></div><div class="row between">${btn('개념 다시 보기','replay','plain',a.u)+btn(item===quiz.length-1?'결과 보기':'다음 문제 →','proceed','primary')}</div>`:''}</section>`,!choice)
-}
-function proceed(){
- if(++item<quiz.length){choice=quiz[item].picked||0;practice()}else render('practice',title('유사문제 결과')+`<div class="blank"><h2>${quiz.length}문제 중 ${quiz.filter(a=>a.a===a.picked).length}문제 정답</h2>${btn('학습으로 돌아가기','return','primary')}</div><div class="rows">${quiz.map((a,i)=>`<div><strong>${i+1}. ${a.u}</strong><span>${a.picked===a.a?'정답':'오답'}</span>${btn('해설 확인','checkquiz','text',i)}</div>`).join('')}</div>`)
 }
 function guide(){
  render('guide',title('대회 안내와 준비 방법')+`<div class="guide"><article><small>2026년 시행 기준</small><h2>전국초등과학창의사고력대회</h2><p>서울교육대학교 노벨과학인재교육센터가 주최하는 대회입니다. 교과에서 배운 원리를 낯선 상황에 적용하고, 관찰한 결과를 근거로 자신의 생각을 설명합니다.</p><dl><dt>참가 대상</dt><dd>초등 3~6학년 학생과 같은 나이의 학교 밖 청소년</dd><dt>출제 범위</dt><dd>이전 학년 전 과정부터 ${g}학년 1학기까지</dd><dt>1교시</dt><dd>50분 · 5지선다형 20문항</dd><dt>2교시</dt><dd>50분 · 서술형 4문항</dd><dt>평가</dt><dd>두 교시 합산 점수로 순위를 정하며 동점이면 서술형 성적을 먼저 비교합니다.</dd></dl><p>2026년 대회는 7월 12일에 열렸습니다. 다음 대회 일정과 범위는 새 요강에서 확인하세요.</p><div class="links">${link('대회 공식 홈페이지','http://www.koreasts.com/snue/home.php')+link('대회 요강','http://www.koreasts.com/snue/info/science.php')+link('평가 기준','http://www.koreasts.com/snue/est/est_science.php')}</div></article>
  <article><small>안쌤의 연습법</small><h2>관찰한 사실에서 답의 근거 찾기</h2><h3>01　문제에서 바꾼 조건에 표시하기</h3><p>화분 두 개의 자란 키가 다릅니다. 햇빛의 영향인지 알고 싶다면 물의 양과 흙, 처음 키가 같았는지 먼저 확인합니다.</p><h3>02　표의 숫자를 문장으로 바꾸기</h3><p>‘더 많이 자랐다’에서 한 걸음 더 나아가세요. ‘같은 일주일 동안 햇빛을 받은 쪽이 3 cm 더 자랐다’처럼 기준과 차이를 함께 적습니다.</p><h3>03　서술형은 결론과 근거를 짝짓기</h3><p>먼저 결론을 한 줄로 쓰고 그림이나 표에서 근거를 찾습니다. 두 조건이 함께 달라졌다면 원인이 하나라고 단정할 수 없는 까닭도 덧붙입니다.</p>${btn('모의고사로 연습하기','home','primary')}</article></div>`)
 }
 
+
+// Local rig uses the original eye outlines and a solid mouth with a separate moving jaw.
+function faceParts(kind){
+ const n=['experiment','teach','hello'].indexOf(kind);
+ const pos=[[[119,130,51,23,1],[286,132,61,24,3]],[[118,122,52,25,-1],[286,124,61,25,3]],[[127,131,56,25,-5],[296,120,59,25,-7]]][n];
+ const [x,y,w,h,deg]=[[211,245,63,36,-2],[220,232,54,69,-7],[227,229,61,70,-10]][n];
+ return `<g class="inkFace" transform="scale(.29384) translate(310 205)">
+ <defs><linearGradient id="skinLid" x1="0" x2=".25" y2="1"><stop stop-color="#efad87"/><stop offset=".68" stop-color="#ffd2b4"/><stop offset="1" stop-color="#efac89"/></linearGradient>
+ <radialGradient id="chin" cx=".42" cy=".3" r=".73"><stop stop-color="#ffd3b7"/><stop offset=".7" stop-color="#fdc7a5"/><stop offset=".84" stop-color="#f9bf9c"/><stop offset="1" stop-color="#f8bc99" stop-opacity="0"/></radialGradient>
+ <linearGradient id="jawShade" x1="0" y1=".2" x2=".75" y2=".68"><stop stop-color="#ffc9ab"/><stop offset=".5" stop-color="#ffceaf"/><stop offset="1" stop-color="#fdc4a1"/></linearGradient>\n <linearGradient id="lips" x1="0" x2="0" y2="1"><stop stop-color="#510e10"/><stop offset=".62" stop-color="#892025"/><stop offset="1" stop-color="#bf3938"/></linearGradient>
+ <clipPath id="mouthWindow"><path class="opening"/></clipPath></defs>
+ ${pos.map(([ex,ey,rx,ry,angle])=>`<g class="eyelid" transform="translate(${ex} ${ey}) rotate(${angle}) scale(${rx/50} ${ry/24})"><path class="lid" fill="url(#skinLid)"/><path class="lash" fill="none" stroke="#351b15" stroke-linecap="round" stroke-width="4.5"/></g>`).join('')}
+ <g class="movingJaw" transform="translate(${x} ${y}) rotate(${deg})">
+ <path d="M${-w-13} -12 Q0 -15 ${w+14} -11 Q${w+8} ${h+14} 0 ${h+18} Q${-w-10} ${h+8} ${-w-13} -12Z" fill="url(#chin)"/>
+ <path d="M${-w-7} -6 Q0 -7 ${w+6} -5 Q${w-3} ${h+23} 0 ${h+6} Q${-w+13} ${h+1} ${-w-7} -6Z" fill="url(#jawShade)"/>
+ <path d="M${-w-6} -5 L${w+4} -5 Q${w-12} ${h+4} 0 ${h+6} Q${-w/2} ${h+9} ${-w-6} -5" fill="url(#jawShade)"/>
+ <path class="smileShadow" stroke="#d68864" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+ <path class="lips" fill="url(#lips)" stroke="#67251b" stroke-linejoin="round" stroke-width="4.4"/>
+ <g clip-path="url(#mouthWindow)"><ellipse class="tongue" fill="#c34447" cx="0" cy="26" rx="32" ry="10"/><path fill="#fffdf8" class="teeth"/></g>
+ </g></g>`
+}
+function faceRun(root,voice,line){
+ let face=root?.querySelector('.inkFace');if(!face)return ()=>{};
+ if(!voice)face.querySelector('.movingJaw').style.display='none';
+ const lids=[...face.querySelectorAll('.eyelid')],lip=face.querySelector('.lips'),windowPath=face.querySelector('.opening'),teeth=face.querySelector('.teeth'),tongue=face.querySelector('.tongue'),chin=face.querySelector('.smileShadow');
+ let frame=0,last=-1,elapsed=0,stamp=0,blink=1.17,frozen=false,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const draw=(op,cl,round)=>{
+  for(const eye of lids){
+   eye.style.display=cl<.015?'none':'';
+   if(cl<.015)continue;
+   const y=-3+12*cl;
+   const edge=`M-51 ${y} Q-47 ${-28+41*cl} 0 ${-26+40*cl} Q39 ${-26+40*cl} 51 ${y}`;
+   eye.querySelector('.lid').setAttribute('d',edge+' L52 -4 Q39 -31 0 -30 Q-42 -30 -52 -3 Z');
+   eye.querySelector('.lash').setAttribute('d',edge);
+   if(cl>.65){
+    eye.querySelector('.lid').setAttribute('d','M-57 0 Q-47 -38 0 -33 Q50 -33 57 0 Q48 34 0 31 Q-54 31 -57 0Z');
+    eye.querySelector('.lash').setAttribute('d','M-49 3 Q-12 20 48 4')
+   }
+  }
+  const w=51+4*op-14*round,base=7+2*round,mid=base+5-8*op,H=base+8+37*op;
+  const l=op<.09?`M-48 4 Q0 19 48 3 Q0 23 -48 4Z`:`M${-w} ${base-2} Q0 ${mid+6} ${w} ${base-3} C${w*.66} ${H+4} ${-w*.6} ${H+4} ${-w} ${base-2}Z`;
+  lip.setAttribute('d',l);windowPath.setAttribute('d',l);tongue.setAttribute('cy',H+1);
+  tongue.parentNode.style.display=op<.09?'none':'';
+  chin.style.visibility=op<.12?'hidden':'';
+  teeth.setAttribute('d',`M${-w+7} -7H${w-8}V${base-2}Q0 ${base+12+5*op} ${-w+7} ${base-2}Z`);
+  chin.setAttribute('d',`M-19 ${H+7}Q0 ${H+15} 20 ${H+7}`)
+ };
+ const tick=t=>{
+  if(!face.isConnected)return;
+  if(!stamp)stamp=t;const dt=Math.min(80,t-stamp);stamp=t;
+  if(!frozen&&!document.hidden&&(!still||root.classList.contains('manualplay'))){
+   elapsed+=dt/1000;
+   if(t-last>=22){last=t;
+    let u=elapsed-blink,cl=u>=0&&u<.225?Math.sin(Math.PI*u/.225):0;
+    if(u>=.225)blink=elapsed+2.4+Math.random()*2.6;
+    let sec=voice?.currentTime||0,idx=Math.floor(sec*24);
+    const a=sec*24-idx,at=i=>Number(line?.[i]||0)/9;
+    const op=voice&&!voice.paused&&!voice.ended?at(idx)*(1-a)+at(idx+1)*a:0;
+    draw(op,cl,op*(.5+.5*Math.sin(sec*14)))
+   }
+  }
+  frame=requestAnimationFrame(tick)
+ };
+ draw(0,0,0);frame=requestAnimationFrame(tick);
+ root.freezeFace=v=>{frozen=v;if(v)draw(0,0,0)};
+ return ()=>cancelAnimationFrame(frame)
+}
+
+let theaterStop=null;
+function video(i){
+ stopSpeech();if(ticker)clock();
+ const src=BOOK[g].videos[i],list=rounds()[i],mem='movie-'+g+'-'+i;
+ const back=saved[mem]||{idx:0,t:0};let at=['solve','exam'].includes(mode)&&r===i?q:back.idx,zoom=100;
+ modal.classList.add('theater');
+ modal.innerHTML=`<div class="filmhead"><div><small>${g}학년</small>　실전 모의고사 ${i+1}회 <span>풀이 강의</span></div>${btn('닫기 ×','close','plain')}</div>
+ <div class="cinema"><section class="manuscript"><div class="pager"><button data-slide="-1" aria-label="이전 문항">‹</button><select id="folio" aria-label="문항 번호">${list.map(z=>`<option value="${z.n-1}">${z.n}번 · ${z.n<=20?'객관식':'서술형'}</option>`).join('')}</select><button data-slide="1" aria-label="다음 문항">›</button><button data-zoom="-1" aria-label="축소">−</button><output>100%</output><button data-zoom="1" aria-label="확대">＋</button></div>
+ <div id="leaf" tabindex="0" aria-label="시험지 보기"><img id="paperleaf"></div></section>
+ <section class="watch"><video controls playsinline preload="metadata" src="${esc(src)}"></video>
+ <div class="watchrow"><button id="rewind">↶ 10초</button><select aria-label="강의 속도" id="rate">${[.75,1,1.25,1.5,1.75,2].map(t=>`<option value="${t}" ${t===1?'selected':''}>${t}배속</option>`).join('')}</select><button id="ffwd">10초 ↷</button></div>
+ <div id="videoMsg" role="status"></div>
+ <section class="sheetnav"><b>시험지 문항 선택</b><div>${list.map((z,j)=>`<button data-sheet="${j}">${z.n}</button>`).join('')}</div><p id="under"></p></section>
+ <div class="links">${link('강의 새 창',src)+link('강의 목록',BOOK[g].qr[0])}</div>
+ </section></div>`;
+ modal.showModal();const v=$('video'),leaf=$('#leaf'),img=$('#paperleaf'),f=$('#folio');
+ function page(j){
+  at=Math.max(0,Math.min(23,j));f.value=at;let z=list[at];img.alt=z.alt;img.src=pic(z);leaf.scrollTo(0,0);
+  $$('[data-sheet]').forEach((b,k)=>{b.classList.toggle('selected',k===at);b.setAttribute('aria-current',String(k===at))});
+  $('#under').textContent=z.n+'번　'+z.topics.join(' · ');
+  $$('[data-slide]')[0].disabled=!at;$$('[data-slide]')[1].disabled=at===23
+ }
+ f.onchange=()=>page(+f.value);$$('[data-sheet]').forEach(b=>b.onclick=()=>page(+b.dataset.sheet));$$('[data-slide]').forEach(b=>b.onclick=()=>page(at+(+b.dataset.slide)));
+ $$('[data-zoom]').forEach(b=>b.onclick=()=>{zoom=Math.min(275,Math.max(75,zoom+25*b.dataset.zoom));img.style.width=zoom+'%';$('.pager output').textContent=zoom+'%'});
+ $('#rewind').onclick=()=>v.currentTime=Math.max(0,v.currentTime-10);$('#ffwd').onclick=()=>v.currentTime+=10;$('#rate').onchange=e=>v.playbackRate=+e.target.value;
+ function record(){saved[mem]={idx:at,t:v.ended?0:v.currentTime||back.t||0};save()}
+ v.onloadedmetadata=()=>{if(back.t>4&&back.t<v.duration-3)v.currentTime=back.t};
+ v.onpause=record;v.onerror=()=>{$('#videoMsg').textContent='재생이 멈추면 강의 목록에서 해당 회차를 선택하세요.'};
+ const keyboard=e=>{if(e.target.matches('video,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();page(at+(e.key==='ArrowLeft'?-1:1))}};
+ modal.addEventListener('keydown',keyboard);
+ theaterStop=()=>{record();v.onpause=v.onerror=null;modal.removeEventListener('keydown',keyboard);modal.classList.remove('theater');theaterStop=null};
+ page(at);v.play().catch(()=>{})
+}
+
+const variant=(z,grade=g)=>VARIANTS[grade+'-'+z.id];
+function assessed(group,groupGrade=g){
+ let stat={};for(let {set,s} of group)for(let i=0;i<20;i++){
+  let z=set[i],p=variant(z,groupGrade).process,b=stat[p]??={n:0,a:0,miss:[],blank:0};b.n++;
+  if(right(s,z,i))b.a++;else {b.miss.push(z);if(!answered(s,i))b.blank++}
+ }
+ return Object.entries(stat).sort((a,b)=>a[1].a/Math.max(1,a[1].n-a[1].blank)-b[1].a/Math.max(1,b[1].n-b[1].blank))
+}
+function pickUp(i){
+ r=i;
+ if(state().done){result();return}
+ exam(state().last);
+ allAnswers();
+}
+function result(){
+ const s=state(),set=data(),mc=set.slice(0,20),n=mc.filter((z,i)=>right(s,z,i)).length;
+ const blanks=mc.filter((z,i)=>!answered(s,i)).length,manual=Object.values(s.checks).filter(k=>k==='ok').length;
+ const errors=wrongIds();
+ const feedback=errors.map(i=>{const z=set[i],t=variant(z);return `<div><b>${z.n}번</b><span>${esc(t.skill)}</span><span>${esc(t.process)}</span><strong>${i<20?s.a[i]+' → '+(z.accept||[z.a]).join('·'):'서술형'}</strong></div>`}).join('');
+ const info=set.find(z=>z.notice)?.notice;
+ const areas=[...new Set(mc.map(z=>z.area))].map(a=>[a,{a:mc.filter((z,i)=>z.area===a&&right(s,z,i)).length,n:mc.filter(z=>z.area===a).length}]);
+ const processes=assessed([{set,s}]),weak=processes.find(([_,a])=>a.miss.length>a.blank);
+ const bars=entries=>entries.map(([k,t])=>`<div class="bar"><b>${k}</b><i><span style="width:${100*t.a/t.n}%"></span></i><strong>${t.a} / ${t.n}</strong></div>`).join('');
+ const sets=rounds().map((set,i)=>({set,s:saved[g+'-'+i]})).filter(d=>d.s?.done);
+ let common=[];
+ if(sets.length>1){
+  const wrong=sets.map(({set,s})=>new Set(set.slice(0,20).filter((z,i)=>answered(s,i)&&!right(s,z,i)).map(z=>z.area+' · '+variant(z).process)));
+  common=[...wrong[0]].filter(k=>wrong[1].has(k))
+ }
+ const msg=blanks?'빈 답안을 먼저 확인하세요.':'객관식 전 문항을 맞혔습니다.';
+ const advise={'자료 해석':'표의 단위와 축을 먼저 찾고 두 값의 차이를 말로 풀어 보세요.','실험 설계':'바꿀 조건 하나에 동그라미를 치고, 같게 둘 조건에는 밑줄을 그으세요.','과학적 추론':'관찰한 사실을 한 줄로 적고, 그 사실로 설명할 수 있는 결론을 고르세요.','창의적 적용':'낯선 상황에서 이미 아는 원리가 쓰인 부분을 먼저 짚으세요.','개념 이해':'보기마다 어떤 과학 원리와 연결되는지 한 문장으로 설명하세요.'};
+ const lead=weak?weak[1].miss.find(z=>answered(s,z.n-1)):set[errors[0]];
+ render('result',title('모의고사 진단지','실전 모의고사 '+(r+1)+'회')+`<section class="score"><div class="total"><small>객관식 정답</small><div><strong>${n}</strong> / 20</div><p>오답 ${20-n-blanks}　미입력 ${blanks}<br>서술형 스스로 확인 ${manual} / 4</p></div><div class="chart"><h3>영역별 정답</h3>${bars(areas)}</div><div class="chart thinking"><h3>사고 과정별 정답</h3>${bars(processes)}</div></section>
+ ${info?`<p class="notice">${info}</p>`:''}<div class="coach"><div><b>${weak?weak[0]+' 연습부터 시작하세요.':errors.length?'서술형 답안의 근거를 보충하세요.':msg}</b><p>${weak?advise[weak[0]]:blanks?'미입력은 오답과 구분해서 표시했습니다.':'서술형은 답과 이유가 모두 맞는지 확인하세요.'}</p>
+ ${lead?`<p><strong>${lead.n}번</strong>　${esc(variant(lead).skill)}</p>`:''}
+ ${sets.length>1?`<p><strong>두 회차 모두 틀린 유형</strong>　${common.join(' / ')||'없음'}</p>`:''}</div>
+ <div class="row">${lead?btn(lead.n+'번 해설','solve','plain',lead.n-1):''}${btn('답안 수정','editAnswers','plain')}</div></div>
+ <section id="bank"></section><div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('▷ 풀이 강의','video','soft',r)+btn('인쇄 · PDF','reportprint','plain')}</div></div>
+ <div class="reviewnums">${set.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(s.checks[i]==='ok'?'확인':s.checks[i]==='again'?'복습':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
+ <div class="sectionhead"><h2>서술형 채점 근거</h2><span>그림과 열린 답은 직접 확인</span></div><div class="essayrows">${set.slice(20).map((z,h)=>{const j=h+20,criteria=checkWriting(g,z.id,s.a[j]||''),found=criteria.filter(t=>t.status==='found').length;return btn('<b>'+z.n+'번</b> '+(s.checks[j]==='ok'?'확인 완료':s.checks[j]==='again'?'다시 공부하기':answered(s,j)?'근거 '+found+'개 감지 · '+(criteria.length-found)+'개 확인 필요':'답안 확인')+'　›','solve','',j)}).join('')}</div>
+ <section class="printSkills"><h2>복습할 유형</h2>${errors.length?`<div class="legend"><b>문항</b><span>부족한 유형</span><span>사고 과정</span><strong>내 답 → 정답</strong></div>${feedback}`:'<p>현재 오답으로 표시된 문항이 없습니다.</p>'}</section>
+ <div class="subline">${btn('다시 풀기','reset','plain')+links()}</div>`)
+ refreshBank()
+}
+function goBack(){
+ if(origin==='home')return home();
+ if(origin==='solve')solve(q);else if(origin==='result')result();else if(origin==='exam')exam(q);else if(origin==='review')review();else learn()
+}
+function practice(){
+ const a=quiz[item],open=!a.a;
+ const nav=`<div class="examtop">${btn('← '+({solve:'문항 해설',result:'진단지',exam:'시험지',review:'오답 노트',home:'모의고사'}[origin]||'개념 목록'),'return','back')}<strong>${g}학년　${a.uid?'유사문제':'단원 연습'}</strong><b>${item+1} / ${quiz.length}</b></div>`;
+ const essay=`<label>나의 풀이<textarea maxlength="3000" rows="6" placeholder="주장을 뒷받침하는 까닭을 적으세요.">${esc(a.draft||'')}</textarea></label>${choice?'':btn('모범답안과 비교','compare','primary full')}`;
+ const options=`<div class="options">${a.choices.map((s,i)=>btn('<i>'+(i+1)+'</i>'+esc(s),'pick',choice?(a.a===i+1?'good':choice===i+1?'bad':''):'',i+1)).join('')}</div>`;
+ render('practice',nav+`<section class="practice"><small>${a.from?a.from+' · 유사문제 '+(a.b+1)+'　/　':''}${a.u}</small><h2>${esc(a.q)}</h2>${open?essay:options}
+ ${choice?`<div class="why"><h3>${open?'모범답안':choice===a.a?'정답입니다.':'정답은 '+a.a+'번입니다.'}</h3>
+ ${open?`<p>${esc(a.example)}</p><h3>채점 기준</h3>${a.criteria.map(t=>`<label><input type="checkbox"> ${esc(t)}</label>`).join('')}`:''}<p>${esc(a.why)}</p>${btn('▷ 풀이 듣기','read','plain')}</div>
+ <div class="row between">${btn('개념 다시 보기','replay','plain',a.u)+btn(item===quiz.length-1?'결과 보기':'다음 문제 →','proceed','primary')}</div>`:''}</section>`,!choice);
+ if(open){
+  const field=$('.practice textarea');field.readOnly=!!choice;field.oninput=e=>a.draft=e.target.value
+ }
+}
+function proceed(){
+ if(++item<quiz.length){choice=quiz[item].picked||0;practice();return}
+ const mc=quiz.filter(z=>z.a);
+ render('practice',title(quiz[0].uid?'유사문제 결과':'단원 연습 결과')+`<div class="blank"><h2>${mc.length?'객관식 '+mc.length+'문제 중 '+mc.filter(a=>a.a===a.picked).length+'문제 정답':''}${quiz.length>mc.length?'　서술형 '+(quiz.length-mc.length)+'문제 비교 완료':''}</h2><div class="resulttools">${btn(origin==='result'?'진단지로 돌아가기':'학습으로 돌아가기','return','plain')}${quiz[0].uid&&bankItems(wrongIds().length?wrongIds():allIds(),true).length?btn('새로운 문제로 더 공부하기','fresh','primary'):''}</div></div><div class="rows">${quiz.map((a,i)=>`<div><strong>${a.from?a.from+' · '+(a.b+1):i+1+'.'}　${a.u}</strong><span>${!a.a?'서술형':a.picked===a.a?'정답':'오답'}</span>${btn('해설 확인','checkquiz','text',i)}</div>`).join('')}</div>`)
+}
+
+
+const allIds=()=>data().map((_,i)=>i);
+const wrongIds=()=>data().flatMap((z,i)=>(i<20?answered(state(),i)&&!right(state(),z,i):state().checks[i]==='again')?[i]:[]);
+const bankHidden=()=>saved.hideSolved!==false;
+function bankItems(ids,filter=bankHidden()){
+ const list=[];
+ for(let b=0;b<2;b++)for(const idx of ids){
+  const z=data()[idx],id=g+'-'+z.id,src=(b?MORE:VARIANTS)[id],uid=id+'-'+b;
+  if(src&&(!filter||!saved.drilled?.[uid]))list.push({...src,uid,idx,b,u:z.topics[0],from:'모의고사 '+(r+1)+'회 '+z.n+'번',round:r,grade:g});
+ }
+ return list
+}
+function remember(){
+ const a=quiz[item];if(!a?.uid)return;
+ const rec=saved.drilled??={};rec[a.uid]={ans:a.picked,ok:a.a?a.picked===a.a:null};save()
+}
+function runBank(ids){
+ quiz=bankItems(ids);
+ if(!quiz.length){
+  if(!ids.length)return;
+  ask('선택한 문항의 유사문제를 모두 풀었습니다.','redoBank','푼 문제 다시 보기');
+  $('#modal [data-go="redoBank"]').dataset.v=ids.join(',');return
+ }
+ item=choice=0;practice()
+}
+function bankPanel(){
+ const wrong=wrongIds(),s=state(),count=bankItems(wrong).length,all=bankItems(allIds()).length;
+ const rows=ids=>ids.map(i=>{
+  const z=data()[i],left=bankItems([i]),b=left[0],a=variant(z);
+  if(!b)return '';
+  return `<div class="simline"><b>${i+1}번</b><div><strong>${esc(a.skill)}</strong><small>${esc(z.area)} · ${esc(a.process)}　${left.length}문제</small></div><div class="bankActions">${btn('해설','solve','text',i)}${btn('풀기 ›','twin','soft',i)}</div></div>`
+ }).join('');
+ const others=allIds().filter(i=>!wrong.includes(i));
+ let preview=bankItems(wrong)[0];
+ return `<div class="studyhead"><h2>새로운 문제로 더 공부하기</h2>
+ <label class="hidecheck"><input type="checkbox" id="hideSolved" ${bankHidden()?'checked':''}>이미 푼 문제 숨기기</label></div>
+ ${wrong.length?`<div class="bankstart"><div><strong>틀린 문제 ${wrong.length}개</strong><span>　유사문제 ${count}개</span></div>${count?btn(bankHidden()?'오답 유사문제 풀기 →':'오답 유사문제 다시 풀기 →','weak','primary'):'<strong>복습 완료 ✓</strong>'}</div>
+ ${preview?`<div class="peek"><b>${preview.from} 유사문제</b><p>${esc(preview.q)}</p>${btn('이 문제부터 풀기 ›','twin','text',preview.idx)}</div>`:'<p class="bankdone">틀린 문항에 연결된 문제를 모두 풀었습니다.</p>'}
+ ${rows(wrong)}`:`<p class="bankdone">${data().slice(0,20).every((z,i)=>!answered(s,i))?'채점한 객관식 답안이 없습니다.':'현재 오답으로 표시된 문항이 없습니다.'}</p>`}
+ <details class="morebank" ${wrong.length?'':'open'}><summary>${wrong.length?'다른 문항의 유사문제':'문항별 유사문제'}　${all-count}개</summary>
+ ${all?btn('이번 회차 유사문제 '+all+'개 풀기','similarAll','soft'):''}
+ ${rows(others)||'<p>남은 문제가 없습니다.</p>'}</details>`
+}
+function refreshBank(){
+ const el=$('#bank');
+ if(!el)return;
+ el.innerHTML=bankPanel();
+ $('#hideSolved').onchange=e=>{saved.hideSolved=e.target.checked;save();refreshBank();$('#hideSolved').focus({preventScroll:true})}
+}
+function nextFresh(){
+ const ids=wrongIds(),pool=bankItems(ids.length?ids:allIds(),true);
+ if(!pool.length){goBack();return}
+ quiz=pool;choice=item=0;practice()
+}
+
+let narrator=null,opened=false,utter=null,audioButton=null;
+function stopSpeech(){
+ if(utter){utter.onend=utter.onerror=null;utter=null;window.speechSynthesis?.cancel()}
+ if(audioButton){audioButton.textContent='풀이 듣기';audioButton=null}
+}
+function readOut(b){
+ const same=audioButton===b;stopSpeech();if(same)return;
+ const s=window.speechSynthesis;
+ if(!s)return note('이 기기에서 한국어 읽기를 지원하지 않습니다.');
+ const v=s.getVoices().find(a=>a.localService&&/^ko/i.test(a.lang));
+ if(!v)return note('기기에 한국어 읽기 음성을 설치하면 이용할 수 있습니다.');
+ let line=mode==='practice'?[quiz[item].example,quiz[item].why].filter(Boolean).join(' '):data()[q].correction||data()[q].notice||data()[q].explanation.replace(/^.*?(해설|모범\s*답안)\s*/,'');
+ line=line.replace(/([①②③④⑤])/g,c=>('①②③④⑤'.indexOf(c)+1)+'번 ').replace(/㉠|㉡|㉢|㉣|㉤/g,c=>'기역 니은 디귿 리을 미음'.split(' ')['㉠㉡㉢㉣㉤'.indexOf(c)]).replace(/℃/g,'도').replace(/cm/g,' 센티미터').replace(/×/g,' 곱하기 ').replace(/→/g,' 다음 ');
+ utter=new SpeechSynthesisUtterance(line);utter.voice=v;utter.lang='ko-KR';utter.rate=.98;
+ audioButton=b;b.textContent='읽기 중지';
+ utter.onend=stopSpeech;utter.onerror=()=>{stopSpeech();note('기기의 한국어 읽기 설정을 확인하세요.')};s.speak(utter)
+}
+window.speechSynthesis?.getVoices();
+function showModel(el,type){
+ try{const end=window.runLab3D?.(el,type);if(end)return end}catch(e){el.replaceChildren()}
+ return runExperiment(el,type)
+}
+function toggleLesson(){
+ if(!narrator)return;
+ if(narrator.paused){$('.stage')?.classList.add('manualplay');narrator.play().catch(()=>note('소리 재생을 허용한 뒤 다시 눌러 주세요.'))}
+ else narrator.pause()
+}
+function muteLesson(){
+ saved.muted=!saved.muted;save();if(narrator)narrator.muted=saved.muted;
+ const b=$('[data-go="mute"]');if(b){b.textContent=saved.muted?'소리 켜기':'음소거';b.setAttribute('aria-pressed',String(!!saved.muted))}
+}
+function lesson(u){
+ unit=u;const l=U(u),d=l.predict,clip=l.voice;
+ const name=({home:'모의고사',exam:'시험지',solve:'문항 해설',result:'진단지',review:'오답 노트'})[origin]||'개념 목록';
+ const prompt=clip.text.split(/(?<=[.?!])\s+/)[0];
+ render('lesson',`<div class="examtop">${btn('← '+name,'return','back')}<strong>${g}학년　/　${u}</strong>${btn('단원 연습','similar','soft',u)}</div>
+ <h1 class="lessonTitle">${esc(l.title)}</h1>
+ <div class="lesson"><div><div id="demo"><div class="movie">${studio(l.index%3,prompt)}</div></div>
+ <div class="subline" id="movietools"><div class="row">${btn('일시 정지','pause','plain')+btn(saved.muted?'소리 켜기':'음소거','mute','text')}</div>${btn(l.type?'바로 실험하기 →':'개념 보기 →','skip','soft')}</div></div>
+ <div id="steps"><small id="stageLabel">먼저 생각하기</small>
+ <h2>${esc(d?.q||l.hook)}</h2>
+ <div class="predict">${d?.options.map((op,i)=>`<button data-predict="${i}">${esc(op)}</button>`).join('')||''}</div>
+ <p id="reason" role="status"></p><div id="insight"><p class="caption">${esc(clip.text)}</p></div>
+ </div></div>`);
+ opened=false;
+ const stage=$('#demo .stage'),a=narrator=new Audio(window.SOUNDS?.[clip.uid]||'sound/'+clip.uid+'.mp3');
+ a.muted=!!saved.muted;
+ const kill=faceRun(stage,a,clip.lip);
+ let closeModel=null;
+ dispose=()=>{kill();closeModel?.();a.onpause=a.onended=a.onplay=a.onerror=null;a.pause();a.removeAttribute('src');a.load();narrator=null};
+ const playState=()=>{
+  if(!stage.isConnected||a!==narrator)return;
+  stage.classList.toggle('paused',a.paused);stage.freezeFace(a.paused);
+  const b=$('[data-go="pause"]');if(b)b.textContent=a.paused?'재생':'일시 정지'
+ };
+ a.onplay=a.onpause=playState;
+ a.onended=()=>{if(a===narrator)openLab()};
+ a.onerror=()=>{if(a===narrator){note('도입 음성을 불러오지 못했습니다.');openLab()}};
+ $$('.predict button').forEach((b,i)=>b.onclick=()=>{
+  $$('.predict button').forEach((t,j)=>{t.className=j===d.correct?'correct':i===j?'retry':'';t.setAttribute('aria-pressed',String(i===j))});
+  $('#reason').innerHTML=`<strong>${i===d.correct?'맞았습니다.':'다시 생각해 볼까요?'}</strong> ${esc(d.why)}`
+ });
+ a.play().catch(playState);
+ stage.startModel=()=>{kill();const el=$('#demo');el.replaceChildren();closeModel=showModel(el,l.type)}
+}
+function openLab(){
+ if(opened||mode!=='lesson')return;
+ opened=true;const l=U(unit),stage=$('#demo .stage');
+ if(narrator)narrator.pause();
+ if(l.type)stage.startModel();
+ else{stage.freezeFace(false);stage.classList.remove('paused');$('.speech').textContent=l.predict?.mission||l.title}
+ $('#movietools').innerHTML=btn('도입 다시 듣기','replay','plain')+btn('다른 개념','learn','text');
+ $('#stageLabel').textContent=l.type?'직접 확인하기':'탐구 노트';
+ $('#insight').innerHTML=`<p class="mission">${esc(l.predict?.mission||l.hook)}</p><details><summary>어떤 원리일까?</summary>${l.concept.map((t,i)=>`<section><b>${['첫 번째 단서','조금 더 자세히','한 걸음 더'][i]}</b><p>${esc(t)}</p></section>`).join('')}</details>${btn('단원 연습 시작 →','similar','primary full',unit)}`
+}
 
 function printExam(i){
  $('#print').innerHTML=rounds()[i].map((z,j)=>`<article><div>안쌤의 전국 초등 과학 창의사고력대회 어드바이저　｜　${g}학년 ${i+1}회　·　${j<20?1:2}교시</div><img src="${pic(z)}"><p>${j<20?'나의 답　 ①　　 ②　　 ③　　 ④　　 ⑤':'나의 풀이'}</p></article>`).join('');
@@ -152,9 +416,9 @@ document.addEventListener('click',e=>{
  case 'zoom':case 'zoomA':modal.innerHTML=`<div class="sectionhead"><h3>${q+1}번 ${k==='zoom'?'문제':'해설'}</h3><div class="row">${btn('−','minus','plain')+btn('＋','plus','plain')+btn('닫기','close','plain')}</div></div><div class="zoom"><img src="${pic(data()[q],k==='zoom'?'q':'a')}" alt="확대 보기"></div>`;modal.showModal();break;
  case 'plus':case 'minus':{const img=$('.zoom img');img.style.width=Math.max(300,Math.min(1700,img.clientWidth+(k==='plus'?120:-120)))+'px';break}
  case 'all':allAnswers();break;
- case 'fill':{let [a,j]=v.split(',').map(Number),s=state();s.a[a]=s.a[a]===j?'':j;save();refresh();$$('.numbers button')[a].classList.toggle('filled',answered(s,a));if(q===a)$$('.choices button').forEach(t=>t.classList.toggle('selected',+t.dataset.v===s.a[q]));b.parentElement.querySelectorAll('button').forEach((t,i)=>t.classList.toggle('selected',i+1===s.a[a]));break}
+ case 'fill':{let [a,j]=v.split(',').map(Number),s=state();s.a[a]=s.a[a]===j?'':j;save();refresh();$('#answerCount').textContent=data().slice(0,20).filter((_,i)=>answered(s,i)).length+' / 20';$$('.numbers button')[a].classList.toggle('filled',answered(s,a));if(q===a)$$('.choices button').forEach(t=>t.classList.toggle('selected',+t.dataset.v===s.a[q]));b.parentElement.querySelectorAll('button').forEach((t,i)=>t.classList.toggle('selected',i+1===s.a[a]));break}
  case 'clock':clock();break;
- case 'submit':ask((count(state())<24?'미입력 '+(24-count(state()))+'문항이 있습니다. ':'')+'답안을 채점할까요?','finish','채점하기');break;
+ case 'submit':if(data().slice(0,20).every((_,i)=>answered(state(),i))){state().done=true;save();result();break}ask((count(state())<24?'미입력 '+(24-count(state()))+'문항이 있습니다. ':'')+'답안을 채점할까요?','finish','채점하기');break;
  case 'finish':state().done=true;save();result();break;
  case 'reset':ask('이 회차의 답안과 사진을 지우고 다시 풀까요?','restart','다시 풀기');break;
  case 'restart':window.clearPhotos?.([20,21,22,23].map(photoId));delete saved[key()];save();exam(0);break;
@@ -163,16 +427,37 @@ document.addEventListener('click',e=>{
  case 'solve':solve(x);break;case 'check':state().checks[q]=v;save();mark();note('오답 노트에 반영했습니다.');break;
  case 'lesson':case 'replay':lesson(v||unit);break;
  case 'skip':openLab();break;
- case 'pause':if(seq){clearTimeout(seq);seq=null;$('.stage').classList.add('paused');b.textContent='재생'}else{seq=setTimeout(openLab,3400);$('.stage').classList.remove('paused');$('.stage').classList.add('play');b.textContent='일시 정지'}break;
- case 'return':if(origin==='solve')solve(q);else if(origin==='result')result();else learn();break;
- case 'weak':{const missed=data().filter((z,i)=>i<20?!right(state(),z,i):state().checks[i]==='again').flatMap(z=>z.topics);startQuiz(missed.length?missed:units());break}
+ case 'pause':toggleLesson();break;
+ case 'mute':muteLesson();break;
+ case 'return':goBack();break;
+ case 'diagnose':pickUp(x);break;
+ case 'answers':r=x;solve(0);break;
+ case 'twin':runBank([x]);break;
+ case 'bank':runBank(v.split(',').map(Number));break;
+ case 'fresh':nextFresh();break;
+ case 'redoBank':quiz=bankItems(v.split(',').map(Number),false);item=choice=0;practice();break;
+ case 'weak':runBank(wrongIds());break;
+ case 'similarAll':runBank(data().map((_,j)=>j));break;
+ case 'compare':if(!quiz[item].draft?.trim()){note('풀이를 한 줄이라도 적은 뒤 비교하세요.');break}quiz[item].picked=choice=6;remember();practice();$('.why').scrollIntoView({block:'nearest'});break;
+ case 'read':readOut(b);break;
+ case 'editAnswers':state().done=false;save();exam(state().last);allAnswers();break;
  case 'similar':startQuiz([v]);break;
- case 'pick':if(!choice){choice=x;quiz[item].picked=x;practice();$('.why').scrollIntoView({block:'nearest'})}break;
+ case 'pick':if(!choice){choice=x;quiz[item].picked=x;remember();practice();$('.why').scrollIntoView({block:'nearest'})}break;
  case 'proceed':proceed();break;
  case 'checkquiz':item=x;choice=quiz[item].picked;practice();break;
  case 'print':printExam(x);break;case 'reportprint':window.print();break;case 'video':video(x);break;
  }
 });
-modal.addEventListener('close',()=>{if(!modal.open){let v=modal.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}if(mode==='exam'&&modal.querySelector('.allgrid'))exam(q,true);modal.innerHTML=''}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='lesson'&&seq)$('#movietools button')?.click()});
-window.addEventListener('pagehide',save);home();
+modal.addEventListener('close',()=>{if(!modal.open){if(theaterStop)theaterStop();let v=modal.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}if(mode==='exam'&&modal.querySelector('.allgrid'))exam(q,true);modal.innerHTML=''}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='lesson'&&narrator&&!narrator.paused)toggleLesson()});
+window.addEventListener('pagehide',save);
+function entry(){
+ const p=new URLSearchParams(location.hash.slice(1));
+ const gradeKey=+p.get('grade');
+ if(BOOK[gradeKey])g=gradeKey;
+ if(modal.open)modal.close();
+ if(p.get('page')==='lab'){origin='learn';learn()}
+ else if(p.get('page')==='answers'){origin='home';pickUp(p.get('round')==='2'?1:0)}
+ else home()
+}
+window.addEventListener('hashchange',entry);entry();

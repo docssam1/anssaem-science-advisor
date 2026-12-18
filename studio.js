@@ -24,10 +24,10 @@ function scientist(variant){
  return '<svg class="scientist '+file+'" viewBox="0 0 310 300" aria-hidden="true"><defs>'+
   '<image id="actor" href="assets/'+file+'.png" x="0" y="0" width="310" height="438"/>'+
   mask('baseBody',base)+mask('gestureBody',gestureBody)+mask('leftArm',left)+mask('rightArm',right)+
-  '<clipPath id="mouthClip"><path d="M140 130 Q158 134 175 128 Q169 143 156 146 Q147 144 140 130Z"/></clipPath></defs>'+
+  '</defs>'+ 
   body+armL+armR+
   (file==='experiment'?'<g class="fizz-set" fill="#f3ffbc"><circle class="fizz" cx="63" cy="168" r="1.7"/><circle class="fizz late" cx="68" cy="186" r="1.9"/></g>':'')+
-  '<path class="speaking" d="M140 130 Q158 134 175 128 Q169 143 156 146 Q147 144 140 130Z" fill="#5e272b" clip-path="url(#mouthClip)"/>'+
+  faceParts(file)+
   '</svg>';
 }
 function bench(){return '<svg viewBox="0 0 790 440" preserveAspectRatio="xMidYMid slice" class="bench" aria-hidden="true"><path d="M0 371H790V440H0Z" fill="url(#wood)"/><path d="M0 372H790M0 425H790" stroke="#fff6cf" stroke-width="4"/><path d="M0 430H790" stroke="#d6995c" stroke-width="21"/><ellipse cx="605" cy="410" rx="101" ry="8" fill="#9c6436" opacity=".27"/><rect x="524" y="321" width="156" height="11" rx="3" fill="#82573f"/>'+['#108c9c','#f5af28','#ec664d','#57aa8b'].map((c,i)=>tube(549+i*36,c)).join('')+'<path d="M525 331h155M525 405h155M529 326v80M676 326v80" stroke="#b97a43" stroke-width="10" stroke-linecap="round"/><path d="M524 325h156M524 400h156" stroke="#f5cb85" stroke-width="3"/>'+

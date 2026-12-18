@@ -1,0 +1,27 @@
+.l3-lab{box-sizing:border-box;width:100%;max-width:780px;margin:auto;overflow:hidden;border:1px solid #c1ded0;border-radius:18px;color:#123844;background:#f6fbf6;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif}
+.l3-lab *{box-sizing:border-box}
+.l3-lab .l3-stage{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:radial-gradient(ellipse at 48% 18%,#f9fff9 0%,#e3f3e9 51%,#bedccd 100%);isolation:isolate}
+.l3-lab canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.l3-lab canvas:active{cursor:grabbing}
+.l3-lab .l3-hint{position:absolute;right:10px;bottom:9px;border:1px solid #b7d4c5;border-radius:20px;padding:4px 9px;background:#fafff1dd;color:#315e51;font-size:11px;pointer-events:none}
+.l3-lab .l3-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px 7px;border-top:1px solid #cce2d4}
+.l3-lab button{font:700 14px/1.3 system-ui,sans-serif;border:1px solid #b3d4c3;background:#fff;color:#145b49;border-radius:10px;min-height:40px;padding:7px 12px;cursor:pointer}
+.l3-lab .l3-play{background:#00846a;color:#fff;border-color:#00846a}
+.l3-lab .l3-controls .l3-fields{flex:1;min-width:150px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.l3-lab .l3-fields label{display:block;font-size:14px;line-height:1.35;font-weight:650;word-break:keep-all}
+.l3-lab .l3-fields output{float:right;color:#00735c;font-variant-numeric:tabular-nums}
+.l3-lab input[type=range]{display:block;width:100%;margin:4px 0;accent-color:#00846a;cursor:pointer}
+.l3-lab .l3-modes{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.l3-lab .l3-modes button[aria-pressed=true]{background:#d8eee4;border-color:#00846a;color:#00634f}
+.l3-lab .l3-caption{margin:0;padding:4px 15px 14px;color:#315b50;font-size:15px;line-height:1.5;font-weight:550;word-break:keep-all}
+.l3-lab :focus-visible{outline:3px solid #e88a3d;outline-offset:2px}
+#preview .l3-lab{border:0;border-radius:0}
+#preview .l3-stage{aspect-ratio:16/9}
+#preview .l3-controls,#preview .l3-caption,#preview .l3-hint{display:none}
+@media(max-width:420px){.l3-lab{border-radius:13px}.l3-lab .l3-controls{gap:8px;padding:9px 10px 5px}.l3-lab button{font-size:13px;padding:6px 9px}.l3-lab .l3-fields label,.l3-lab .l3-caption{font-size:13px}.l3-lab .l3-caption{padding:4px 10px 11px}}
+
+.l3-lab .l3-input{flex:1;min-width:145px}
+.l3-lab .l3-reset{background:#edf7ef;color:#285d4b}
+.l3-lab .l3-stage canvas:focus-visible{outline:3px solid #e88a3d;outline-offset:-4px}
+@media(max-width:420px){.l3-lab .l3-input{flex-basis:100%}.l3-lab .l3-controls .l3-fields{min-width:0}}
+.l3-lab .l3-methods{grid-column:1/-1;margin-top:3px}

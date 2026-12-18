@@ -1,0 +1,187 @@
+/* The lecture viewer owns its two scroll areas. Keep other dialogs and print unchanged. */
+@media screen {
+  html:has(dialog.theater[open]) { overflow: hidden }
+  dialog.theater[open] {
+    --edge: #d2e1db;
+    --space: clamp(14px, 1.55vw, 30px);
+    --tap: 42px;
+    display: grid;
+    grid-template-rows: auto minmax(0,1fr);
+    width: min(1680px, 97vw);
+    height: 94vh;
+    height: 94dvh;
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 16px 60px #00181544;
+  }
+  dialog.theater::backdrop { background: #0c2428d6 }
+  .theater .filmhead,
+  .theater .pager,
+  .theater .watchrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .theater .filmhead {
+    justify-content: space-between;
+    color: white;
+    background: #133d40;
+    padding: 9px var(--space);
+    line-height: 1.25;
+    font-size: 19px;
+    font-weight: 780;
+  }
+  .theater .filmhead small { font-size: .9em; color: #c7f7db }
+  .theater .filmhead span { font-weight: 520; color: #deeeea; margin-left: 5px }
+  .theater .cinema {
+    display: grid;
+    grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr);
+    min-height: 0;
+  }
+  .theater .watch,
+  .theater .manuscript { min-width: 0; min-height: 0 }
+  .theater .manuscript {
+    display: grid;
+    grid-template-rows: auto minmax(0,1fr);
+    border-right: 1px solid var(--edge);
+  }
+  .theater .pager { padding: 11px var(--space); border-bottom: 1px solid var(--edge) }
+  .theater button,
+  .theater select {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid #c4d6cf;
+    border-radius: 7px;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    padding: 0 9px;
+    font-size: 15px;
+    white-space: nowrap;
+    font-weight: 680;
+  }
+  .theater select { color: var(--green); padding-inline: 10px 5px }
+  .theater .filmhead button { background: transparent; color: white; border-color: #85a6a3; padding: 0 15px }
+  .theater button:disabled { color: #91a6a3; border-color: #e4ece9; background: #f5f8f7; cursor: default }
+  .theater .pager button { padding: 0; font-size: 20px; line-height: 1; font-weight: 540 }
+  .theater .pager [data-slide] { font-size: 28px; padding-bottom: 3px }
+  .theater [data-zoom="-1"] { margin-left: auto }
+  .theater #folio { min-width: 0; max-width: 172px; flex: 0 1 34% }
+  .theater .pager output { text-align: center; min-width: 4ch; font-size: 14px; font-weight: 690 }
+  .theater #leaf, .theater .watch {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: #96b5ae transparent;
+    scrollbar-width: thin;
+  }
+  .theater #leaf { padding: var(--space); min-width: 0; min-height: 0 }
+  .theater #leaf:focus-visible { outline: 2px solid #d98431; outline-offset: -2px }
+  .theater #paperleaf { display: block; margin-inline: auto; width: 100%; height: auto; max-width: none; max-height: none }
+  .theater .watch { padding: var(--space); background: #f3f8f6 }
+  .theater .watch video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 52vh;
+    max-height: 52dvh;
+    border-radius: 6px;
+    background: #091a20;
+    object-fit: contain;
+  }
+  .theater .watch video:fullscreen { max-height: none; border-radius: 0 }
+  .theater .watchrow { justify-content: center; margin-top: 12px }
+  .theater .watchrow button { padding: 0 17px }
+  .theater #videoMsg:not(:empty) { font-size: 14px; font-weight: 650; color: #903b18; margin-top: 9px }
+  .theater .sheetnav { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--edge) }
+  .theater .sheetnav b { font-size: 16px; font-weight: 760 }
+  .theater .sheetnav > div { display: grid; grid-template-columns: repeat(8,1fr); gap: 6px; margin: 9px 0 }
+  .theater .sheetnav button { min-width: 0; padding: 0; font-size: 16px }
+  .theater .sheetnav .selected { background: var(--green); border-color: var(--green); color: #fff; font-weight: 810 }
+  .theater #under { color: var(--green); font-weight: 680; font-size: 15px; line-height: 1.45 }
+  .theater .watch .links { margin-top: 10px; gap: 15px; font-size: 14px }
+  .theater .links a { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap }
+  .theater .links span { font-size: 14px }
+  .theater :is(button,a,select):focus-visible { outline-offset: 1px }
+}
+@media screen and (hover:hover) {
+  .theater button:enabled:not(.selected):hover,
+  .theater select:hover { background: #e4f5ed; color: #045644; border-color: #13715c; box-shadow: none }
+}
+@media screen and (min-width:1320px) {
+  .theater .sheetnav > div { grid-template-columns: repeat(12,1fr) }
+}
+@media screen and (max-width:1040px), screen and (max-height:650px) {
+  dialog.theater[open] {
+    --space: 12px;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .theater .filmhead { padding-block: 5px; font-size: 17px }
+  .theater .filmhead button { padding-inline: 11px }
+  .theater .pager { gap: 4px; padding: 7px }
+  .theater .pager #folio { padding-inline: 5px 1px; font-size: 14px }
+  .theater .sheetnav > div { gap: 4px }
+  .theater .watchrow button { padding-inline: 9px }
+}
+@media screen and (max-width:760px), screen and (max-height:560px) {
+  dialog.theater[open] { --space: 8px; --tap: 38px }
+  .theater .filmhead { font-size: 16px; padding-inline: 12px }
+  .theater .filmhead button { font-size: 14px }
+  .theater .pager output { font-size: 13px }
+  .theater .watchrow { margin-top: 7px }
+  .theater .watch .links { justify-content: center; margin-top: 4px }
+  .theater .sheetnav { display: none }
+  .theater .watch video { max-height: calc(100dvh - 148px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) }
+}
+@media screen and (orientation:portrait) and (max-width:1040px),
+       screen and (max-width:599px) {
+  .theater .cinema { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) }
+  .theater .manuscript { border-right: 0 }
+  .theater .watch {
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    padding: 0 0 3px;
+    max-height: 53vh;
+    max-height: 53dvh;
+    border-bottom: 1px solid var(--edge);
+  }
+  .theater .watch video {
+    grid-column: 1/-1;
+    border-radius: 0;
+    min-height: 0;
+    max-height: 35vh;
+    max-height: 35dvh;
+  }
+  .theater .watchrow { margin: 0; padding: 6px; gap: 4px }
+  .theater .watchrow button, .theater .watchrow select { font-size: 14px; padding-inline: 6px }
+  .theater .watch .links { grid-column: 2; grid-row: 2; gap: 10px; margin: 0; padding-right: 10px }
+  .theater .sheetnav { display: none }
+  .theater #videoMsg:not(:empty) { grid-column: 1/-1; margin: 2px 8px; font-size: 13px }
+  .theater .pager #folio { flex: 1; max-width: 45%; margin-right: 0 }
+  .theater #leaf { padding: 8px }
+}
+@media screen and (max-width:440px) {
+  .theater .watch .links { display: grid; gap: 0; font-size: 13px; padding: 0 12px 0 6px }
+  .theater .links a { min-height: 26px }
+  .theater .filmhead span { margin-left: 1px }
+}
+@media screen and (max-width:350px), screen and (min-width:600px) and (max-width:680px) {
+  dialog.theater[open] { --tap: 34px }
+  .theater .filmhead { padding-inline: 8px; font-size: 15px }
+  .theater .filmhead span { display: none }
+  .theater .pager { padding-inline: 5px; gap: 3px }
+  .theater .pager #folio { font-size: 13px; padding-inline: 2px }
+  .theater .watchrow button, .theater .watchrow select { font-size: 13px; padding-inline: 3px }
+}
+
