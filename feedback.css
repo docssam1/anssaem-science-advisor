@@ -5,6 +5,10 @@
 }
 .inputTitle33,.manualLine33,.answerHeading33,.paperHeading33,#score33{justify-content:space-between}
 .inputTitle33 button{color:#126453;border:1px solid var(--rule);font-size:14px;background:#fff;border-radius:6px;min-width:42px;margin-left:6px}
+#readCheck34{background:#fff6dd;color:#704409;border-radius:8px;padding:11px 13px;font-size:14px;line-height:1.6;word-break:keep-all;margin:8px 0}
+#readCheck34 strong,#checked34:not([hidden]){display:block}
+#checked34:not([hidden]){margin-top:8px}
+#readCheck34[hidden],#checked34[hidden]{display:none!important}
 .write textarea{font-size:17px;line-height:1.75;overflow-wrap:anywhere}
 .review33[hidden],.review33 [hidden],.review33:not(.annotated33) #image33,.review33:not(.annotated33) #paper33,
 .annotated33 .editor33,.annotated33 .original33,.review33:not(.annotated33) .extra33{display:none!important}
@@ -156,7 +160,7 @@
  .margin33{font-size:15px;line-height:1.35;margin:1.5mm 0 0}
  .head33 small{font-size:12px}
  .hand33{background:none;border-bottom:1px solid #d3d1c4}
- .hand33 mark{text-decoration-thickness:1px!important;text-underline-offset:2px}
+ .hand33 mark{background:var(--wash);text-decoration-thickness:1px!important;text-underline-offset:4px}
  .answer33{break-inside:auto}
  .example33 div{font-size:16px}
  .head33 strong{margin-left:auto}

@@ -6,7 +6,7 @@ let saved={},persist=true;
 try{saved=JSON.parse(localStorage.getItem('sts-advisor-1')||'{}')}catch{persist=false}
 let g=+saved.grade||3,r=0,q=0,mode='',ticker=null,dispose=null,seq=null,unit='',item=0,choice=0,quiz=[],origin='';
 const rounds=()=>BOOK[g].rounds, data=()=>rounds()[r], key=()=>g+'-'+r, photoId=j=>key()+'-'+j;
-const state=()=>(saved[key()]??={a:{},checks:{},time:[3000,3000],last:0}), answered=(s,i)=>!!String(s.a[i]||'').trim(), right=(s,z,i)=>(z.accept||[z.a]).includes(+s.a[i]), count=s=>Array.from({length:24},(_,i)=>answered(s,i)).filter(Boolean).length;
+const state=()=>(saved[key()]??={a:{},checks:{},time:[3000,3000],last:0}), answered=(s,i)=>!!String(s.a[i]||'').trim()||(i>=20&&!!s.photoKeys34?.[i]), right=(s,z,i)=>(z.accept||[z.a]).includes(+s.a[i]), count=s=>Array.from({length:24},(_,i)=>answered(s,i)).filter(Boolean).length;
 function save(){saved.grade=g;try{localStorage.setItem('sts-advisor-1',JSON.stringify(saved))}catch{if(persist)note('이 브라우저에서는 학습 기록을 저장할 수 없습니다.');persist=false}}
 function note(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>$('#toast').hidden=true,3000)}
 const pic=(z,a='q')=>window.MEDIA?.[g+'/'+z.id+a]||'papers/'+g+'/'+z.id+a+'.webp?v=3';
@@ -47,7 +47,8 @@ function clock(){
 // The image stays in IndexedDB. Keep only word offsets and normalised rectangles
 // with the answer. A replacement image has a different key, even at the same size.
 function written(s,i){
- return `<section class="write"><div id="photo"></div><div class="inputTitle33"><label for="written">나의 서술형 답안</label><div><button type="button" data-part33="1" aria-label="첫 번째 답안 번호 넣기">(1)</button><button type="button" data-part33="2" aria-label="두 번째 답안 번호 넣기">(2)</button></div></div><textarea id="written" rows="5" maxlength="3000" placeholder="(1) 첫 번째 답을 씁니다.&#10;(2) 두 번째 답을 씁니다.">${esc(s.a[i])}</textarea></section>`
+ return `<section class="write"><div id="photo"></div><div class="inputTitle33"><label for="written">나의 서술형 답안</label><div><button type="button" data-part33="1" aria-label="첫 번째 답안 번호 넣기">(1)</button><button type="button" data-part33="2" aria-label="두 번째 답안 번호 넣기">(2)</button></div></div><textarea id="written" rows="5" maxlength="3000" placeholder="(1) 첫 번째 답을 씁니다.&#10;(2) 두 번째 답을 씁니다.">${esc(s.a[i])}</textarea>
+ <div id="readCheck34" role="status" hidden><strong>사진과 글을 대조해 주세요.</strong> 숫자와 단위가 다르면 위에서 고쳐 주세요. 확인할 때까지 점수를 매기지 않습니다.<button type="button" id="checked34" class="soft">사진과 대조 완료</button></div></section>`
 }
 function shiftBoxes33(item,old,next){
  if(!item||old===next)return;
@@ -64,9 +65,23 @@ function shiftBoxes33(item,old,next){
 function attach(s,i){
  const field=$('#written'),photo=$('#photo');
  field.value=s.a[i]??'';
+ const notice=$('#readCheck34'),done=$('#checked34'),grade=$('[data-go="feedback30"]');
+ function pendingUI(){
+  const wait=!!s.pending34?.[i];
+  notice.hidden=!wait;
+  done.hidden=!!grade;
+  if(grade)grade.textContent=wait?'읽은 글 확인 후 첨삭':'첨삭·부분점수 확인';
+  if(wait)field.setAttribute('aria-describedby','readCheck34');else field.removeAttribute('aria-describedby')
+ }
+ done.onclick=()=>{if(!s.pending34?.[i])return;delete s.pending34[i];save();pendingUI();note('확인한 글로 채점합니다.')};
+ pendingUI();
  field.oninput=()=>{
   const old=String(s.a[i]??'');
-  if(!field.value.trim()&&s.fromPhoto33)delete s.fromPhoto33[i];
+  if(!field.value.trim()){
+   if(s.fromPhoto33)delete s.fromPhoto33[i];
+   if(s.pending34)delete s.pending34[i];
+   pendingUI()
+  }
   if(old===field.value)return;
   shiftBoxes33(s.scans33?.[i],old,field.value);
   s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];
@@ -86,16 +101,26 @@ function attach(s,i){
  photo.addEventListener('photoinvalidate',()=>{
   if(!field.isConnected)return;
   delete photo.dataset.photoKey;
+  if(s.photoKeys34)delete s.photoKeys34[i];
   if(s.scans33)delete s.scans33[i];
   const items=s.writingMarks?.[i]?.notes;
-  if(items)for(const v of Object.values(items))delete v.box;
+  // A score tied to a marked region must not follow a different photo.
+  if(items)for(const [k,v] of Object.entries(items)){
+   if(!v.box)continue;
+   delete items[k];delete s.writingMarks[i].parts?.[k];delete s.checks[i];
+   if(s.reviewed33)delete s.reviewed33[i]
+  }
   if(!field.value.trim()){
    if(s.writingMarks)delete s.writingMarks[i];if(s.reviewed33)delete s.reviewed33[i];delete s.checks[i];
   }
-  save();
+  save();if(mode==='exam')refresh();
  });
  photo.addEventListener('photoready',e=>{
-  photo.dataset.photoKey=e.detail.photoKey||'';
+  if(!field.isConnected)return;
+  const id=photo.dataset.photoKey=e.detail.photoKey||'';
+  if(id&&s.photoKeys34?.[i]!==id){
+   (s.photoKeys34??={})[i]=id;save();if(mode==='exam')refresh()
+  }
   if($('.annotated33'))paint33(writingAssessment(data()[i],s,i));
  });
  if(window.mountPhoto)dispose=mountPhoto(photo,photoId(i),(t,retry29,geo)=>{
@@ -108,6 +133,10 @@ function attach(s,i){
    note('이미 입력한 내용입니다.');return false
   }
   field.value=head+t;field.oninput();
+  if(!same){
+   (s.pending34??={})[i]=true;
+   pendingUI()
+  }
   (s.fromPhoto33??={})[i]=true;
   if(geo?.photoKey&&geo.text===t&&geo.boxes?.length){
    const scans=s.scans33??={};
@@ -118,7 +147,7 @@ function attach(s,i){
     }
    }
   }
-  save();field.focus();if(!retry29)note('사진과 비교해 글자와 숫자를 확인하세요.');return true
+  save();field.focus();return true
  });
 }
 
@@ -168,7 +197,7 @@ function writingAssessment(z,s,i){
   // A single explicit misconception in a typed answer can be scored provisionally.
   if(row.kind==='conflict'&&!s.fromPhoto33?.[i]&&directError33(id,k,row,text,blocks))row={...row,suggested:0};
   const raw=record.parts?.[k],own=['1','0.5','0','hold'].includes(raw);
-  const points=own?(raw==='hold'?null:+raw):row.suggested;
+  const points=s.pending34?.[i]?null:own?(raw==='hold'?null:+raw):row.suggested;
   const memo=record.notes?.[k]||{};
   const tone=points===1?'ok':points===null?'warn':'miss';
   const part=row.part||Number(row.label[1]);
@@ -189,9 +218,9 @@ function writingNote(t){
 }
 function writingRow(z,s,i){
  const a=writingAssessment(z,s,i),self=s.checks[i],hasMark=a.criteria.some(t=>t.own);
- const status=self==='ok'?'확인 완료':self==='again'?'다시 공부하기':a.text.trim()||hasMark?'첨삭 보기':'답안 확인';
+ const status=s.pending34?.[i]?'사진 대조':self==='ok'?'확인 완료':self==='again'?'다시 공부하기':a.text.trim()||hasMark?'첨삭 보기':'답안 확인';
  const todo=a.improve?writingNote(a.improve):'모든 기준을 충족했습니다.';
- const next=a.text.trim()||hasMark||self?todo:'답안이나 그림을 모범 답안과 대조하세요.';
+ const next=s.pending34?.[i]?'사진에서 읽은 글과 숫자, 단위를 확인하면 첨삭을 받을 수 있습니다.':a.text.trim()||hasMark||self?todo:'답안이나 그림을 모범 답안과 대조하세요.';
  const deduction=a.loss?' <span class="loss33">−'+a.loss+'점</span>':'';
  return btn('<span class="wgTop"><b>'+z.n+'번</b><strong>'+esc(a.summary)+deduction+'</strong><span>'+status+' ›</span></span>'+
   '<span class="wgHint">'+esc(Array.from(next).slice(0,70).join('')+(next.length>70?'…':''))+'</span>','solve','wgItem',i)
@@ -217,7 +246,7 @@ function writtenView33(s,z,top,review=false){
    </section>
   </div></div>`);
  attach(s,q);
- if(review||s.reviewed33?.[q])mark()
+ if((review||s.reviewed33?.[q])&&!s.pending34?.[q])mark()
 }
 function feedback30(){
  const field=$('#written'),photo=$('#photo');
@@ -227,6 +256,10 @@ function feedback30(){
   note('사진 편집과 글자 읽기를 먼저 마쳐 주세요.');return
  }
  const s=state();
+ if(s.pending34?.[q]){
+  delete s.pending34[q];$('#readCheck34').hidden=true;field.removeAttribute('aria-describedby');
+  $('[data-go="feedback30"]').textContent='첨삭·부분점수 확인'
+ }
  (s.reviewed33??={})[q]=true;save();
  $('.solution33').open=false;
  mark();$('#score33').focus({preventScroll:true});$('#score33').scrollIntoView({block:'start'})
@@ -347,7 +380,7 @@ function paint33(a){
 }
 function mark(){
  const root=$('#checklist'),s=state(),z=data()[q],page=$('#work33');
- if(!root||!page)return;
+ if(!root||!page||s.pending34?.[q])return;
  const a=writingAssessment(z,s,q);
  page.classList.add('annotated33');
  const score=$('#score33'),paper=$('#paper33'),photo=$('#photo'),image=$('#image33');
