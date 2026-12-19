@@ -1,0 +1,188 @@
+/* Essay review. The two slices retain all printed ink and the answer space
+   is normal document flow. No answer, note or photo has a fixed height. */
+.inputTitle33,.manualLine33,.paperHeading33,.answerHeading33,.head33,.scoreText33,#score33,.tools33,.key33,.answerHeading33>div,.extra33{
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.inputTitle33,.manualLine33,.answerHeading33,.paperHeading33,#score33{justify-content:space-between}
+.inputTitle33 button{color:#126453;border:1px solid var(--rule);font-size:14px;background:#fff;border-radius:6px;min-width:42px;margin-left:6px}
+.write textarea{font-size:17px;line-height:1.75;overflow-wrap:anywhere}
+.review33[hidden],.review33 [hidden],.review33:not(.annotated33) #image33,.review33:not(.annotated33) #paper33,
+.annotated33 .editor33,.annotated33 .original33,.review33:not(.annotated33) .extra33{display:none!important}
+.review33 .sheet{min-width:0}
+.review33 .editor33 .essayActions30{margin-bottom:0}
+.review33 .solution33,.past33{margin-top:16px;border-top:1px solid var(--rule);padding-top:8px}
+.review33 summary{cursor:pointer;font-weight:730;color:var(--green);padding:10px 0}
+.past33 div,.picked33{white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.extra33{margin-top:8px}
+.extra33 .nextlearn,.extra33 .self,.extra33 .pair{width:100%;flex-wrap:wrap}
+.extra33 .nextlearn .row{flex-wrap:wrap}
+.review33{--red:#b73528;--amber:#865209;--pencil:#243f60}
+.annotated33 .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+#score33{scroll-margin:12px;margin:0 0 14px;border-block:1px solid #b7d1c6;background:#eff8f2;padding:14px 21px}
+#score33:focus{outline:none}
+.scoreText33{gap:22px}
+.label33{color:var(--dim);font-size:13px}
+.scoreText33 h2{font-size:21px;letter-spacing:-.045em;line-height:1.25}
+.scored33{font-size:18px;font-weight:710;color:#36564e;border-left:1px solid #b8cfc3;padding-left:22px;font-variant-numeric:tabular-nums}
+.scored33 strong{font-weight:850;font-size:25px;color:#00634e;letter-spacing:-.035em}
+.delta33{display:grid;font-weight:660;font-size:14px;color:var(--amber)}
+.delta33 strong,.loss33{color:var(--red,#b73528);font-size:16px;font-weight:780}
+.essayrows .loss33{font-size:14px}
+#paper33 .paperHeading33{border-bottom:2px solid var(--green);margin-bottom:13px;padding-bottom:12px}
+.paperHeading33 h3{margin:0}
+.key33{font-size:13px;gap:12px;font-weight:700}
+#paper33 .ok,#checklist .ok{--tone:#006b53;--wash:#d8f4dc}
+#paper33 .miss,#checklist .miss{--tone:var(--red);--wash:#ffe59e}
+#paper33 .warn,#checklist .warn{--tone:var(--amber);--wash:#fff0c6}
+.key33 span,.hand33 mark{
+ color:inherit;background:linear-gradient(transparent 35%,var(--wash) 35%,var(--wash) 96%,transparent 96%);
+ text-decoration:underline var(--tone) 2px;text-underline-offset:4px;text-decoration-skip-ink:none;
+ -webkit-box-decoration-break:clone;box-decoration-break:clone
+}
+#paper33 mark.warn,.key33 span.warn{text-decoration-style:dotted}
+#paper33 mark.miss,.key33 span.miss{text-decoration-style:wavy;text-decoration-thickness:1.5px}
+.slice33{display:block;position:relative;width:100%;min-height:0;border:0;overflow:hidden;padding:0;cursor:zoom-in;background:white}
+.slice33 img{display:block;position:absolute;top:0;left:0;width:100%;height:auto;max-height:none}
+.chunk33+.chunk33{margin-top:20px}
+.answer33{background:#fcfbf3;margin:8px 0 0;border-left:3px solid #e4ddbd;padding:8px 14px 14px 16px}
+.answerHeading33{gap:4px;margin-bottom:4px}
+.answerHeading33 strong{font-size:14px;color:#5d5d47}
+.answerHeading33>div{gap:8px}
+.tag33{color:var(--tone);display:inline-flex;align-items:center;font-weight:750;font-size:15px;min-height:38px;gap:4px}
+.tag33:hover{text-decoration:underline}
+.tag33 i,.index33{display:inline-grid;place-items:center;color:var(--tone);font-size:13px;font-weight:750;font-style:normal;border:1.5px solid var(--tone);width:21px;height:21px;border-radius:48% 52% 46% 54%;line-height:1}
+.hand33{white-space:pre-wrap;word-break:normal;line-break:anywhere;overflow-wrap:anywhere;tab-size:3;font:700 24px/39px Gaegu,P,sans-serif;color:var(--pencil);background:repeating-linear-gradient(transparent 0 38px,#dddcca 38px 39px);min-width:0}
+.noText33{font-size:15px;color:#606449;padding:6px 0}
+.annotated33 .sheet.aside33{padding:22px 24px}
+.annotated33 #checklist{margin:0}
+#checklist .wgHead h3{margin:0;font-size:19px}
+#checklist .wgHead strong{display:none}
+#checklist .wgAbout{font-size:14px;margin:5px 0 10px}
+.annotated33 #checklist .wgCriterion{margin-top:16px;padding-top:15px;scroll-margin-top:18px}
+.wgCriterion:focus{outline:2px solid #cb772a;outline-offset:6px}
+.head33{color:var(--tone);font-weight:760;font-size:15px;gap:7px}
+.head33 strong{margin-left:auto;letter-spacing:-.03em;font-size:17px;line-height:1.35}
+.wgCriterion .wgLabel{font-weight:680;font-size:16px}
+.annotated33 #checklist .wgAdvice{color:#674629;font-size:15px;line-height:1.55;margin:7px 0 3px}
+.example33{padding:9px 4px 3px;overflow-wrap:anywhere}
+.example33 span{display:inline-block;color:var(--red);font-weight:720;font-size:13px}
+.example33 div{font:700 22px/1.35 Gaegu,P,sans-serif;color:#a23225;letter-spacing:-.03em}
+#checklist .wgCriterion .wgLine{margin:10px 0 0;justify-content:flex-start;gap:14px}
+#checklist .wgLine select,.manual33 select{min-width:0;max-width:100%;padding:6px 8px;font-size:14px;border:1px solid #c6d9d2;border-radius:6px;color:#285048;background:#fff;font-weight:640;min-height:40px}
+.wgLine button{font-size:14px;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.manual33{width:min(600px,81vw);max-width:100%}
+.manual33 h2{font-size:20px}
+.manual33 p{margin:10px 0;line-height:1.5}
+.manual33 label{font-weight:710;display:block;margin:8px 0}
+.manual33 textarea{font-size:16px;margin:4px 0 8px}
+.manual33 textarea::selection{background:#ffdf83;color:#3e3122}
+.manualLine33{margin:10px 0}
+.manualLine33 button{font-size:14px}
+.manual33 .end{margin-top:14px;flex-wrap:wrap}
+.picked33{font-size:14px;color:#80402b;max-height:80px;overflow:auto}
+#box33{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border:1px solid var(--rule)}
+#image33{margin-top:18px}
+.photoStatus33{font-size:14px;color:var(--dim);font-weight:650}
+#image33 .aph{background:none;padding:0;border:0;margin:0}
+#image33 .aph>:not(.aph-editor),#image33 .aph-editor>:not(.aph-view):not(.aph-tools),#image33 .aph-tools button:not([data-aph=expand]){display:none}
+#image33 .aph-tools{display:flex;justify-content:flex-end}
+#image33 .aph-tools button{flex-direction:row;min-height:40px;padding:6px 10px}
+#image33 .aph-view{background:#f6f6f3}
+@media(max-width:850px){
+ .annotated33 .split{grid-template-columns:minmax(0,1fr);gap:12px}
+ .annotated33 .sheet.aside33{padding:17px}
+ #score33{padding:12px 14px;gap:9px}
+ .scoreText33{gap:13px}
+ .scored33{padding-left:12px}
+}
+@media(max-width:570px){
+ #score33{padding:12px 0;background:none}
+ .scoreText33{width:100%;justify-content:space-between;gap:5px 8px}
+ .scoreText33>div:first-child{width:100%;display:flex;gap:8px;flex-direction:row-reverse;justify-content:space-between;align-items:center}
+ .scoreText33 h2{font-size:19px}
+ .scored33{padding:0;border:0;font-size:16px}
+ .scored33 strong{font-size:21px}
+ .delta33{font-size:13px}
+ .tools33{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .tools33 button{font-size:15px}
+ .manual33 .row button{font-size:14px;padding-inline:10px}
+ #paper33 .paperHeading33{gap:7px;margin-bottom:8px}
+ .key33{font-size:12px}
+ .hand33{font-size:22px;line-height:36px;background:repeating-linear-gradient(transparent 0 35px,#d8d7c2 35px 36px)}
+ .answer33{padding:6px 10px 12px}
+ .tag33{font-size:14px}
+ .annotated33 #checklist .wgLine{gap:8px}
+ .wgLine button{min-height:42px}
+ .head33,.head33 strong{font-size:15px}
+ .example33 div{font-size:21px}
+}
+@media print{
+ body:not(.paperprint):has(.annotated33) .examtop, .annotated33 .tools33,.annotated33 .extra33,.annotated33 .solution33,.annotated33 .past33,
+ .annotated33 .wgLine,.annotated33 .aph-tools,.annotated33 .key33{display:none!important}
+ .annotated33 .split,.annotated33 .sheet,.annotated33 .aside33.sheet{display:block;padding:0;margin:0;border:0}
+ #score33{padding:2mm 3mm;margin:0 0 3mm;break-inside:avoid;break-after:avoid}
+ .scoreText33{gap:5mm;flex-wrap:nowrap;width:auto}
+ .scoreText33>div:first-child{width:auto;display:block}
+ .scoreText33 h2,.scored33 strong{font-size:16px}
+ .label33,.delta33,.delta33 strong,.scored33{font-size:12px}
+ #paper33 .paperHeading33{margin:0 0 2mm;padding-bottom:1mm}
+ #paper33 h3,#checklist .wgHead h3{font-size:14px}
+ .slice33{width:131mm;margin:0 auto;break-inside:avoid;break-after:avoid}
+ .answer33{padding:1mm 3mm 2mm;margin:1mm 0 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ .chunk33+.chunk33{margin-top:2mm}
+ .answerHeading33{margin:0;break-after:avoid}
+ .hand33{font-size:16px;line-height:24px;background:repeating-linear-gradient(transparent 0 23px,#d8d7c2 23px 24px);orphans:2;widows:2}
+ .tag33,.answerHeading33 strong{font-size:12px;min-height:18px}
+ .tag33 i,.index33{font-size:11px;width:17px;height:17px}
+ #image33 .aph,#image33 .aph-editor,#image33 .aph-view{display:block!important;break-inside:avoid}
+ #image33 .aph-sheet canvas{max-height:70mm;object-fit:contain}
+ #image33 .aph-tools{display:none!important}
+ .annotated33 #checklist{margin-top:4mm}
+ #checklist .wgHead,#checklist .wgAbout,.photoStatus33{break-after:avoid}
+ .annotated33 #checklist .wgCriterion{margin-top:2mm;padding-top:1.5mm;break-inside:avoid}
+ #checklist .wgAbout,.annotated33 #checklist .wgAdvice,.wgCriterion .wgLabel,.head33,.head33 strong,.noText33{font-size:12px;line-height:1.35;margin:1mm 0}
+ .example33{padding:0;display:flex;gap:8px;align-items:baseline}
+ .example33 span{flex-shrink:0;font-size:11px}
+ .example33 div{font-size:15px}
+ .essayrows .loss33{font-size:10px}
+}
+
+.margin33{display:flex;gap:8px;align-items:baseline;margin:7px 0 0;color:var(--tone);font:700 21px/1.3 Gaegu,P,sans-serif;overflow-wrap:anywhere}
+.margin33 span{flex:none}
+.head33 small{font-size:14px;color:var(--red)}
+.hand33{line-break:auto;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:570px){.head33 small{font-size:12px}.margin33{font-size:20px}.answer33 .hand33{word-break:normal}}
+@media print{
+ .margin33{font-size:15px;line-height:1.35;margin:1.5mm 0 0}
+ .head33 small{font-size:12px}
+ .hand33{background:none;border-bottom:1px solid #d3d1c4}
+ .hand33 mark{text-decoration-thickness:1px!important;text-underline-offset:2px}
+ .answer33{break-inside:auto}
+ .example33 div{font-size:16px}
+ .head33 strong{margin-left:auto}
+ .annotated33 .head33{display:flex}
+}
+
+
+/* Print one continuous student paper. Criteria stay together when the
+   answer runs to another sheet. On long drafts the header identifies pages. */
+@page essayReview{
+ size:A4;margin:14mm 13mm;
+ @top-left{content:"안쌤의 과학 창의사고력 실전 모의고사";font:700 9pt P,sans-serif;color:#326353}
+ @bottom-right{content:"서술형 첨삭   ·   " counter(page) " / " counter(pages);font:600 9pt P,sans-serif;color:#526e71}
+}
+@media print{
+ body:not(.paperprint):has(.annotated33){page:essayReview}
+ .annotated33 #checklist{break-inside:avoid}
+ .annotated33 .slice33{width:115mm}
+ .annotated33 .head33 strong{margin-left:auto}
+ .annotated33 #checklist .wgCriterion{padding:1mm 0 0;margin:1.5mm 0 0}
+ #score33{margin-bottom:2mm;padding:1.4mm 3mm}
+ .annotated33 .wgCriterion .wgLabel{font-weight:650}
+ .annotated33 .wgCriterion .example33{display:block}
+ .annotated33 .example33 div,.annotated33 .example33 span{display:inline;font-size:15px;line-height:1.32}
+ .annotated33 .example33 span{font:700 11px P,sans-serif;padding-right:2mm}
+ #image33 .aph-view{margin:1.8mm auto 0}
+ .annotated33 #checklist .wgAbout{margin:1mm 0}
+ .annotated33 .chunk33+.chunk33{margin-top:1.5mm}
+}

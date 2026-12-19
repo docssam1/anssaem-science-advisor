@@ -1,3 +1,4 @@
+const reviewLayout33={"3/20":[1392,1572,761,858],"3/21":[1392,1521,625,993],"3/22":[1392,1321,601,979],"3/23":[1392,1578,688,959],"3/44":[1392,1625,705,945],"3/45":[1392,1131,893,1001],"3/46":[1392,1186,946,1056],"3/47":[1392,1478,946,1130],"4/20":[1392,968,665,899],"4/21":[1392,1510,803,1169],"4/22":[1392,1257,1030,1188],"4/23":[1392,1431,771,847],"4/44":[1392,1448,503,860],"4/45":[1392,1573,673,1046],"4/46":[1392,1535,706,1071],"4/47":[1392,1622,752,1096],"5/20":[1392,1281,616,1151],"5/21":[1392,1479,678,1151],"5/22":[1392,1217,628,1148],"5/23":[1392,1217,1026,1148],"5/44":[1392,1297,997,1167],"5/45":[1392,1468,613,1165],"5/46":[1392,1481,594,1002],"5/47":[1392,1285,758,1155],"6/20":[1392,1675,703,1078],"6/21":[1392,1347,736,1218],"6/22":[1392,1302,714,1110],"6/23":[1392,1234,728,1104],"6/44":[1392,1304,830,1174],"6/45":[1392,1772,1157,1292],"6/46":[1392,1629,988,1174],"6/47":[1392,1243,638,1174]},reviewCases33={"3/20":["왼쪽 4칸에 50 g, 오른쪽 2칸에 100 g을 걸면 50×4와 100×2가 모두 200이므로 수평이 됩니다.","10 g, 50 g, 100 g 추를 차례로 ① 왼쪽 5칸·왼쪽 3칸·오른쪽 2칸, ② 왼쪽 5칸·왼쪽 1칸·오른쪽 1칸, ③ 오른쪽 5칸·왼쪽 5칸·오른쪽 2칸, ④ 오른쪽 5칸·왼쪽 3칸·오른쪽 1칸에 걸면 모두 수평이 됩니다."],"3/21":["진흙의 물기가 마르면서 몸의 열을 빼앗아 코끼리가 더위를 식힐 수 있습니다.","열을 덜 빼앗기도록 귀는 작고, 추위를 견디도록 털은 길고, 눈밭에서 몸을 숨기기 쉽도록 털빛은 하얄 것입니다."],"3/22":["연잎에는 물이 잘 스며들지 않고 물방울이 구슬처럼 맺혀 굴러갑니다.","물방울이 굴러갈 때 먼지도 함께 씻겨 나가 연잎이 깨끗합니다.","연잎을 본떠 비에 잘 젖지 않는 옷, 빗물이 잘 굴러떨어지는 자동차 거울, 비가 오면 먼지가 씻기는 창문을 만들 수 있습니다."],"3/23":["번데기의 색이 주위와 비슷하면 잡아먹으려는 동물의 눈에 잘 띄지 않습니다.","두 곤충 모두 알에서 깨어나고 애벌레일 때 여러 번 허물을 벗습니다.","배추흰나비의 애벌레는 땅 위에서 자라 번데기를 거치지만 잠자리의 애벌레는 물속에서 자라 번데기를 거치지 않습니다."],"3/44":["산길을 구불구불하게 만들면 경사가 완만해져 같은 높이까지 더 작은 힘으로 오를 수 있습니다.","건물 입구의 경사로는 휠체어를 밀어 올릴 때, 트럭 경사판은 짐을 실을 때, 차량용 경사로는 턱을 넘을 때, 사다리차는 짐을 올릴 때, 나사못은 돌려 박을 때 힘이 덜 들게 합니다."],"3/45":["물놀이용 물갈퀴는 오리가 발가락 사이의 물갈퀴로 물을 뒤로 밀어 헤엄치는 모습을 본떴습니다.","압착 고무는 문어의 빨판이 물체에 꼭 달라붙는 모습을 본떴습니다.","윙슈트는 하늘다람쥐가 앞다리와 뒷다리 사이의 날개막을 펼쳐 공중에서 미끄러지듯 내려오는 모습을 본떴습니다.","비누 받침 뒤에 문어의 빨판처럼 오목한 고무판 두 개를 달아 욕실 벽에 붙일 수 있게 만들었습니다."],"3/46":["사막에는 굵은 줄기에 물을 저장하는 식물도 있고 뿌리를 넓게 뻗어 빗물을 빨아들이는 식물도 있습니다.","온실에서 상추 뿌리에 영양분이 든 물을 흘려 주고 남은 물을 모아 다시 쓰면 물을 아낄 수 있습니다."],"3/47":["스마트 화분은 흙이 마르면 자동으로 물을 주고, 낮에 빛이 부족하면 조명을 켭니다.","집을 비워도 식물이 마르지 않고, 햇빛이 약한 곳에서도 식물이 자라는 데 필요한 빛을 받을 수 있습니다."],"4/20":["받침대와 로켓의 자석은 같은 극끼리 마주 보고 있어 로켓을 눌렀다 놓으면 서로 밀어 내는 힘으로 로켓이 튀어 오릅니다.","낚싯줄 끝에 자석을 달고 종이 물고기에 철 클립을 끼우면 자석이 철 클립을 끌어당겨 물고기를 낚을 수 있습니다."],"4/21":["물속에서는 공기 중에서보다 소리가 빠르게 전달됩니다.","바닷속에서는 배의 엔진 소리가 멀리까지 퍼져 먼 곳의 바다 생물에게도 들릴 수 있습니다.","배를 천천히 몰아 엔진 소음을 줄이고, 고래가 사는 곳을 피해 운항해 고래에게 소음이 덜 들리게 합니다."],"4/22":["그림 속 중류의 오른쪽은 굽이의 바깥쪽이라 깎여 가파르고, 왼쪽은 안쪽이라 모래가 쌓여 완만합니다.","하류의 단면은 상류보다 강폭이 넓고 양쪽 강둑에서 강바닥으로 완만하게 이어집니다.","굽이의 바깥쪽은 계속 깎이고 안쪽에는 모래가 쌓여 강이 점점 더 구불구불해집니다."],"4/23":["페트병 안의 풍선은 불어도 잘 부풀지 않습니다.","풍선과 병 사이의 공기가 공간을 차지한 채 빠져나갈 곳이 없기 때문입니다.","병에 구멍을 뚫어 공기가 빠져나가는 동안 풍선을 크게 불고, 입을 떼기 전에 구멍을 막습니다."],"4/44":["두 조각 모두 쪼개진 면에 새로 극이 생겨 각각 N극과 S극을 갖습니다.","쪼개진 면이 다른 자석의 N극을 밀어 내면 N극이고, 나침반 바늘의 N극을 끌어당기면 S극이며, 조각을 실에 매달아 멈췄을 때 북쪽을 향하면 N극입니다."],"4/45":["바닷물은 소금이 많이 녹아 짜서 그대로 마시거나 농사에 쓰기 어렵습니다.","어른이 끓여 식힌 물을 마시고, 과일과 채소는 깨끗한 물로 씻습니다."],"4/46":["화산 활동이 잦은 곳은 주로 판과 판이 만나는 경계에 있습니다.","지도에서 화산이 모여 있는 곳은 좁고 긴 띠 모양으로 이어집니다.","화산재가 쌓여 비옥해진 땅에서 농사를 짓고, 온천으로 관광객을 모으고, 땅속의 열로 집을 데울 수 있기 때문입니다."],"4/47":["여름에 수온이 높아지면 남세균이 활발히 번식해 수가 늘어나므로 녹조가 심해집니다.","젖산균은 우유를 발효시켜 요구르트를 만들고, 기름을 분해하는 세균은 오염된 물을 깨끗하게 합니다."],"5/20":["태양은 달보다 지름이 약 400배 크지만 지구에서 약 400배 더 멀리 있어 달과 비슷한 크기로 보입니다.","일주일 뒤 저녁 7시에도 태양은 서쪽 하늘의 비슷한 위치에 있습니다.","일주일 뒤에는 달이 더 늦게 떠서 저녁 7시에는 보이지 않습니다."],"5/21":["기온이 오르면 물이 더 많이 증발해 공기 중 수증기가 늘고, 이 수증기로 구름이 더 많이 생기면 강수량도 늘어납니다.","북극해에 떠 있는 얼음은 이미 물을 밀어내고 있어 녹아도 해수면은 거의 그대로입니다.","남극 대륙의 얼음이 녹아 바다로 흘러들면 해수면이 높아집니다."],"5/22":["바다에 살던 어룡의 화석으로 보아 지금의 알프스산맥이 있는 곳은 옛날에 깊은 바다였을 것입니다.","죽은 어룡이 바다 밑의 모래와 진흙에 묻힌 뒤 오랜 시간이 지나 지층 속에 화석으로 남았습니다.","바다 밑 지층이 솟아올라 산이 된 뒤 비바람에 깎이면서 어룡 화석이 드러났습니다."],"5/23":["물을 담은 컵으로 보면 가까운 ‘과’는 크고 바르게 보이며, 먼 ‘학’은 크기가 작아지고 위아래는 그대로인 채 좌우만 바뀝니다.","진한 소금물을 담으면 가까운 ‘과’는 방향이 그대로이고 물에서보다 더 크게 보입니다.","진한 소금물을 담으면 먼 ‘학’은 좌우가 바뀐 채 물에서보다 더 작게 보입니다."],"5/44":["생태계 B는 먹이 관계가 더 복잡하게 얽혀 있어 더 안정적입니다.","한 가지 먹이가 부족해도 다른 먹이를 먹고 살아갈 수 있어 생태계가 평형을 유지하기 쉽습니다.","토끼가 갑자기 늘어나 풀을 더 많이 먹으면 풀의 양이 줄어듭니다.","이후 토끼를 잡아먹는 동물이 늘어나면서 토끼의 수가 다시 줄어듭니다.","토끼가 먹는 풀의 양이 줄어 풀이 다시 늘어나면서 생태계가 평형을 되찾습니다."],"5/45":["촛불이 꺼진 뒤 컵 안 공기가 식어 부피가 줄고 압력이 낮아지면, 컵 밖의 공기가 색소물을 컵 안으로 밀어 넣습니다.","선생님이 초를 여러 개 써서 컵 안 공기를 더 데우거나, 촛불이 꺼진 뒤 컵을 더 식히면 물이 더 많이 들어올 수 있습니다."],"5/46":["소금물의 무게는 물 100 g과 소금 10 g을 더한 110 g입니다.","소금물의 부피는 처음 물의 부피보다 조금 늘어납니다.","같은 부피일 때 더 무겁고, 물이 다 증발하면 하얀 소금이 남고, 더 낮은 온도에서 얼기 시작하는 쪽이 소금물입니다."],"5/47":["코로 숨을 쉬면 코털과 점액이 먼지를 걸러 주지만 입으로 숨을 쉬면 먼지가 덜 걸러집니다.","감기에 걸려 숨쉬기가 힘들면 폐에서 산소를 충분히 얻기 어려울 수 있습니다.","혈액을 통한 온몸의 산소 공급이 줄면 세포가 에너지를 충분히 내기 어려워 쉽게 피로해질 수 있습니다."],"6/20":["자석, 눈이 쌀보다 크고 콩보다 작은 체, 눈이 모래와 소금보다 크고 쌀보다 작은 체, 넓은 그릇, 물, 비커, 유리 막대, 깔때기, 거름종이, 증발 접시가 필요합니다.","① 자석으로 클립을 꺼내고, ② 눈이 큰 체로 콩과 스티로폼 공을 거른 뒤, ③ 체를 통과한 쌀, 모래, 소금 중에서 눈이 작은 체로 쌀만 걸러 냅니다.","④ 넓은 그릇에 물을 담고 콩과 스티로폼 공을 넣으면 공은 물에 뜨고 콩은 가라앉아 따로 건질 수 있습니다.","⑤ 비커에 모래와 소금과 물을 넣고 유리 막대로 저어 소금을 녹인 뒤 깔때기에 받친 거름종이로 모래를 거르고, ⑥ 증발 접시에 받은 소금물에서 물을 증발시켜 소금을 얻습니다."],"6/21":["겨울에 단일창 안쪽 유리가 차가워지면 실내 공기 중 수증기가 유리 표면에 물방울로 맺힙니다.","이중창은 유리 사이의 공기층이 열의 이동을 줄여 안쪽 유리에 물방울이 덜 맺힙니다.","여름에 단일창이 있는 집은 바깥의 열이 잘 들어와 실내 온도가 더 빨리 오릅니다.","이중창은 바깥에서 들어오는 열이 적어 실내가 더 오래 시원합니다."],"6/22":["염기성인 제빵 소다가 김치의 산성을 약하게 해 신맛이 줄어듭니다.","제빵 소다는 염기성을 띠어 그릇에 묻은 기름때가 더 잘 씻겨 나가도록 돕습니다."],"6/23":["뿌리가 흡수한 물은 잎의 증산 작용으로 수증기가 되고, 흙 속의 물도 증발해 수증기가 됩니다.","수증기가 유리벽에 물방울로 맺혀 흙으로 돌아가면 뿌리가 이 물을 다시 흡수합니다.","식물은 호흡할 때 내보낸 이산화 탄소를 빛이 있을 때 광합성에 다시 씁니다.","식물은 광합성으로 만든 산소를 낮과 밤에 모두 호흡에 이용합니다."],"6/44":["교재 해설에 따르면 지면의 온도가 가장 높은 시각은 오후 3시입니다.","한낮에 햇빛이 가장 강하지만 땅이 데워지는 데 시간이 걸려 지면의 온도는 그 뒤에 가장 높아집니다.","오후에는 수면이 지면보다 차가워 바다에서 육지로 시원한 해풍이 불기 때문입니다."],"6/45":["벽 속의 단열재는 열을 잘 전달하지 않아 벽을 통한 열의 전도를 줄입니다.","다중창의 유리 사이 공기층은 열을 잘 전달하지 않고 공기의 움직임도 적어 전도와 대류를 줄입니다.","태양광으로 전기를 만들고, 태양열로 물을 데우고, 지열로 난방하고, 바람으로 발전기를 돌리고, 맞바람으로 실내를 시원하게 합니다."],"6/46":["A는 처음 2분 동안 B와 함께 달렸고 2분부터 5분까지는 B보다 빠르게 달렸습니다.","A는 5분부터 11분까지 쉬고 11분부터 17분까지 다시 달렸습니다.","B는 출발부터 17분까지 일정한 속력으로 달렸습니다.","A는 1,800 m에서 1,200 m를 뺀 600 m를 3분 안에 가야 하므로 최소 속력은 600 m ÷ 3분 = 200 m/분입니다.","B는 1,800 m에서 900 m를 뺀 900 m를 3분 안에 가야 하므로 최소 속력은 900 m ÷ 3분 = 300 m/분입니다."],"6/47":["밤 12시에는 지구의 자전 때문에 달과 페가수스자리가 모두 서쪽으로 옮겨 간 것처럼 보입니다.","교재의 관찰 조건에서는 4개월 뒤 밤 9시에도 달을 볼 수 있습니다.","교재의 관찰 조건에서는 계절이 바뀌어 4개월 뒤 밤 9시에 가을철 별자리인 페가수스자리를 볼 수 없습니다."]};
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], main=$('#main'), modal=$('#modal');
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -43,18 +44,84 @@ function clock(){
  }else{state().time[+(q>=20)]=3000;save();$('#clock').textContent=mm(3000)}
  $('#tick').textContent=ticker?'일시 정지':m()?'시간 재기':'시간 초기화'
 }
+// The image stays in IndexedDB. Keep only word offsets and normalised rectangles
+// with the answer. A replacement image has a different key, even at the same size.
 function written(s,i){
- return `<section class="write"><div id="photo"></div><label>나의 서술형 답안<textarea id="written" rows="5" maxlength="3000" placeholder="사진 속 글씨를 확인하거나 답을 직접 적으세요.">${esc(s.a[i])}</textarea></label></section>`
+ return `<section class="write"><div id="photo"></div><div class="inputTitle33"><label for="written">나의 서술형 답안</label><div><button type="button" data-part33="1" aria-label="첫 번째 답안 번호 넣기">(1)</button><button type="button" data-part33="2" aria-label="두 번째 답안 번호 넣기">(2)</button></div></div><textarea id="written" rows="5" maxlength="3000" placeholder="(1) 첫 번째 답을 씁니다.&#10;(2) 두 번째 답을 씁니다.">${esc(s.a[i])}</textarea></section>`
+}
+function shiftBoxes33(item,old,next){
+ if(!item||old===next)return;
+ const offset=next.indexOf(old);
+ if(old&&offset>=0&&next.lastIndexOf(old)===offset){
+  item.boxes=item.boxes.map(([l,h,...box])=>[l+offset,h+offset,...box]);return
+ }
+ let front=0,back=0,n=Math.min(old.length,next.length);
+ while(front<n&&old[front]===next[front])front++;
+ while(back<n-front&&old[old.length-back-1]===next[next.length-back-1])back++;
+ const delta=next.length-old.length;
+ item.boxes=item.boxes.flatMap(([l,h,...box])=>h<=front?[[l,h,...box]]:l>=old.length-back?[[l+delta,h+delta,...box]]:[]);
 }
 function attach(s,i){
- const field=$('#written');field.oninput=()=>{s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];save();if(mode==='exam')refresh();else if(mode==='essay30'){$('#checklist').hidden=true;$('#checklist').replaceChildren()}else mark()};
- if(window.mountPhoto)dispose=mountPhoto($('#photo'),photoId(i),(t,retry29)=>{if(!field.isConnected||!t.trim())return false;
- if(retry29==='replace29'){
+ const field=$('#written'),photo=$('#photo');
+ field.value=s.a[i]??'';
+ field.oninput=()=>{
+  const old=String(s.a[i]??'');
+  if(!field.value.trim()&&s.fromPhoto33)delete s.fromPhoto33[i];
+  if(old===field.value)return;
+  shiftBoxes33(s.scans33?.[i],old,field.value);
+  s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];
+  if(s.reviewed33)delete s.reviewed33[i];
+  photo.paintEvidence?.([]);save();
+  if(mode==='exam')refresh();
+  else if($('.annotated33'))edit33();
+ };
+ $$('[data-part33]').forEach(button=>button.onclick=()=>{
+  const num=button.dataset.part33,found=field.value.match(new RegExp('\\(\\s*'+num+'\\s*\\)'));
+  field.focus();
+  if(found){const p=found.index+found[0].length;field.setSelectionRange(p,p);return}
+  const pos=field.selectionStart,part=(pos&&field.value[pos-1]!=='\n'?'\n':'')+'('+num+') ';
+  if(field.value.length+part.length>field.maxLength)return note('입력할 수 있는 글자 수를 넘었습니다.');
+  field.setRangeText(part,pos,pos,'end');field.oninput()
+ });
+ photo.addEventListener('photoinvalidate',()=>{
+  if(!field.isConnected)return;
+  delete photo.dataset.photoKey;
+  if(s.scans33)delete s.scans33[i];
+  const items=s.writingMarks?.[i]?.notes;
+  if(items)for(const v of Object.values(items))delete v.box;
+  if(!field.value.trim()){
+   if(s.writingMarks)delete s.writingMarks[i];if(s.reviewed33)delete s.reviewed33[i];delete s.checks[i];
+  }
+  save();
+ });
+ photo.addEventListener('photoready',e=>{
+  photo.dataset.photoKey=e.detail.photoKey||'';
+  if($('.annotated33'))paint33(writingAssessment(data()[i],s,i));
+ });
+ if(window.mountPhoto)dispose=mountPhoto(photo,photoId(i),(t,retry29,geo)=>{
+  if(!field.isConnected||!t.trim())return false;
+  const replace=retry29==='replace29',same=field.value===t&&!!geo,head=replace||same?'':field.value+(field.value?'\n':'');
+  if(head.length+t.length>field.maxLength){note('글자가 너무 많습니다. 답안 부분만 골라 주세요.');return false}
+  if(replace){
    if(field.value.trim()&&field.value!==t&&!confirm('지금 답안을 확인한 글로 바꿀까요?'))return false;
-   field.value=t;field.oninput();field.focus();return true
- }
- if(field.value.length+t.length+(field.value?1:0)>field.maxLength){note('답안이 너무 깁니다. 필요한 부분만 입력하세요.');return false}if(field.value.replace(/\s/g,'').includes(t.replace(/\s/g,''))){note('이미 입력한 내용입니다.');return}field.value+=(field.value?'\n':'')+t;field.oninput();note('사진에서 읽은 글을 먼저 확인하세요.')})
+  }else if(!same&&field.value.replace(/\s/g,'').includes(t.replace(/\s/g,''))){
+   note('이미 입력한 내용입니다.');return false
+  }
+  field.value=head+t;field.oninput();
+  (s.fromPhoto33??={})[i]=true;
+  if(geo?.photoKey&&geo.text===t&&geo.boxes?.length){
+   const scans=s.scans33??={};
+   if(same||scans[i]?.key!==geo.photoKey)scans[i]={key:geo.photoKey,boxes:[]};
+   for(const {start,end,x,y,w,h} of geo.boxes){
+    if(start>=0&&end<=t.length&&end>start&&[x,y,w,h].every(Number.isFinite)){
+     scans[i].boxes.push([head.length+start,head.length+end,...[x,y,w,h].map(v=>+v.toFixed(5))])
+    }
+   }
+  }
+  save();field.focus();if(!retry29)note('사진과 비교해 글자와 숫자를 확인하세요.');return true
+ });
 }
+
 function refresh(){let s=state();$('#counter').textContent=count(s)+' / 24';$('.numbers .current').classList.toggle('filled',answered(s,q))}
 function exam(i,keep=false){
  let s=state(),z=data()[i],resume=ticker&&Math.floor(i/20)===Math.floor(q/20);q=i;s.last=i;save();
@@ -79,89 +146,390 @@ function essay30(round,number){
  s.essay30=q;save();
  const z=data()[q];
  const numbers=[20,21,22,23].map(n=>`<button type="button" data-go="essayItem30" data-v="${n}" aria-pressed="${n===q}" aria-label="${n+1}번${answered(s,n)?' 입력됨':''}">${n+1}번</button>`).join('');
- render('essay30',`<div class="examtop writtenTop30">${btn('← 목록','home','back')}<strong>${g}학년 · ${r+1}회 서술형 첨삭</strong><div class="essayTabs30" role="group" aria-label="서술형 문항">${numbers}</div></div>
- <div class="split essay30"><section class="sheet"><h3>${q+1}번 문제</h3><button class="qimage" data-go="zoom" aria-label="${q+1}번 문제 확대"><img src="${pic(z)}" alt="${esc(z.alt)}"></button></section>
- <section class="sheet">${written(s,q)}<div class="row essayActions30">${btn('첨삭·부분점수 확인','feedback30','primary')}</div><div id="checklist" tabindex="-1" hidden></div></section></div>`);
- attach(s,q);
-}
-function feedback30(){
- const field=$('#written'),guide=$('#checklist');
- if(!field||!guide)return;
- if(!field.value.trim()){note('사진에서 글자를 읽거나 답안을 직접 입력하세요.');field.focus();return}
- guide.hidden=false;mark();
- guide.focus({preventScroll:true});guide.scrollIntoView({block:'nearest'});
+ writtenView33(s,z,`<div class="examtop writtenTop30">${btn('← 목록','home','back')}<strong>${g}학년 · ${r+1}회 서술형 첨삭</strong><div class="essayTabs30" role="group" aria-label="서술형 문항">${numbers}</div></div>`);
 }
 
-
+// Each criterion is worth one practice point. Only the evaluated criteria
+// contribute to deductions. An unresolved drawing is not a wrong answer.
+function summary33(rows){
+ const max=rows.length,missing=rows.filter(t=>t.points==null).length;
+ const total=rows.reduce((sum,t)=>sum+(t.points??0),0);
+ const manual=rows.every(t=>t.own&&t.points!==null);
+ const loss=max-missing-total;
+ const summary=(missing===max?'미확정':((manual?'직접 채점 ':'예상 ')+total+(missing?'~'+(total+missing):'')))+' / '+max+'점';
+ return {summary,total,max,missing,manual,loss}
+}
 function writingAssessment(z,s,i){
- const text=String(s.a[i]||'').trim(), savedRows=s.writingMarks?.[i];
- const inputs=savedRows?.id===z.id?savedRows.parts:{};
+ const text=String(s.a[i]??''),savedRows=s.writingMarks?.[i],id=g+'/'+z.id;
+ const record=savedRows?.id===z.id?savedRows:{};
+ const blocks=writingBlocks33(text);
  const criteria=writingGuide(g,z.id,text).map((row,k)=>{
-  const raw=inputs?.[k], own=['1','0.5','0','hold'].includes(raw);
+  // The local rules abstain on ambiguous expressions, multiple assertions and OCR.
+  // A single explicit misconception in a typed answer can be scored provisionally.
+  if(row.kind==='conflict'&&!s.fromPhoto33?.[i]&&directError33(id,k,row,text,blocks))row={...row,suggested:0};
+  const raw=record.parts?.[k],own=['1','0.5','0','hold'].includes(raw);
   const points=own?(raw==='hold'?null:+raw):row.suggested;
-  return {...row,points,selection:own?raw:'auto',own}
+  const memo=record.notes?.[k]||{};
+  const tone=points===1?'ok':points===null?'warn':'miss';
+  const part=row.part||Number(row.label[1]);
+  const ranges=(memo.range?[memo.range]:row.ranges||[]).filter(v=>Number.isInteger(v.start)&&Number.isInteger(v.end)&&v.start>=0&&v.start<v.end&&v.end<=text.length);
+  return {...row,points,selection:own?raw:'auto',own,k,memo,tone,part,ranges,example:reviewCases33[id][k]}
  });
- const max=criteria.length, missing=criteria.filter(t=>t.points===null).length;
- const total=criteria.reduce((sum,t)=>sum+(t.points||0),0), possible=total+missing;
- const manual=criteria.every(t=>t.own&&t.points!==null);
- const summary=(missing===max?'미확정':((manual?'직접 채점 ':'예상 ')+total+(missing?'~'+possible:'')))+' / '+max+'점';
- const improve=criteria.find(t=>t.kind==='conflict'&&t.points!==1)||
-   criteria.find(t=>t.points===.5)||criteria.find(t=>t.points===0)||
-   criteria.find(t=>t.points===null&&t.kind!=='manual')||criteria.find(t=>t.points===null);
- return {criteria,summary,missing,improve,text}
+ const improve=criteria.find(t=>t.points===0)||criteria.find(t=>t.points===.5)||
+  criteria.find(t=>t.points===null&&t.kind!=='manual')||criteria.find(t=>t.points===null);
+ return {criteria,...summary33(criteria),improve,text,id,blocks}
 }
 function writingNote(t){
- if(t.kind==='conflict')return '다른 뜻이나 수치가 보여요. '+t.tip;
- if(t.kind==='manual')return t.tip;
- if(t.kind==='unclear')return '표현을 대조해 보세요. '+t.tip;
+ if(t.memo.text)return t.memo.text;
+ if(t.points===1)return '기준을 충족했습니다.';
+ if(t.kind==='conflict')return t.tip;
+ if(t.kind==='manual')return t.proof||t.tip;
+ if(t.kind==='empty')return '이 부분에 쓴 답을 확인하세요.';
  return t.tip
 }
 function writingRow(z,s,i){
- const a=writingAssessment(z,s,i), self=s.checks[i], hasMark=a.criteria.some(t=>t.own);
- const status=self==='ok'?'확인 완료':self==='again'?'다시 공부하기':a.text||hasMark?'':'답안 확인';
- const quote=a.improve?.quote||a.criteria.find(t=>t.quote)?.quote;
- const todo=a.improve?writingNote(a.improve):'기준을 모두 짚었어요. 답과 까닭이 잘 이어지는지 읽어 보세요.';
- const short=quote?Array.from(quote).slice(0,44).join('')+(Array.from(quote).length>44?'…':''):'';
- const next=a.text||hasMark||self?todo:'답안이나 그림을 모범답안과 대조해 보세요.';
- return btn('<span class="wgTop"><b>'+z.n+'번</b><strong>'+esc(a.summary)+'</strong><span>'+status+' ›</span></span>'+
-  (short?'<span class="wgExcerpt">“'+esc(short)+'”</span>':'')+
-  '<span class="wgHint">'+esc(next)+'</span>','solve','wgItem',i)
+ const a=writingAssessment(z,s,i),self=s.checks[i],hasMark=a.criteria.some(t=>t.own);
+ const status=self==='ok'?'확인 완료':self==='again'?'다시 공부하기':a.text.trim()||hasMark?'첨삭 보기':'답안 확인';
+ const todo=a.improve?writingNote(a.improve):'모든 기준을 충족했습니다.';
+ const next=a.text.trim()||hasMark||self?todo:'답안이나 그림을 모범 답안과 대조하세요.';
+ const deduction=a.loss?' <span class="loss33">−'+a.loss+'점</span>':'';
+ return btn('<span class="wgTop"><b>'+z.n+'번</b><strong>'+esc(a.summary)+deduction+'</strong><span>'+status+' ›</span></span>'+
+  '<span class="wgHint">'+esc(Array.from(next).slice(0,70).join('')+(next.length>70?'…':''))+'</span>','solve','wgItem',i)
 }
-function writingCriterion(t,k){
- const auto=t.suggested===null?'미확정':'예상 '+t.suggested+'점';
- const status=t.own?'직접 대조':({match:'근거 찾음',partial:'일부 근거',manual:'직접 확인',conflict:'다시 확인',empty:'답안 확인',unclear:'표현 확인'})[t.kind];
- const detail=t.quote?'<p class="wgQuote">내 답　<mark>'+esc(t.quote)+'</mark></p>':'';
- const note=t.points===1?'':('<p class="wgAdvice">'+esc(writingNote(t))+'</p>');
- const options=[['auto','자동 · '+auto],['1','1점 · 충족'],['0.5','0.5점 · 일부'],['0','0점 · 보완'],['hold','미확정']];
- const selector='<select aria-label="'+(k+1)+'번째 기준 점수" data-wg-index="'+k+'">'+options.map(([v,l])=>'<option value="'+v+'"'+(t.selection===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
- return '<section class="wgCriterion"><div class="wgLine"><b class="'+(t.points===1?'found':'check')+'">'+status+'</b>'+selector+'</div><div class="wgLabel">'+esc(t.label)+'</div>'+detail+note+'</section>'
+function writtenView33(s,z,top,review=false){
+ const after=review?`<div class="row self">${btn('다시 공부하기','check','plain','again')+btn('근거까지 맞음','check','plain','ok')}</div>
+ <div class="pair row">${originalInkButton()+btn('풀이 듣기','read','plain')+btn(bankLabel(q,'이 문항 유사문제'),'twin','primary',q)}</div>
+ ${z.topics.map(t=>`<div class="nextlearn"><small>${esc(t)}</small><h3>${esc(U(t).title)}</h3><div class="row">${btn('개념 실험실','lesson','soft',t)+btn('단원 연습','similar','plain',t)}</div></div>`).join('')}`:'';
+ render(review?'solve':'essay30',top+`<div class="review33" id="work33">
+  <div id="score33" tabindex="-1" hidden></div>
+  <div class="split essay30">
+   <section class="sheet question33">
+    <div class="original33"><h3>${q+1}번 문제</h3><button class="qimage" data-go="zoom" aria-label="${q+1}번 문제 확대"><img src="${pic(z)}" alt="${esc(z.alt)}"></button></div>
+    <div id="paper33"></div><div id="image33"></div>
+   </section>
+   <section class="sheet aside33">
+    <div class="editor33">${written(s,q)}
+     <div class="row essayActions30">${btn('첨삭·부분점수 확인','feedback30','primary')}</div>
+    </div>
+    <div id="checklist" tabindex="-1" hidden></div>
+    <details class="solution33"${review&&!s.a[q]?' open':''}><summary>모범 답안과 해설</summary><button class="qimage" data-go="zoomA" aria-label="해설 확대"><img loading="lazy" class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button></details>
+    <div class="extra33">${review?after:btn('문항 풀이 강의','video','plain',r)}</div>
+   </section>
+  </div></div>`);
+ attach(s,q);
+ if(review||s.reviewed33?.[q])mark()
+}
+function feedback30(){
+ const field=$('#written'),photo=$('#photo');
+ if(!field||!$('#work33'))return;
+ if(!field.value.trim()&&!photo.dataset.photoKey){note('답안을 쓰거나 답안 사진을 선택하세요.');field.focus();return}
+ if(photo.querySelector('.aph-crop:not([hidden])')||photo.querySelector('.aph-delete:not([hidden])')||photo.querySelector('[aria-busy="true"],.confirm29:not([hidden]),.compare29:not([hidden])')){
+  note('사진 편집과 글자 읽기를 먼저 마쳐 주세요.');return
+ }
+ const s=state();
+ (s.reviewed33??={})[q]=true;save();
+ $('.solution33').open=false;
+ mark();$('#score33').focus({preventScroll:true});$('#score33').scrollIntoView({block:'start'})
+}
+function edit33(){
+ const page=$('#work33');if(!page)return;
+ const photo=$('#photo'),s=state();
+ if(!s.prior33?.[q]&&String(s.a[q]||'').trim()){
+  const a=writingAssessment(data()[q],s,q);
+  (s.prior33??={})[q]={text:a.text,summary:a.summary,loss:a.loss};
+ }
+ if(s.reviewed33)delete s.reviewed33[q];save();
+ page.classList.remove('annotated33');
+ photo.paintEvidence?.([]);$('.write').prepend(photo);
+ for(const el of [$('#checklist'),$('#score33'),$('#paper33')]){el.replaceChildren();el.hidden=true}
+ $('.solution33').open=false;
+ const field=$('#written');field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+}
+function saveCriterion33(k,value,memo){
+ const s=state(),z=data()[q];
+ const bank=s.writingMarks??={};
+ if(bank[q]?.id!==z.id)bank[q]={id:z.id,parts:{}};
+ const row=bank[q];row.parts??={};
+ if(value==='auto')delete row.parts[k];else row.parts[k]=value;
+ if(memo!==undefined){
+  row.notes??={};if(memo)row.notes[k]=memo;else delete row.notes[k];
+ }
+ delete s.checks[q];save();mark()
+}
+function pointText33(t){
+ return t.points===1?'1점':t.points===null?'점수 보류':t.points+' / 1점'
+}
+function select33(t,custom=false){
+ const auto=t.suggested===null?'확인 필요':'예상 '+t.suggested+'점';
+ const options=[['auto','자동 · '+auto],['1','1점 · 충족'],['0.5','0.5점 · 일부'],['0','0점 · 보완'],['hold','점수 보류']];
+ return `<select aria-label="${t.k+1}번째 기준 점수" ${custom?'id="manualScore33"':'data-wg-index="'+t.k+'"'}>${options.map(([v,l])=>'<option value="'+v+'"'+(t.selection===v?' selected':'')+'>'+l+'</option>').join('')}</select>`
+}
+function score33(a){
+ const unresolved=a.missing?'확인 필요 '+a.missing+'개':'';
+ const loss=a.loss?'감점 '+a.loss+'점':a.missing?'':'감점 없음';
+ const value=a.missing===a.max?'미확정':(a.manual?'직접 채점 ':'예상 ')+a.total+(a.missing?'~'+(a.total+a.missing):'');
+ return `<div class="scoreText33">
+  <div><span class="label33">${g}학년 · 모의고사 ${r+1}회 · ${q+1}번</span><h2>서술형 첨삭</h2></div>
+  <div class="scored33"><strong>${value}</strong> / ${a.max}점</div>
+  <div class="delta33"><strong>${loss}</strong>${unresolved?'<span>'+unresolved+'</span>':''}</div>
+ </div><div class="tools33"><button type="button" id="print33" class="plain">인쇄 · PDF</button><button type="button" id="revise33" class="primary">답안 고치기</button></div>`
+}
+// Keep one exact copy of every character, including spaces and punctuation.
+// Overlapping evidence is split at its boundaries, never with HTML replacement.
+function markedText33(a,start,end){
+ const ranges=a.criteria.flatMap(t=>t.ranges.filter(v=>v.start<end&&v.end>start).map(v=>({...v,t})));
+ const stops=[...new Set([start,end,...ranges.flatMap(v=>[Math.max(start,v.start),Math.min(end,v.end)])])].sort((x,y)=>x-y);
+ let html='';
+ for(let n=1;n<stops.length;n++){
+  const l=stops[n-1],h=stops[n],str=esc(a.text.slice(l,h));
+  const hits=ranges.filter(v=>v.start<=l&&h<=v.end).map(v=>v.t).sort((x,y)=>['miss','warn','ok'].indexOf(x.tone)-['miss','warn','ok'].indexOf(y.tone));
+  const first=hits[0],numbers=[...new Set(hits.map(t=>t.k+1))].join('·');
+  html+=first?`<mark class="${first.tone}" data-hits="${numbers}" title="채점 기준 ${numbers}">${str}</mark>`:str
+ }
+ return html
+}
+function paper33(a,z){
+ const [w,h,y1,y2]=reviewLayout33[a.id];
+ const blocks=a.blocks;
+ const explicit=blocks.length>0;
+ const image=(lo,hi,part)=>`<button type="button" class="slice33" data-go="zoom" style="aspect-ratio:${w}/${hi-lo}" aria-label="${q+1}번 (${part}) 문제 확대"><img style="transform:translateY(-${100*lo/h}%)" src="${pic(z)}" alt="${part===1?esc(z.alt):'두 번째 물음'}"></button>`;
+ function line(part){
+  const items=a.criteria.filter(t=>!part||t.part===part);
+  const text=part?blocks.filter(b=>b.part===part).map(b=>markedText33(a,b.start,b.end)).join(''):markedText33(a,0,a.text.length);
+  const notes=items.map(t=>{
+   if(t.points===1&&!t.memo.text)return '';
+   const tip=margin33(a.id,t);
+   return tip?`<div class="margin33 ${t.tone}"><span>↳ ${t.k+1}</span><div>${esc(tip)}</div></div>`:''
+  }).join('');
+  const flags=items.map(t=>`<button type="button" data-jump33="${t.k}" class="tag33 ${t.tone}" aria-label="${t.k+1}번 채점 기준 보기"><i>${t.k+1}</i>${t.points===null?'확인 필요':t.points===1?'✓ 1점':'−'+(1-t.points)+'점'}</button>`).join('');
+  return `<div class="answer33"><div class="answerHeading33"><strong>내 답</strong><div>${flags}</div></div>
+   ${text.trim()?'<div class="hand33">'+text+'</div>':'<div class="noText33">'+($('#photo')?.dataset.photoKey?'사진에서 답을 확인하세요.':'입력한 글이 없습니다.')+'</div>'}
+   ${notes}</div>`
+ }
+ const previous=state().prior33?.[q];
+ return `<div class="paperHeading33"><h3>문제와 내 답</h3><div class="key33"><span class="ok">맞은 부분</span><span class="miss">보완할 부분</span><span class="warn">확인 필요</span></div></div>
+  <div class="chunk33">${image(0,y1,1)}${explicit?line(1):''}</div>
+  <div class="chunk33">${image(y2,h,2)}${line(explicit?2:0)}</div>
+  ${previous&&previous.text!==a.text?`<details class="past33"><summary>처음 쓴 답안 · ${esc(previous.summary)}</summary><div>${esc(previous.text)}</div></details>`:''}`
+}
+function writingCriterion(t){
+ const status=t.points===1?'충족':t.points===.5?'부분 점수':t.points===0?'다시 쓰기':t.kind==='manual'?'직접 대조':t.kind==='conflict'?'내용 확인':'확인 필요';
+ const advice=writingNote(t);
+ const label=esc(t.label.replace(/^\(\d\)\s*/,''));
+ const ok=t.points===1;
+ const example=`<div class="example33"><span>${t.kind==='manual'?'답안 예시':'고쳐 쓴 예시'}</span><div>${esc(t.example)}</div></div>`;
+ return `<section class="wgCriterion ${t.tone}" id="criterion33-${t.k}" tabindex="-1">
+   <div class="head33"><span class="index33">${t.k+1}</span><span>물음 ${t.part} · ${status}</span><strong>${pointText33(t)}${t.points!==null&&t.points<1?' <small>('+ (1-t.points)+'점 감점)</small>':''}</strong></div>
+   <div class="wgLabel">${label}</div>
+   ${!ok&&!margin33(g+'/'+data()[q].id,t)&&advice!==t.label?'<p class="wgAdvice">'+esc(advice)+'</p>':''}
+   ${ok?'':example}
+   <div class="wgLine">${select33(t)}<button type="button" data-edit33="${t.k}">${t.memo.range||t.memo.text||t.memo.box?'표시·메모 수정':'밑줄·메모'}</button></div>
+ </section>`
+}
+function paint33(a){
+ const s=state(),photo=$('#photo'),key=photo?.dataset.photoKey,scan=s.scans33?.[q];
+ const image=$('#image33');
+ if(!photo||!image)return;
+ image.hidden=!key;
+ for(const el of $$('.noText33'))el.textContent=key?'답안 사진을 아래에서 확인하세요.':'입력한 글이 없습니다.';
+ if(!key)return;
+ const marks=[];
+ for(const t of a.criteria){
+  const tone=t.tone,num=t.k+1;
+  if(t.memo.box?.key===key){marks.push({...t.memo.box,tone,num});continue}
+  if(scan?.key!==key)continue;
+  for(const [l,h,x,y,w,height] of scan.boxes){
+   if(t.ranges.some(v=>v.start<=l&&v.end>=h))marks.push({x,y,w:Math.min(w,1-x),h:Math.min(height,1-y),tone,num})
+  }
+ }
+ photo.paintEvidence?.(marks,key);
+ image.querySelector('.photoStatus33').textContent=marks.length?'답안 사진 · 첨삭 표시':'답안 사진 · 밑줄과 메모를 직접 추가할 수 있습니다.'
 }
 function mark(){
- const root=$('#checklist'), s=state(),z=data()[q], a=writingAssessment(z,s,q);
- root.innerHTML='<div class="wgHead"><h3>서술형 채점 근거</h3><strong>'+esc(a.summary)+'</strong></div>'+
-  '<p class="wgAbout">학습용 부분점수는 기준을 충족하면 1점, 일부만 맞으면 0.5점입니다.'+(a.missing?' 미확정 '+a.missing+'개는 각각 0~1점으로 계산합니다.':'')+'</p>'+
-  '<p class="wgAbout">내 답과 아래 기준을 비교해 점수를 고르세요. 답을 고치면 다시 채점합니다.</p>'+
-  a.criteria.map(writingCriterion).join('');
+ const root=$('#checklist'),s=state(),z=data()[q],page=$('#work33');
+ if(!root||!page)return;
+ const a=writingAssessment(z,s,q);
+ page.classList.add('annotated33');
+ const score=$('#score33'),paper=$('#paper33'),photo=$('#photo'),image=$('#image33');
+ root.hidden=score.hidden=paper.hidden=false;
+ score.innerHTML=score33(a);paper.innerHTML=paper33(a,z);
+ if(!image.contains(photo)){
+  image.innerHTML='<div class="photoStatus33"></div>';image.append(photo);
+ }
+ paint33(a);
+ root.innerHTML=`<div class="wgHead"><h3>채점 기준</h3><strong>${esc(a.summary)}</strong></div>
+  <p class="wgAbout">학습용 배점은 기준마다 1점입니다.${a.missing?' 확인이 필요한 기준은 감점하지 않고 0~1점 범위로 둡니다.':''}</p>
+  ${a.criteria.map(writingCriterion).join('')}`;
+ $('#revise33').onclick=edit33;
+ $('#print33').onclick=async()=>{
+  try{await Promise.all([...paper.querySelectorAll('img')].map(el=>el.decode()));await document.fonts.ready}
+  catch{return note('문제 그림을 확인한 뒤 다시 인쇄하세요.')}
+  if(page.isConnected&&page.classList.contains('annotated33'))window.print()
+ };
+ paper.onclick=e=>{
+  const button=e.target.closest('[data-jump33]');if(!button)return;
+  const target=$('#criterion33-'+button.dataset.jump33);target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
+ };
+ root.onclick=e=>{
+  const b=e.target.closest('[data-edit33]');if(b)manual33(a,a.criteria[+b.dataset.edit33])
+ };
  root.onchange=e=>{
   const el=e.target.closest('[data-wg-index]');if(!el)return;
   const k=+el.dataset.wgIndex;
-  if(!Number.isInteger(k)||!a.criteria[k]||!['auto','1','0.5','0','hold'].includes(el.value))return;
-  const bank=s.writingMarks??={};
-  if(bank[q]?.id!==z.id)bank[q]={id:z.id,parts:{}};
-  if(el.value==='auto')delete bank[q].parts[k];else bank[q].parts[k]=el.value;
-  save();mark();root.querySelector('[data-wg-index="'+k+'"]')?.focus({preventScroll:true})
+  if(!a.criteria[k]||!['auto','1','0.5','0','hold'].includes(el.value))return;
+  saveCriterion33(k,el.value);root.querySelector('[data-wg-index="'+k+'"]')?.focus({preventScroll:true})
  };
  $$('.self button').forEach(t=>t.className=t.dataset.v===s.checks[q]?'selected':'plain')
+}
+
+// These exact, unambiguous answers do not extend to general free writing.
+// In particular a student may quote a wrong idea to refute it later.
+function directError33(id,k,t,text,blocks){
+ if(!t.ranges.length)return false;
+ const pieces=blocks.length?blocks.filter(b=>b.part===t.part).map(b=>text.slice(b.start,b.end)):[text];
+ if(pieces.length!==1)return false;
+ const raw=pieces[0].normalize('NFKC').trim().replace(/^\(\s*[12]\s*\)/,'').replace(/\s+/g,'').replace(/[.。]$/,'').toLowerCase();
+ // Accept only a direct assertion, never a quoted misconception or comparison.
+ if(/[?？"'“”]|아니|아닌|맞지|틀린|정정|그러나|하지만|반면|대신|처음에는/.test(raw))return false;
+ if(id==='4/20'&&k===0){
+  const poles=/^(?:(?:두자석|로켓과받침대|받침대와로켓)의?)?(?:같은극|동극)(?:끼리)?(?:이|은|는|가)?(?:마주보면|마주보아도|마주봐서|마주보고)?(?:서로를?)?/;
+  if(!poles.test(raw))return false;
+  const predicate=raw.replace(poles,'');
+  return /^(?:(?:끌어)?당(?:긴다|깁니다)|붙(?:는다|습니다)|밀어내지않(?:는다|습니다))$/.test(predicate)||
+    /^(?:끌어)?당(?:겨서|기므로|기때문에|겨)로켓이(?:위로)?(?:솟는다|솟습니다|날아오른다|튀어오른다|떠오른다)$/.test(predicate)
+ }
+ if(id==='5/46'){
+  const clauses=raw.split(/이고|이며|,|[.](?!\d)/).filter(Boolean);
+  const mass=/^(?:소금물의?)?(?:무게|질량)[는은가이](\d+(?:\.\d+)?)(g|kg|mg)(?:이다|입니다)?$/;
+  const volume=/^부피[는가](?:두|2)배(?:가|로)(?:된다|됩니다|늘어난다|늘어납니다)$/;
+  if(clauses.length>2||!clauses.every(c=>mass.test(c)||volume.test(c)))return false;
+  const weights=clauses.map(c=>c.match(mass)).filter(Boolean);
+  if(k===1)return clauses.filter(c=>volume.test(c)).length===1;
+  if(k===0&&weights.length===1){
+   const [,count,unit]=weights[0];
+   return +count*({g:1,kg:1000,mg:.001})[unit]!==110
+  }
+ }
+ if(id==='6/46'&&(k===3||k===4)){
+  const answers=raw.split(/이고|이며|,|[.](?!\d)/).filter(Boolean)
+   .map(v=>v.match(/^([ab])(?:는|의최소속력은|:)(\d+)m\/분(?:이다|입니다)?$/));
+  if(answers.some(x=>!x)||answers.length!==new Set(answers.map(x=>x[1])).size)return false;
+  const answer=answers.find(m=>m[1]===(k===3?'a':'b'));
+  return !!answer&&+answer[2]!== (k===3?200:300)
+ }
+ return false
+}
+function margin33(id,t){
+ if(t.memo.text)return t.memo.text;
+ if(t.points===1||t.kind==='manual'||t.kind==='empty'||(t.own&&t.points===null))return '';
+ if(t.kind==='conflict'){
+  if(t.points===null)return t.ranges.length?'밑줄 친 표현과 아래 채점 기준을 비교하세요.':'다른 뜻으로 읽힐 수 있습니다. 채점 기준과 비교하세요.';
+  if(id==='4/20')return '같은 극끼리는 밀어 냅니다. 그 힘으로 로켓이 위로 솟습니다.';
+  if(id==='5/46'&&t.k===0)return '100 g에 10 g을 더하면 110 g입니다. 단위도 확인하세요.';
+  if(id==='5/46'&&t.k===1)return '소금이 녹아도 부피가 두 배로 늘지는 않습니다.';
+  if(id==='6/46'&&t.k>=3)return t.k===3?'A는 600 m를 3분 안에 달려야 합니다.':'B는 900 m를 3분 안에 달려야 합니다.';
+  return t.tip
+ }
+ if(t.points===.5||t.points===0){
+  if(id==='4/20'&&t.k===0&&t.kind==='partial')return '같은 극을 찾았습니다. 서로 밀어 내는 힘이 빠졌습니다.';
+  return t.tip
+ }
+ return ''
+}
+
+
+function roundEssay33(set,s){
+ const all=set.slice(20).flatMap((z,i)=>writingAssessment(z,s,20+i).criteria);
+ const a=summary33(all);
+ if(a.missing===a.max)return '서술형 점수 확인 전';
+ return '서술형 '+a.summary+(a.loss?' · 감점 '+a.loss+'점':'')
+}
+
+// Local correction tool. Select a passage or drag on the original photo.
+// Neither the sample sentence nor the teacher's note replaces the student's answer.
+function manual33(a,t){
+ const photo=$('#photo'),canvas=photo.querySelector('.aph-sheet>canvas');
+ const key=photo.dataset.photoKey,canDraw=key&&canvas;
+ let range=t.memo.range,box=key&&t.memo.box?.key===key?t.memo.box:null;
+ const task=$('#work33');
+ modal.innerHTML=`<div class="manual33">
+ <div class="sectionhead"><h2>기준 ${t.k+1} · 직접 첨삭</h2><button type="button" class="plain" data-go="close">닫기</button></div>
+ <p>${esc(t.label)}</p>
+ ${a.text.trim()?`<label for="text33">밑줄을 그을 글을 선택하세요.</label>
+ <textarea readonly id="text33" rows="4">${esc(a.text)}</textarea><div class="picked33" id="picked33"></div>`:''}
+ ${canDraw?'<p>사진에서 표시할 부분을 드래그하세요.</p><canvas id="box33" aria-label="답안 사진에 밑줄 영역 지정"></canvas>':''}
+ <div class="manualLine33"><button type="button" class="text" id="clear33">직접 그은 밑줄 지우기</button>${select33(t,true)}</div>
+ <label for="memo33">첨삭 메모</label><textarea id="memo33" rows="2" maxlength="220" placeholder="예) 같은 극 사이에 작용하는 힘의 방향을 덧붙이세요.">${esc(t.memo.text||'')}</textarea>
+ <div class="row end"><button type="button" id="reset33" class="plain">자동 채점으로 복원</button><button type="button" id="apply33" class="primary">반영하기</button></div></div>`;
+ const field=$('#text33'),draw=$('#box33'),select=$('#manualScore33');
+ const clean=document.createElement('canvas');
+ if(canDraw){
+  clean.width=canvas.width;clean.height=canvas.height;
+  photo.paintEvidence?.([],key);
+  clean.getContext('2d').drawImage(canvas,0,0);
+  paint33(a)
+ }
+ if(field)field.value=a.text;
+ const restrict=(v)=>Math.max(0,Math.min(1,v));
+ function update(){
+  if(field)$('#picked33').textContent=range?'선택한 글　'+a.text.slice(range.start,range.end):'';
+  if(!draw)return;
+  const ctx=draw.getContext('2d');
+  ctx.drawImage(clean,0,0,draw.width,draw.height);
+  if(!box)return;
+  const x=box.x*draw.width,y=box.y*draw.height,w=box.w*draw.width,h=box.h*draw.height;
+  ctx.fillStyle='#ffd44466';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='#c13729';ctx.fillRect(x,y+h-3,w,Math.max(3,draw.width*.005));
+ }
+ if(draw){
+  draw.width=canvas.width;draw.height=canvas.height;
+  let origin=null;
+  const here=e=>{const r=draw.getBoundingClientRect();return [restrict((e.clientX-r.left)/r.width),restrict((e.clientY-r.top)/r.height)]};
+  draw.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   draw.setPointerCapture(e.pointerId);origin=here(e)
+  };
+  draw.onpointermove=e=>{
+   if(!origin||!e.isPrimary)return;
+   const [x,y]=here(e);box={key,x:Math.min(origin[0],x),y:Math.min(origin[1],y),w:Math.abs(x-origin[0]),h:Math.abs(y-origin[1])};
+   update()
+  };
+  draw.onpointerup=e=>{
+   if(!origin||!e.isPrimary)return;
+   draw.onpointermove(e);origin=null;
+   if(box.w<.008)box=null;
+   else if(box.h<.02){box.y=Math.max(0,box.y-.02);box.h=Math.min(.025,1-box.y)}
+   update()
+  };
+  draw.onpointercancel=()=>{origin=null;box=null;update()}
+ }
+ if(field)field.onselect=()=>{
+  if(field.selectionStart<field.selectionEnd){
+   range={start:field.selectionStart,end:field.selectionEnd};update()
+  }
+ };
+ $('#clear33').onclick=()=>{box=range=null;if(field)field.setSelectionRange(0,0);update()};
+ const finish=(value,memo)=>{
+  modal.close();if(!task.isConnected)return;
+  saveCriterion33(t.k,value,memo);$('[data-edit33="'+t.k+'"]')?.focus({preventScroll:true})
+ };
+ $('#apply33').onclick=()=>{
+  const text=$('#memo33').value.trim();
+  finish(select.value,text||box||range?{text,box,range}:null)
+ };
+ $('#reset33').onclick=()=>finish('auto',null);
+ update();modal.showModal();
 }
 
 
 function solve(i){
  q=i;let z=data()[i],s=state();
- render('solve',`<div class="examtop">${btn('← 진단지','result','back')}<strong>${g}학년　${r+1}회　${i+1}번</strong><div class="row">${i?btn('이전','solve','plain',i-1):''}${i<23?btn('다음','solve','soft',i+1):''}</div></div>
- <div class="split"><section class="sheet"><h3>문제</h3><button class="qimage" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button>${q>=20?written(s,q):`<div class="myans"><b>나의 답</b><p>${esc(s.a[q]||'미입력')}</p></div>`}</section><section class="sheet"><div class="sectionhead"><h3>${q<20?'정답 '+(z.accept||[z.a]).join('·')+'번 · 해설':'모범답안과 해설'}</h3>${btn('▷ '+(r+1)+'회 강의','video','soft',r)}</div>${z.notice||z.correction?`<p class="notice">${z.notice||z.correction}</p>`:''}<button class="qimage" aria-label="해설 확대" data-go="zoomA"><img class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button>${q>=20?`<div id="checklist"></div><div class="row self">${btn('다시 공부하기','check','plain','again')+btn('근거까지 맞음','check','plain','ok')}</div>`:''}
+ const top=`<div class="examtop">${btn('← 진단지','result','back')}<strong>${g}학년　${r+1}회　${i+1}번</strong><div class="row">${i?btn('이전','solve','plain',i-1):''}${i<23?btn('다음','solve','soft',i+1):''}</div></div>`;
+ if(i>=20)return writtenView33(s,z,top,true);
+ render('solve',top+`
+ <div class="split"><section class="sheet"><h3>문제</h3><button class="qimage" data-go="zoom"><img src="${pic(z)}" alt="${esc(z.alt)}"></button><div class="myans"><b>나의 답</b><p>${esc(s.a[q]||'미입력')}</p></div></section><section class="sheet"><div class="sectionhead"><h3>정답 ${(z.accept||[z.a]).join('·')}번 · 해설</h3>${btn('▷ '+(r+1)+'회 강의','video','soft',r)}</div>${z.notice||z.correction?`<p class="notice">${z.notice||z.correction}</p>`:''}<button class="qimage" aria-label="해설 확대" data-go="zoomA"><img class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button>
  <div class="pair row">${originalInkButton()+btn('풀이 듣기','read','plain')+btn(bankLabel(i,'이 문항 유사문제'),'twin','primary',i)}</div>
  ${z.topics.map(t=>`<div class="nextlearn"><small>${t}</small><h3>${U(t).title}</h3><div class="row">${btn('개념 실험실','lesson','soft',t)+btn('단원 연습','similar','plain',t)}</div></div>`).join('')}</section></div>`);
- if(i>=20){attach(s,i);mark()}
 }
 function review(){
  let sets=rounds().map((qs,i)=>({qs,i,s:saved[g+'-'+i]})).filter(t=>t.s?.done);
@@ -1649,7 +2017,7 @@ function pickUp(i){
 }
 function result(){
  const s=state(),set=data(),mc=set.slice(0,20),n=mc.filter((z,i)=>right(s,z,i)).length;
- const blanks=mc.filter((z,i)=>!answered(s,i)).length,manual=Object.values(s.checks).filter(k=>k==='ok').length;
+ const blanks=mc.filter((z,i)=>!answered(s,i)).length;
  const errors=wrongIds();
  const feedback=errors.map(i=>{const z=set[i],t=variant(z);return `<div><b>${z.n}번</b><span>${esc(t.skill)}</span><span>${esc(t.process)}</span><strong>${i<20?s.a[i]+' → '+(z.accept||[z.a]).join('·'):'서술형'}</strong></div>`}).join('');
  const info=set.find(z=>z.notice)?.notice;
@@ -1665,15 +2033,15 @@ function result(){
  const msg=blanks?'빈 답안을 먼저 확인하세요.':'객관식 전 문항을 맞혔습니다.';
  const advise={'자료 해석':'표의 단위와 축을 먼저 찾고 두 값의 차이를 말로 풀어 보세요.','실험 설계':'바꿀 조건 하나에 동그라미를 치고, 같게 둘 조건에는 밑줄을 그으세요.','과학적 추론':'관찰한 사실을 한 줄로 적고, 그 사실로 설명할 수 있는 결론을 고르세요.','창의적 적용':'낯선 상황에서 이미 아는 원리가 쓰인 부분을 먼저 짚으세요.','개념 이해':'보기마다 어떤 과학 원리와 연결되는지 한 문장으로 설명하세요.'};
  const lead=weak?weak[1].miss.find(z=>answered(s,z.n-1)):set[errors[0]];
- render('result','<div class="reportBrand"><img src="assets/anssaem.png" width="366" height="53" alt="안쌤 영재교육연구소"><span>안쌤의 과학 창의사고력 실전 모의고사</span></div>'+title('모의고사 진단지','실전 모의고사 '+(r+1)+'회')+`<section class="score"><div class="total"><small>객관식 정답</small><div><strong>${n}</strong> / 20</div><p>오답 ${20-n-blanks}　미입력 ${blanks}<br>서술형 스스로 확인 ${manual} / 4</p></div><div class="chart"><h3>영역별 정답</h3>${bars(areas)}</div><div class="chart thinking"><h3>사고 과정별 정답</h3>${bars(processes)}</div></section>
+ render('result','<div class="reportBrand"><img src="assets/anssaem.png" width="366" height="53" alt="안쌤 영재교육연구소"><span>안쌤의 과학 창의사고력 실전 모의고사</span></div>'+title('모의고사 진단지','실전 모의고사 '+(r+1)+'회')+`<section class="score"><div class="total"><small>객관식 정답</small><div><strong>${n}</strong> / 20</div><p>오답 ${20-n-blanks}　미입력 ${blanks}<br>${roundEssay33(set,s)}</p></div><div class="chart"><h3>영역별 정답</h3>${bars(areas)}</div><div class="chart thinking"><h3>사고 과정별 정답</h3>${bars(processes)}</div></section>
  ${info?`<p class="notice">${info}</p>`:''}<div class="coach"><div><b>${weak?weak[0]+' 연습부터 시작하세요.':errors.length?'서술형 답안의 근거를 보충하세요.':msg}</b><p>${weak?advise[weak[0]]:blanks?'미입력은 오답과 구분해서 표시했습니다.':'서술형은 답과 이유가 모두 맞는지 확인하세요.'}</p>
  ${lead?`<p><strong>${lead.n}번</strong>　${esc(variant(lead).skill)}</p>`:''}
  ${sets.length>1?`<p><strong>두 회차 모두 틀린 유형</strong>　${common.join(' / ')||'없음'}</p>`:''}</div>
  <div class="row reviewTools">${wrongVideoButton(r)}${btn('답안 수정','editAnswers','plain')}</div></div>
  <section id="bank"></section><div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('전체 강의','video','soft',r)+btn('인쇄 · PDF','reportprint','plain')}</div></div>
  <div class="reviewnums">${set.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(s.checks[i]==='ok'?'확인':s.checks[i]==='again'?'복습':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
- <div class="sectionhead wgSections"><h2>서술형 채점 근거</h2><span>답안을 눌러 기준별 점수 확인</span></div>
- <p class="wgCaption">학습용 예상 점수입니다. 그림이나 해석이 필요한 답은 점수를 범위로 표시합니다.</p>
+ <div class="sectionhead wgSections"><h2>서술형 첨삭</h2><span>문항별 점수와 감점 보기</span></div>
+ <p class="wgCaption">학습용 예상 점수입니다. 확인이 필요한 항목은 감점하지 않고 범위로 표시합니다.</p>
  <div class="essayrows">${set.slice(20).map((z,h)=>writingRow(z,s,h+20)).join('')}</div>
  <section class="printSkills"><h2>복습할 유형</h2>${errors.length?`<div class="legend"><b>문항</b><span>부족한 유형</span><span>사고 과정</span><strong>내 답 → 정답</strong></div>${feedback}`:'<p>현재 오답으로 표시된 문항이 없습니다.</p>'}</section>
  <div class="subline">${btn('다시 풀기','reset','plain')+links()}</div>`)

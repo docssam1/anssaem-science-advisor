@@ -8,52 +8,138 @@
   const manual = (label, why) => ({ label, why });
   const idea = (label, why = '내 예가 문제의 조건에 맞는지, 같은 내용을 반복하지 않았는지 직접 비교하세요.') => manual(label, why);
   const drawing = label => manual(label, '사진 속 그림과 해설 그림을 나란히 놓고 위치와 모양을 직접 확인하세요.');
-  const contains = (s, p) => typeof p === 'function' ? p(s) : p.test(s);
-  const all = (...tests) => s => tests.every(t => contains(s, t));
-  const either = (...tests) => s => tests.some(t => contains(s, t));
-  const no = /아니|아님|아닌|아닙|아닐|않|못하|못한|못해|못했|못되|못된|안된|안되|안해|안하|안한다|안빼앗|안돼|없|틀리|틀렸|잘못|거짓|불가능|반대다|[?？]|안(?:생기|보[여이]|나[와오]|해|하|늘|줄|녹|가|올라|밀|뜨|통하|젖|붙|잡|들어|내려|막|씻|나타|모[이여]|변|펴|펼|커|높|오르|퍼지|바뀌|흐르|일어|먹|쌓|분리|옮기|빼앗|시원|식|부풀|잡아|되|준다|한다|줄어|발생|마르|마른|필요)/;
-  function tidy(raw) {
-    // NFKC folds fullwidth digits and common metric symbols. Only repair O/0
-    // and l/1 *inside* likely numbers. Never guess a missing digit or unit.
-    return raw.toLowerCase().replace(/[\s\u200b-\u200f\ufeff'"‘’“”•·]+/g,'')
-      .replace(/[∕⁄／]/g,'/').replace(/[~∼〜–—]/g,'~')
-      .replace(/([0-9])[oㅇ](?=[oㅇ0-9gmk그램미터분시]|$)/g,'$10')
-      .replace(/([0-9])[oㅇ](?=[0-9gmk그램미터분시]|$)/g,'$10')
-      .replace(/(^|[^a-z0-9])[il|](?=[01o5]\d?[g시분])/g,'$11')
-      .replace(/([1-9])[il|](?=0g|0그램)/g,'$11')
-      .replace(/킬로그램/g,'kg').replace(/그램|그람/g,'g').replace(/미터/g,'m')
-      .replace(/(물|이|지|어|오|되|하)지안(?:다|는|아|고)/g,'$1지않다');
+  // Patterns return their own evidence in normalized UTF-16 offsets.
+  // Never search the original answer for an excerpt, which may occur in both parts.
+  const span = (m,offset=0) => [offset+m.index,offset+m.index+m[0].length];
+  function hits(s,p) {
+    if(!p) return null;
+    if(typeof p==='function') return p(s);
+    p.lastIndex=0;
+    const m=p.exec(s);
+    return m ? [span(m)] : null;
   }
-  function split(text) {
-    const raw = String(text ?? '').slice(0,12000).normalize('NFKC')
-      .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ')
-      .replace(/[<>]/g,c=>c==='<'?'〈':'〉').trim();
-    const parts={1:'',2:''};
-    // Parents may enter either part alone, in either order, or omit labels.
-    let src=raw;
-    if(!/\(\s*[12]\s*\)/.test(src) && /(?:^|\n)\s*1[.)]\s*(?!\d)/.test(src) && /(?:^|\n)\s*2[.)]\s*(?!\d)/.test(src)){
-      src=src.replace(/(^|\n)\s*([12])[.)](?!\d)/g,'$1($2)');
+  const contains = (s,p) => !!hits(s,p);
+  const all = (...tests) => s => {
+    const found=[];
+    for(const t of tests){
+      const m=hits(s,t);
+      if(!m) return null;
+      found.push(...m);
     }
-    const blocks=src.split(/\(\s*([12])\s*\)/);
-    if(blocks.length===1) parts[1]=parts[2]=raw;
-    else {
-      if (blocks[0].trim() && blocks[1]==='2') parts[1]=blocks[0];
-      for(let j=1;j<blocks.length;j+=2) parts[blocks[j]]+='\n'+blocks[j+1];
+    return found;
+  };
+  const either = (...tests) => s => {
+    for(const t of tests){
+      const m=hits(s,t);
+      if(m) return m;
     }
-    return Object.fromEntries([1,2].map(k=>{
-      const value=parts[k].trim();
-      // Preserve decimal points. Join OCR line wraps inside Korean words.
-      const lines=value.replace(/([가-힣])\s*\n\s*(?=[가-힣])/g,'$1 ')
-        .split(/(?:\.(?!\d)|[!。;\n]|(?<=\d)\.(?=\s+[가-힣]))+/).map(t=>t.trim()).filter(Boolean);
-      const fragments=[];
-      for(const line of lines){
-        for(let i=0;i<line.length;i+=155){
-          const display=line.slice(i,i+235);
-          fragments.push({display,s:tidy(display)});
-          if (i+235>=line.length) break;
-        }
+    return null;
+  };
+  const no = /아니|아님|아닌|아닙|아닐|않|못하|못한|못해|못했|못되|못된|안된|안되|안해|안하|안한다|안빼앗|안돼|없|틀리|틀렸|잘못|거짓|불가능|반대다|[?？]|안(?:생기|보[여이]|나[와오]|해|하|늘|줄|녹|가|올라|밀|뜨|통하|젖|붙|잡|들어|내려|막|씻|나타|모[이여]|변|펴|펼|커|높|오르|퍼지|바뀌|흐르|일어|먹|쌓|분리|옮기|빼앗|시원|식|부풀|잡아|되|준다|한다|줄어|발생|마르|마른|필요)/;
+  // Each character keeps the source interval of the grapheme it came from.
+  // This also covers NFKC expansion (㎏ -> kg) and composition (Hangul jamo).
+  function normalized(text) {
+    const raw=String(text??'').slice(0,12000);
+    const s=raw.normalize('NFKC');
+    let refs=[];
+    if(s===raw){
+      for(let i=0;i<s.length;i++) refs.push([i,i+1]);
+    } else {
+      const segments=typeof Intl.Segmenter==='function'
+        ? new Intl.Segmenter('ko').segment(raw)
+        : raw.matchAll(/./gsu);
+      let result='';
+      for(const x of segments){
+        const unit=x.segment??x[0], clean=unit.normalize('NFKC');
+        result+=clean;
+        for(let j=0;j<clean.length;j++) refs.push([x.index,x.index+unit.length]);
       }
-      return [k,{full:tidy(value),fragments}];
+      if(result!==s) refs=[]; // Never guess positions in a browser without grapheme support.
+    }
+    return {s:s.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ')
+      .replace(/[<>]/g,c=>c==='<'?'〈':'〉'),refs};
+  }
+  const slice = (t,a,b) => ({s:t.s.slice(a,b),refs:t.refs.slice(a,b)});
+  function trim(t) {
+    const left=t.s.length-t.s.trimStart().length;
+    return slice(t,left,left+t.s.trim().length);
+  }
+  // Replacements here have no capturing groups. Keep a many-to-one map for
+  // units, ignore internal spaces during comparison, and leave the input intact.
+  function replace(t,pattern,value) {
+    const refs=[];
+    let pos=0;
+    const s=t.s.replace(pattern,(m,i)=>{
+      const word=typeof value==='function'?value(m):value;
+      for(;pos<i;pos++) refs.push(t.refs[pos]);
+      pos=i+m.length;
+      const from=t.refs[i]?.[0],to=t.refs[pos-1]?.[1];
+      for(let j=0;j<word.length;j++) refs.push(from!=null&&to!=null?[from,to]:null);
+      return word;
+    });
+    if(!pos) return t;
+    for(;pos<t.refs.length;pos++) refs.push(t.refs[pos]);
+    return {s,refs};
+  }
+  function tidy(raw) {
+    let t=replace(raw,/[A-Z\u0130]/g,c=>c.toLowerCase());
+    t=replace(t,/[\s\u200b-\u200f\ufeff'"‘’“”•·]+/g,'');
+    t=replace(t,/[∕⁄／]/g,'/');
+    t=replace(t,/[~∼〜–—]/g,'~');
+    // Repair O/0 and l/1 only inside likely numbers. Never supply missing units.
+    t=replace(t,/(?<=\d)[oㅇᄋ](?=[oㅇᄋ0-9gmk그램미터분시]|$)/g,'0');
+    t=replace(t,/(?<=\d)[oㅇᄋ](?=[0-9gmk그램미터분시]|$)/g,'0');
+    t=replace(t,/(?<![a-z0-9])[il|](?=[01o5]\d?[g시분])/g,'1');
+    t=replace(t,/(?<=[1-9])[il|](?=0g|0그램)/g,'1');
+    t=replace(t,/킬로그램/g,'kg');
+    t=replace(t,/그램|그람/g,'g');
+    t=replace(t,/미터/g,'m');
+    return replace(t,/(?<=[물이지어오되하]지)안[다는아고]/g,'않다');
+  }
+  function answerBlocks(text) {
+    const raw=normalized(text), blocks=[];
+    const labels=/\(\s*([12])\s*\)/g;
+    const numbered=/(?:^|\n)\s*1[.)](?!\d)/.test(raw.s)&&/(?:^|\n)\s*2[.)](?!\d)/.test(raw.s);
+    const pattern=!labels.test(raw.s)&&numbered?/(?:^|\n)\s*([12])[.)](?!\d)/g:labels;
+    pattern.lastIndex=0;
+    const marks=[...raw.s.matchAll(pattern)];
+    if(marks.length && marks[0][1]==='2' && raw.s.slice(0,marks[0].index).trim()){
+      blocks.push({part:1,start:0,value:trim(slice(raw,0,marks[0].index))});
+    }
+    marks.forEach((m,n)=>{
+      const at=m.index+(pattern===labels?0:m[0].indexOf(m[1]));
+      blocks.push({part:+m[1],start:blocks.length?raw.refs[at]?.[0]:0,
+        value:trim(slice(raw,m.index+m[0].length,marks[n+1]?.index))});
+    });
+    return {raw,blocks};
+  }
+  // Keep labels and every original space in the display blocks. The matcher
+  // reads the very same boundaries but strips the label and edge whitespace.
+  window.writingBlocks33 = text => {
+    const {blocks}=answerBlocks(text);
+    if(blocks.some((x,i)=>x.start==null||(i>0&&x.start<=blocks[i-1].start))) return [];
+    return blocks.map(({part,start},i)=>({part,start,end:blocks[i+1]?.start??String(text??'').length}));
+  };
+  function split(text) {
+    const {raw,blocks}=answerBlocks(text), parts={1:[],2:[]};
+    if(!blocks.length) parts[1]=parts[2]=[trim(raw)];
+    else for(const b of blocks) parts[b.part].push(b.value);
+    return Object.fromEntries([1,2].map(k=>{
+      const fragments=[],sections=parts[k].map(tidy);
+      parts[k].forEach((block,section)=>{
+        // Keep OCR wraps inside a word or a measured value. Separate repeated
+        // labels even if both surrounding fragments happen to look related.
+        const value=replace(block,/(?<=[가-힣])\s*\n\s*(?=[가-힣])|(?<=[0-9Oo])\s*\n\s*(?=[0-9Oo㎏gkm그킬미시분])|(?<=[m/])\s*\n\s*(?=[/분ms])/g,' ');
+        for(const m of value.s.matchAll(/(?:\.(?=\d)|[^.!。;\n])+/g)){
+          const line=trim(slice(value,m.index,m.index+m[0].length));
+          for(let i=0;i<line.s.length;i+=155){
+            const display=slice(line,i,i+235);
+            fragments.push({display:display.s,...tidy(display),section});
+            if(i+235>=line.s.length) break;
+          }
+        }
+      });
+      return [k,{full:sections.map(x=>x.s).filter(Boolean).join('\n'),sections,fragments}];
     }));
   }
   function evaluate(r,part) {
@@ -61,7 +147,7 @@
     const retry=proof=>({label,status:'check',proof});
     if (r.why) return retry(r.why);
     if (!part.full || !/[가-힣a-z0-9]/.test(part.full)) return retry('이 부분의 답을 읽지 못했습니다. 사진과 입력한 글을 확인하세요.');
-    if (r.opposite && contains(part.full,r.opposite)) return retry('반대 뜻이나 다른 값으로 읽히는 부분이 있습니다. 원래 답안과 대조하세요.');
+    if (r.opposite && part.sections.some(x=>contains(x.s,r.opposite))) return retry('반대 뜻이나 다른 값으로 읽히는 부분이 있습니다. 원래 답안과 대조하세요.');
     let uncertain=false;
     for(const {display,s} of part.fragments){
       if(!contains(s,r.need)) continue;
@@ -90,13 +176,19 @@
       /열.{0,6}(더해|얻|공급)|체온.{0,5}(올[라리]|높아)/),
     idea('(2) 북극에서 살 코끼리의 모습 세 가지에 각각 이유를 덧붙입니다.',
       '예를 들어 작은 귀는 열 손실을 줄이고 두꺼운 지방층은 몸을 따뜻하게 합니다. 내가 낸 세 가지 생각과 이유가 연결되는지 확인하세요.'));
+  // The question asks for visible traits. The book gives both without
+  // mentioning droplets or dirt (3학년 1회 23번). Require this paired claim,
+  // so an unrelated reference to a clean room and a waterproof watch fails.
+  const lotusSummary=/^(?:연잎(?:은|에는)?)?방수효과가있(?:고|으며|어서)(?:항상|늘)?깨끗한표면을유지(?:한다|합니다|해요|함)$/;
+  const lotusWater=s=>lotusSummary.test(s)?hits(s,/방수효과가있/):null;
+  const lotusClean=s=>lotusSummary.test(s)?hits(s,/깨끗한표면을유지/):null;
   add(3,22,
     row('(1) 연잎에 물이 잘 스며들지 않고 물방울이 맺혀 굴러갑니다.',
-      /(?:연잎|잎|잎표면).{0,10}(?:방수|발수)|(?:방수|발수).{0,10}(?:물방울|연잎)|안젖|젖지않|스며들지않|스며들지못|물.{0,10}(동그랗|구슬|뭉|굴러|미끄러)/,
+      either(lotusWater,/(?:연잎|잎|잎표면).{0,10}(?:방수|발수)|(?:방수|발수).{0,10}(?:물방울|연잎)|안젖|젖지않|스며들지않|스며들지못|물.{0,10}(동그랗|구슬|뭉|굴러|미끄러)/),
       /방수.{0,5}(없|아니)|잘젖[는어고]|물을잘흡수|스며든다|굴러.{0,6}지않/,
       /젖지않|스며들지않|스며들지못|안젖/g),
     row('(1) 물방울과 함께 먼지가 씻겨 나가 표면이 깨끗하게 유지됩니다.',
-      /(?:잎|표면|물방울|먼지).{0,19}(?:깨끗|청결)|(?:먼지|오염|이물질).{0,9}(씻|떨어|제거|사라|같이|달라붙지않)/,/더러워|깨끗.{0,5}않|씻기지않/,/젖지않|스며들지않|달라붙지않/g),
+      either(lotusClean,/(?:잎|표면|물방울|먼지).{0,19}(?:깨끗|청결)|(?:먼지|오염|이물질).{0,9}(씻|떨어|제거|사라|같이|달라붙지않)/),/더러워|깨끗.{0,5}않|씻기지않/,/젖지않|스며들지않|달라붙지않/g),
     idea('(2) 물이 잘 스미지 않거나 때가 씻겨 나가는 성질을 활용할 사례 세 가지를 씁니다.',
       '방수 옷과 빗물에 먼지가 씻기는 창문처럼, 물건마다 연잎의 어떤 특징이 도움이 될지 확인하세요.'));
   add(3,23,
@@ -168,7 +260,8 @@
   add(4,44,
     row('(1) 쪼개진 자석 두 조각은 각각 N극과 S극을 모두 갖습니다.',
       all(/각각|두개|2개|조각마다|양쪽끝|두조각|둘다|하나마다|모두|각조각/,/n극|북극|엔극/,/s극|남극|에스극/),
-      /한쪽.{0,7}극만|한조각.{0,7}극만|극이하나씩|한극씩|(?:왼쪽|오른쪽|첫째|둘째|한쪽|하나|한조각)(?:은|는|이|이쪽)?(?:n|s|엔|에스)극(?:이고|이며|이요|,|과|이다|이고다른).{0,12}(?:왼쪽|오른쪽|첫째|둘째|한쪽|다른쪽|하나|조각)(?:은|는|이)?(?:n|s|엔|에스)극(?!과|도|및|이모두)|한조각은n극.{0,6}(?:다른|한)조각은s극|하나는n극.{0,7}하나는s극|n극만|s극만/),
+      // "N극과 S극이 하나씩" describes both poles, unlike "극이 하나씩".
+      /한쪽.{0,7}극만|한조각.{0,7}극만|(?<!(?:n|엔|북)극[과와및,](?:s|에스|남)|(?:s|에스|남)극[과와및,](?:n|엔|북))극이하나씩|한극씩|(?:왼쪽|오른쪽|첫째|둘째|한쪽|하나|한조각)(?:은|는|이|이쪽)?(?:n|s|엔|에스)극(?:이고|이며|이요|,|과|이다|이고다른).{0,12}(?:왼쪽|오른쪽|첫째|둘째|한쪽|다른쪽|하나|조각)(?:은|는|이)?(?:n|s|엔|에스)극(?!과|도|및|이모두)|한조각은n극.{0,6}(?:다른|한)조각은s극|하나는n극.{0,7}하나는s극|n극만|s극만/),
     idea('(2) 쪼개진 면의 극을 알아낼 서로 다른 방법 세 가지를 제시합니다.',
       '극을 아는 자석, 나침반, 자유롭게 돌아가는 자석의 방향 등을 이용했을 때 어떤 관찰로 극을 구별할지 확인하세요.'));
   add(4,45,
@@ -205,7 +298,7 @@
       /(?:태양|해[는가]).{0,15}(비슷|그대로|거의같|같은위치|서쪽|큰변화.{0,2}없)/,
       /(?:태양|해[는가]).{0,8}(동쪽|반대편)/,/큰변화.{0,2}없|보이지않|볼수없|안보[이여]|뜨지않/g),
     row('(2) 달은 더 늦게 떠서 저녁 7시 무렵에는 보이지 않습니다.',
-      all(/달/,/늦[게어]|늦다|늦어진|자정|밤12시|하현달|아직뜨지/,s=>s.search(moonDark)!==-1),
+      all(/달/,/늦[게어]|늦다|늦어진|자정|밤12시|하현달|아직뜨지/,moonDark),
       /달.{0,8}(일찍|먼저떠|7시에보인|잘보인)|보이지않는것.{0,2}아니/,moonDark));
   add(5,21,
     row('(1) 기온이 오르면 증발량이 늘어 공기 중 수증기가 많아지고 구름이 더 많이 생길 수 있습니다.',
@@ -254,19 +347,26 @@
       /진공(?:상태)?[이가]?(?:되어|되었|된다|돼|이다)|(?:부피|컵안의?압력).{0,4}(커져|증가|늘어|높아)/),
     idea('(2) 물이 더 많이 들어올 조건을 바꾸는 방법 두 가지를 제안합니다.',
       '컵 속 공기가 처음에 얼마나 데워지고 나중에 얼마나 식는지를 바탕으로 두 방법을 해설과 비교하세요.'));
-  const mass=/(?:^|[^\d.,\-])(?:110g|0\.11kg|백십g)(?![a-z\d])/;
+  const mass=/(?<![\d.,\-])(?:110g|0\.11kg|백십g)(?![a-z\d])/;
   function wrongMass(s){
-    const nums=[...s.matchAll(/(-?\d+(?:[.,]\d+)?)(kg|g|ml|l|mg)(?![a-z])/g)];
-    if(/(?:정답|최종(?:답|무게|질량|결과)?|따라서|결국|답은|답이|답:)[^.\d+＋=]{0,6}(?:100|10)g(?![+＋더에과을])/.test(s) && /110g|0\.11kg/.test(s))return true;
-    return nums.some(m=>!['110g','0.11kg','100g','10g'].includes(m[0])) ||
-      /110g.{0,4}(?:아니|아님|보다더)|110g(?:이|가)?되지않|110g(?:증가|늘어)/.test(s);
+    const nums=[...s.matchAll(/(-?\d+(?:[.,]\d+)?)(kg|g|ml|l|mg)(?![a-z])/g)]
+      .filter(m=>!(/^(?:ml|l)$/.test(m[2]) && /(?:부피|용적)[는은이가:]?(?:약|거의)?$/.test(s.slice(0,m.index))));
+    const final=/(?:정답|최종(?:답|무게|질량|결과)?|따라서|결국|답은|답이|답:)[^.\d+＋=]{0,6}(?:100|10)g(?![+＋더에과을])/.exec(s);
+    if(final && /110g|0\.11kg/.test(s)) return [span(final)];
+    // 100 g and 10 g normally belong to the addition. A correction of the
+    // final total must not inherit the points for an earlier, rejected value.
+    const revised=/(?:110g|0\.11kg)(?:[일인]?줄알았(?:는데|지만)|아니라)(?:정답은|답은|실제로는)?(100g|10g)(?=이다|입니다|이에요|$)/.exec(s);
+    if(revised) return [[revised.index+revised[0].length-revised[1].length,revised.index+revised[0].length]];
+    const wrong=nums.filter(m=>!['110g','0.11kg','100g','10g'].includes(m[0]));
+    if(wrong.length) return wrong.map(m=>span(m));
+    return hits(s,/110g.{0,4}(?:아니|아님|보다더)|110g(?:이|가)?되지않|110g(?:증가|늘어)/);
   }
   const little=/크게변하지않|별로변하지않|달라지지않|거의변하지않|큰차이.{0,2}없|큰변화.{0,2}없|차이.{0,3}거의없|변화.{0,3}거의없|거의안변|크게달라지지않|크게늘지않/g;
   add(5,46,
     row('(1) 소금물 전체의 무게는 100 g과 10 g을 더한 110 g입니다.',
       mass,wrongMass,little),
     row('(1) 부피는 물에 비해 크게 변하지 않습니다.',
-      all(/부피|용적/,either(s=>s.search(little)!==-1,/거의같|약간늘|조금늘|조금커|약간증가|거의그대로|거의비슷|조금증가/)),
+      all(/부피|용적/,either(little,/거의같|약간늘|조금늘|조금커|약간증가|거의그대로|거의비슷|조금증가/)),
       /부피.{0,5}(두배|2배|크게늘어|크게증가|크게변한|많이늘어|완전히같)/,little),
     idea('(2) 맛을 보지 않고 물과 소금물을 구별할 방법 세 가지를 씁니다.',
       '각 방법에서 어느 쪽이 소금물인지 밝히세요. 예를 들어 같은 부피일 때 소금물이 더 무겁습니다.'));
@@ -325,7 +425,7 @@
       /호흡.{0,5}산소.{0,3}배출|광합성.{0,4}산소.{0,4}흡수/));
 
   // 6학년 · 2회
-  const peak=/(?:^|[^0-9.,])(?:15시(?!간|\d+분|반)|15:00(?!\d)|오후(?:3|세)시(?!간|\d+분|반)|오후3:00(?!\d)|십오시)/;
+  const peak=/(?<![0-9.,])(?:15시(?!간|\d+분|반)|15:00(?!\d)|오후(?:3|세)시(?!간|\d+분|반)|오후3:00(?!\d)|십오시)/;
   add(6,44,
     row('(1) 해설에서 지면의 온도가 가장 높은 시각은 15시, 즉 오후 3시입니다.',peak,
       /(?:오전(?:3|세)시|오후(?:[124-9]|두|한|네)시|1[34678]시|15시.{0,2}(?:아닌|아니|아님)|15시\d+분)/),
@@ -345,15 +445,18 @@
     idea('(2) 자연 에너지를 활용하는 방법 다섯 가지를 구체적으로 설명합니다.',
       '태양광으로 전기를 만들거나 지열로 난방하는 예처럼 에너지원과 쓰임을 각각 짝지어 확인하세요.'));
   // Require an explicit runner, exact final speed and correct dimensions.
-  const ratesOf=(who,s)=>{
-    const segment=s.split(/(?=[ab](?![a-z]))/).filter(x=>x[0]===who);
-    const rates=segment.flatMap(x=>[...x.matchAll(/(?:분당|1분에)?-?\d+(?:[.,]\d+)?(?:km|m|cm)(?:\/(?:분|min|시간|초|s|h)|매분)?/g)].map(m=>m[0]));
-    return rates.filter(v=>/분당|1분에|\/|매분/.test(v));
-  };
   const speed=(who,n,conflict=false)=>s=>{
     const valid=new Set([n+'m/분',n+'m/min','분당'+n+'m','1분에'+n+'m']);
-    const velocity=ratesOf(who,s);
-    return conflict?velocity.some(v=>!valid.has(v)):velocity.length>0 && velocity.every(v=>valid.has(v));
+    const good=[],wrong=[];
+    for(const segment of s.matchAll(/[ab](?![a-z])(?:(?![ab](?![a-z])).)*/g)){
+      if(segment[0][0]!==who) continue;
+      for(const m of segment[0].matchAll(/(?:분당|1분에)?-?\d+(?:[.,]\d+)?(?:km|m|cm)(?:\/(?:분|min|시간|초|s|h)|매분)?/g)){
+        if(!/분당|1분에|\/|매분/.test(m[0])) continue;
+        (valid.has(m[0])?good:wrong).push(span(m,segment.index));
+      }
+    }
+    if(wrong.length) return conflict?wrong:null;
+    return !conflict&&good.length?good:null;
   };
   add(6,46,
     row('(1) A는 처음 2분간 B와 함께, 2~5분에는 B보다 빠르게 달립니다.',
@@ -379,7 +482,7 @@
   // A half point requires a specific, affirmative observation, never a topic word.
   const prompts = new Map();
   const guide = (grade,id,...entries) => prompts.set(grade+'/'+id,entries);
-  const tip = (text,part,complete,conflict) => ({text,part,complete,conflict});
+  const tip = (text,part,complete,conflict,review) => ({text,part,complete,conflict,review});
   guide(3,20,
     tip('왼쪽과 오른쪽의 무게에 받침점에서 떨어진 칸 수를 곱해 보세요.'),
     tip('추 세 종류를 모두 썼는지 네 그림을 하나씩 확인해 보세요.'));
@@ -387,8 +490,8 @@
     tip('진흙의 물기가 마를 때 코끼리의 몸에서 무엇이 빠져나가는지 적어 보세요.',/(?:진흙|물기|수분).{0,9}(?:증발|마르|말라)/),
     tip('몸의 특징 세 가지에 추위를 견디는 까닭을 하나씩 붙여 보세요.'));
   guide(3,22,
-    tip('물방울이 잎에 스미는지, 어떻게 움직이는지 함께 적어 보세요.',null,all(/물|방울/,/굴러|미끄러|맺[혀히]|동그랗/)),
-    tip('물방울이 굴러갈 때 먼지가 어떻게 되는지 설명해 보세요.',null,/먼지|이물질|오염/),
+    tip('물방울이 잎에 스미는지, 어떻게 움직이는지 함께 적어 보세요.',null,either(lotusWater,all(/물|방울/,/굴러|미끄러|맺[혀히]|동그랗/))),
+    tip('물방울이 굴러갈 때 먼지가 어떻게 되는지 설명해 보세요.',null,either(lotusClean,/먼지|이물질|오염/)),
     tip('연잎의 성질이 도움이 되는 물건을 세 가지 찾아 보세요.'));
   guide(3,23,
     tip('주변과 비슷한 색이 천적을 피하는 데 어떻게 도움이 될까요?',/주변.{0,6}(같|비슷|닮)/,/숨|보호하|피하|피해|띄지않|안띄|보이지않|안보|어려|어렵/),
@@ -409,7 +512,8 @@
     tip('식물의 어떤 상태를 감지해 무엇을 조절할지 두 가지 적어 보세요.'),
     tip('각 기능이 사람이나 식물에 어떤 도움을 주나요?'));
   guide(4,20,
-    tip('마주 보는 두 극과 로켓이 움직이는 방향을 함께 설명해 보세요.',all(samePole,/마주|극끼리|같은극을|같은극이|n극.{0,5}n극|s극.{0,5}s극/)),
+    tip('마주 보는 두 극과 로켓이 움직이는 방향을 함께 설명해 보세요.',all(samePole,either(/마주/,/극끼리|같은극을|같은극이|n극.{0,5}n극|s극.{0,5}s극/)),null,null,
+      /(?:n극과s극|s극과n극|엔극과에스극|에스극과엔극).{0,10}(?:밀어|밀친|민다|척력|반발)/),
     tip('장난감에 자석을 놓을 곳과 움직이는 원리를 적어 보세요.'));
   guide(4,21,
     tip('소리가 공기와 물 중 어디에서 더 빨리 가는지 비교해 보세요.',null,/공기|보다/),
@@ -462,7 +566,8 @@
     tip('촛불이 꺼진 뒤 공기의 온도와 압력 변화를 이어 보세요.',/공기.{0,6}(식어|식으|식고|차가워)/,all(/부피|수축/,/압력|기압/)),
     tip('컵 속 공기의 온도 차를 키울 조건 두 가지를 비교해 보세요.'));
   guide(5,46,
-    tip('물과 소금의 무게를 더한 값에 단위 g을 붙여 보세요.',/(?:^|[^\d])110(?:$|이다|입니다)/,null,/110(?:kg|mg|ml|l)/),
+    tip('물과 소금의 무게를 더한 값에 단위 g을 붙여 보세요.',/(?<!\d)110(?=$|이다|입니다)/,null,/110(?:kg|mg|ml|l)/,
+      /(?:^|(?<=(?:무게|질량|정답|답)[은는이가:]))(?:100g|10g)(?=이다|입니다|이고|이에요|$)/),
     tip('소금을 녹인 뒤 부피가 얼마나 달라지는지 설명해 보세요.'),
     tip('맛을 보지 않고 구별하는 세 가지 방법에서 각각 무엇을 관찰하나요?'));
   guide(5,47,
@@ -481,14 +586,16 @@
     tip('이중창이 실내를 오래 시원하게 하는 까닭은 무엇인가요?',null,/열|전도|단열/));
   guide(6,22,
     tip('제빵 소다의 성질과 김치의 신맛이 줄어드는 까닭을 이어 써 보세요.',/소다.{0,5}(염기성|알칼리성)/),
-    tip('기름때가 잘 닦이는 까닭을 소다의 성질로 설명해 보세요.',/기름때.{0,6}(제거|잘닦|떨어)/));
+    tip('기름때가 잘 닦이는 까닭을 소다의 성질로 설명해 보세요.',/기름때.{0,6}(제거|잘닦|떨어)/,null,
+      /소다[가는]?(?:강한|약한)?산성(?:이[다라어]|을띠)|산성인제빵소다/));
   guide(6,23,
     tip('잎과 흙에서 물이 수증기로 바뀌는 과정을 각각 적어 보세요.',/흙.{0,4}증발/,/흙|토양/),
     tip('물방울이 어디로 돌아가 다시 흡수되는지 이어 보세요.',/수증기.{0,9}(물방울|응결)/),
     tip('호흡에서 나온 기체를 빛이 있을 때 어디에 쓰나요?',/호흡.{0,6}이산화탄소.{0,5}(배출|내보)/,/광합성/),
     tip('광합성으로 생긴 기체를 어느 과정에 다시 쓰나요?',/광합성.{0,7}산소.{0,5}(생기|만들|배출)/));
   guide(6,44,
-    tip('지면 온도 곡선의 꼭대기에서 가로축까지 내려가 시간을 읽어 보세요.',null,null,/(?:기온|공기온도).{0,14}(?:15시|오후3시)|(?:15시|오후3시).{0,10}(?:기온|공기온도)/),
+    tip('지면 온도 곡선의 꼭대기에서 가로축까지 내려가 시간을 읽어 보세요.',null,null,/(?:기온|공기온도).{0,14}(?:15시|오후3시)|(?:15시|오후3시).{0,10}(?:기온|공기온도)/,
+      /(?:오후(?:세|3)|15)시(?:반|\d+분)|^(?:3시|세시)(?=이다|입니다|$)/),
     tip('햇빛이 가장 강한 때와 땅이 가장 뜨거운 때가 다른 까닭은 무엇인가요?',/땅.{0,5}(천천히|늦게)데워/),
     tip('오후 바람이 불어오는 쪽과 공기의 온도를 함께 써 보세요.',/바다에서.{0,6}(육지|땅)로/));
   guide(6,45,
@@ -499,12 +606,66 @@
     tip('출발부터 2분까지와 그 뒤 5분까지 A와 B를 비교해 보세요.',/처음2분.{0,8}(함께|같|나란)/),
     tip('A가 멈춰 있던 구간과 다시 달린 구간의 시각을 적어 보세요.',/5~11분.{0,6}(쉬|멈|정지)/),
     tip('B의 그래프 기울기는 출발부터 어떻게 변했나요?'),
-    tip('A의 남은 거리를 3분으로 나누고 m/분 단위를 붙이세요.',/a.{0,8}600m(?!\/).{0,7}(?:3분|÷3)/),
-    tip('B의 남은 거리를 3분으로 나누고 m/분 단위를 붙이세요.',/b.{0,8}900m(?!\/).{0,7}(?:3분|÷3)/));
+    tip('A의 남은 거리를 3분으로 나누고 m/분 단위를 붙이세요.',/a.{0,8}600m(?!\/).{0,7}(?:3분|÷3)/,null,null,
+      /a(?:의(?:최소)?속력)?[은는:]?-?\d+(?:\.\d+)?m?(?=이고|이다|입니다|,|b|$)/),
+    tip('B의 남은 거리를 3분으로 나누고 m/분 단위를 붙이세요.',/b.{0,8}900m(?!\/).{0,7}(?:3분|÷3)/,null,null,
+      /b(?:의(?:최소)?속력)?[은는:]?-?\d+(?:\.\d+)?m?(?=이고|이다|입니다|,|a|$)/));
   guide(6,47,
     tip('세 시간 뒤 두 천체가 움직여 보이는 방향을 함께 적어 보세요.',null,all(/달/,/페가수스|별자리|둘다|모두/)),
     tip('교재의 관찰 조건에서 네 달 뒤 같은 시각에 달이 보일까요?'),
     tip('네 달 뒤 같은 시각에 페가수스자리가 보일지 설명해 보세요.'));
+
+  // Return end-exclusive offsets suitable for slice(), textareas and DOM Range.
+  // Patterns often end mid-verb. Finish the Korean word, not the rest of the line.
+  function evidenceRanges(piece,matches,conflict=false) {
+    if(!matches?.length) return [];
+    const {s,refs}=piece, ranges=[];
+    let previous=-1;
+    for(const [a,limit] of matches.slice().sort((x,y)=>x[0]-y[0])){
+      let b=limit;
+      if(!refs[a]||!refs[b-1]) continue;
+      if(/[가-힣]/.test(s[b-1]) && !/[시분초]$/.test(s.slice(a,b))){
+        const verb=/밀어$/.test(s.slice(a,b))?/^[내낼낸냈]/:/마주$/.test(s.slice(a,b))?/^[보본봅봤]/:null;
+        if(verb?.test(s[b])) b++;
+        while(b<limit+6 && /[가-힣]/.test(s[b]) && refs[b]?.[0]===refs[b-1]?.[1]) b++;
+        const tail=s.slice(b,b+11);
+        if(/극이$/.test(s.slice(a,b)) && tail.startsWith('하나씩')) b+=3;
+        else if(!/[다요]$/.test(s.slice(a,b))){
+          // Include a short final predicate (e.g. "두 배가 된다") if it ends
+          // in this sentence. Do not extend through a label, number or comma.
+          const ending=/^[가-힣]{1,7}[다요](?=$|[.!?。;])/.exec(tail);
+          if(ending && (!conflict||ending[0].length<=4) && !(b<=piece.boundary&&b+ending[0].length>piece.boundary)) b+=ending[0].length;
+        }
+      }
+      if(!refs[b-1]) continue;
+      const start=refs[a][0], end=refs[b-1][1];
+      const last=ranges[ranges.length-1];
+      if(last&&(start<=last.end||(a-previous<=16 && start-last.end<=32 &&
+        !(previous<=piece.boundary&&piece.boundary<=a) && !/[.!?。;,]/.test(s.slice(previous,a))))){
+        last.end=Math.max(last.end,end);
+      } else ranges.push({start,end});
+      previous=Math.max(previous,b);
+    }
+    return ranges;
+  }
+  function uncertainRanges(part,r,desc) {
+    for(const piece of part.fragments){
+      const review=hits(piece.s,desc.review);
+      if(review) return evidenceRanges(piece,review);
+      const matched=hits(piece.s,r.need)||hits(piece.s,desc.part);
+      if(!matched) continue;
+      // Keep all offsets, including those after an allowed negative (e.g. 젖지 않는다).
+      const visible=r.allow?piece.s.replace(r.allow,m=>' '.repeat(m.length)):piece.s;
+      const neg=no.exec(visible);
+      if(!neg) continue;
+      const [a,b]=span(neg);
+      const nearby=matched.filter(([from,to])=>from<=b+4&&to>=a-5);
+      if(!nearby.length) continue;
+      const suffix=visible.slice(0,a).match(/(?:하지|되지|지|할수|될수|수)$/);
+      return evidenceRanges(piece,[...nearby,[a-(suffix?.[0].length||0),b]]);
+    }
+    return [];
+  }
 
   window.writingGuide = (grade,id,text) => {
     const key = grade+'/'+id, rows=rubric.get(key), hints=prompts.get(key);
@@ -512,13 +673,26 @@
     const parts=split(text);
     return rows.map((r,i)=>{
       const part=parts[r.label[1]], desc=hints?.[i], base=evaluate(r,part);
-      const answer={...base, quote:'', tip:desc?.text||r.label, suggested:null,kind:'unclear'};
+      const answer={...base,part:Number(r.label[1]),ranges:[],quote:'',tip:desc?.text||r.label,suggested:null,kind:'unclear'};
       if(r.why) return {...answer,kind:'manual'};
       if(!part.full) return {...answer,kind:'empty'};
       if(!desc) return answer;
-      const blocked=(r.opposite && contains(part.full,r.opposite)) ||
-        (desc.conflict && contains(part.full,desc.conflict));
-      if(blocked) return {...answer,status:'check',kind:'conflict',proof:'다른 뜻이나 수치를 직접 확인하세요.'};
+      for(const [section,block] of part.sections.entries()){
+        const conflict=hits(block.s,r.opposite)||hits(block.s,desc.conflict);
+        if(conflict) {
+          // A greedy pattern may have begun in a preceding correct sentence.
+          // Prefer the precise contradictory sentence if it stands on its own.
+          let ranges=evidenceRanges(block,conflict,true);
+          if(typeof r.opposite!=='function'){
+            for(const p of part.fragments){
+              if(p.section!==section) continue;
+              const local=hits(p.s,r.opposite)||hits(p.s,desc.conflict);
+              if(local){ranges=evidenceRanges(p,local,true);break;}
+            }
+          }
+          return {...answer,status:'check',kind:'conflict',proof:'다른 뜻이나 수치를 직접 확인하세요.',ranges};
+        }
+      }
       const safe=s=>!no.test(r.allow?s.replace(r.allow,' '):s);
       let evidence=part.fragments.find(x=>safe(x.s) && contains(x.s,r.need));
       // A student may state the poles first, then the force. Join only adjacent
@@ -527,18 +701,23 @@
         const a=part.fragments;
         for(let j=1;j<a.length;j++){
           const left=a[j-1],right=a[j];
-          if(!samePole.test(left.s)||!repel.test(right.s)||!safe(left.s+right.s))continue;
+          if(left.section!==right.section||!samePole.test(left.s)||!repel.test(right.s)||!safe(left.s+right.s))continue;
           if(!/마주|향하|향해|서로|끼리|맞닿/.test(left.s)||!/(?:서로|따라서|그래서|때문|척력|로켓|두자석|두극)/.test(right.s))continue;
           if(/다른극|이극|사람|친구|손으로|손가락|바람|당기/.test(right.s))continue;
-          evidence={s:left.s+right.s,display:left.display+'. '+right.display};break;
+          evidence={s:left.s+right.s,display:left.display+'. '+right.display,
+            refs:left.refs.concat(right.refs),boundary:left.s.length};break;
         }
       }
       const piece=evidence || (desc.part && part.fragments.find(x=>safe(x.s) && contains(x.s,desc.part)));
-      if(!piece) return answer;
-      const meets=!!evidence && (!desc.complete || contains(piece.s,desc.complete));
-      return {...answer,...(meets?{status:'found',proof:'“'+piece.display+'”'}:{}),quote:piece.display.replace(/\s+/g,' '),suggested:meets?1:.5,kind:meets?'match':'partial'};
+      if(!piece) return {...answer,ranges:uncertainRanges(part,r,desc)};
+      const complete=hits(piece.s,desc.complete);
+      const meets=!!evidence && (!desc.complete || !!complete);
+      const proof=hits(piece.s,evidence?r.need:desc.part);
+      if(piece.boundary) proof.push(...(hits(piece.s.slice(0,piece.boundary),desc.part)||[]));
+      const ranges=evidenceRanges(piece,meets&&complete?proof.concat(complete):proof);
+      return {...answer,...(meets?{status:'found',proof:'“'+piece.display+'”'}:{}),quote:piece.display.replace(/\s+/g,' '),
+        ranges,suggested:meets?1:.5,kind:meets?'match':'partial'};
     });
   };
-
 })();
 
