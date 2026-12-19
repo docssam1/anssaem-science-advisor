@@ -602,3 +602,10 @@ footer.container img{width:160px;height:auto;mix-blend-mode:multiply}
  #handLesson .inkTop strong{font-size:13px}
  .inkBar output{min-width:29px}
 }
+
+.scienceFig{display:block;box-sizing:border-box;width:min(100%,448px);margin:14px auto 18px;background:#fff;border:1px solid #c8dadd;border-radius:10px;padding:4px;overflow:hidden;break-inside:avoid;text-indent:0}
+.scienceFig svg{display:block;max-width:100%;width:100%;height:auto;aspect-ratio:360/160;font-family:inherit;letter-spacing:0}
+.scienceFig svg text{letter-spacing:0;word-spacing:0;line-height:1}
+.inkTypeset .scienceFig{width:min(100%,386px);margin:10px auto}
+@media(max-width:500px){.scienceFig{padding:0;margin:12px auto;border-radius:6px}}
+@media print{.scienceFig{width:98mm!important;margin:2mm auto 3mm!important;padding:.7mm;border:1px solid #a5b9bf;border-radius:2mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.wpBook .scienceFig svg{display:block!important}}@media print{#wrongPaper article{padding:3mm 0}.wpBook .scienceFig{width:86mm!important;margin:1.5mm auto!important}.wpOptions label,.wpOptions>div{padding:.75mm 0}}
