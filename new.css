@@ -59,3 +59,20 @@
 .predict .correct:before,.predict .retry:before{display:block;font-size:13px;letter-spacing:.03em;margin-bottom:3px}
 .predict .correct:before{content:'✓ 정답'}.predict .retry:before{content:'내 선택'}
 #bank .finished{color:#3a6667}
+
+.brand img{display:block;width:clamp(206px,22vw,258px);height:auto;mix-blend-mode:multiply}
+footer.container{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+footer.container img{width:160px;height:auto;mix-blend-mode:multiply}
+.intro{container-type:inline-size}
+.intro h1 span{display:block;font-size:min(9.82cqw,51px);font-weight:850;line-height:1.24;white-space:nowrap;letter-spacing:-.061em}
+.intro h1 em{display:block;width:fit-content;font-size:min(12.35cqw,65px);letter-spacing:-.055em;line-height:1.14}
+.intro small{font-size:clamp(15px,3.8cqw,19px)}
+.reportBrand{display:none}
+@media(max-width:850px){.head .brand{width:fit-content}.head .brand img{width:clamp(180px,51vw,227px)}}
+@media(max-width:640px){.head .brand img{width:clamp(164px,54vw,208px)}.intro h1 span{font-size:min(9.9cqw,44px)}.intro h1 em{font-size:min(12.5cqw,54px)}footer.container{gap:6px}footer.container img{width:144px}}
+@media print{
+ .reportBrand,#print article .paperBrand{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00745b;font-size:12px;gap:10px;padding-bottom:5px;font-weight:700}
+ .reportBrand img,#print article .paperBrand img{display:block;width:37mm;height:auto;margin:0}
+ #print article .paperBrand span{flex:1}
+ body[data-page="result"] main .title{margin-block:3px;padding-bottom:2px}
+}

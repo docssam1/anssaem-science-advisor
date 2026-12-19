@@ -29,7 +29,7 @@ function home(){
  let s=saved[g+'-'+i],n=s?count(s):0;
  return `<article class="paperRow round${i}"><div class="book"><b>과학</b><i></i><strong>${i+1}회</strong></div><div class="paperName"><h3>실전 모의고사 ${i+1}회</h3><p>${s?.done?'객관식 '+set.slice(0,20).filter((z,j)=>right(s,z,j)).length+'개 정답':n?n+' / 24문항 입력':'객관식 20문항 · 서술형 4문항'}</p></div><div class="row">${btn('인쇄','print','text',i)}${btn('▷ 풀이 강의','video','plain',i)}${btn(s?.done?'진단지':'채점·진단','diagnose','soft',i)}${btn(s?.done?'해설 보기':n?'이어서 풀기':'시작하기',s?.done?'answers':'enter',i===active?'primary':'plain',i)}</div></article>`}).join('');
  const first=units().find(u=>U(u).type)||units()[0];
- render('home',`<section class="hero"><div class="art">${studio(0)}</div><div class="intro"><small>안쌤의 전국 초등 과학</small><h1>창의사고력대회<br><em>어드바이저</em></h1><p>나의 학년을 선택하세요.</p><div class="grades">${Object.keys(BOOK).map(a=>btn(a+'학년','grade',+a===g?'selected':'',a)).join('')}</div></div></section>
+ render('home',`<section class="hero"><div class="art">${studio(0)}</div><div class="intro"><small>전국초등과학 창의사고력대회 대비</small><h1><span>안쌤의 과학 창의사고력</span> <em>실전 모의고사</em></h1><p>나의 학년을 선택하세요.</p><div class="grades">${Object.keys(BOOK).map(a=>btn(a+'학년','grade',+a===g?'selected':'',a)).join('')}</div></div></section>
  <div class="homegrid"><section><div class="sectionhead"><h2>${g}학년 실전 모의고사</h2><span>교시별 50분</span></div>${cards}<div class="subline"><strong>교재 QR 자료</strong>${links()}</div></section>
  <aside><div class="sectionhead"><h2>오늘의 탐구</h2>${btn('전체 보기 ›','learn','text')}</div><button class="tease" data-go="lesson" data-v="${first}"><div id="preview"></div><span>${first}</span><strong>${U(first).title} <b>→</b></strong></button></aside></div>`);
  const el=$('#preview');if(U(first).type){const stopPreview=showModel(el,U(first).type),endFace=faceRun($('.art .stage'),null,'');dispose=()=>{stopPreview?.();endFace()};el.inert=true}
@@ -81,8 +81,11 @@ function solve(i){
 function review(){
  let sets=rounds().map((qs,i)=>({qs,i,s:saved[g+'-'+i]})).filter(t=>t.s?.done);
  render('review',title('오답 노트')+(sets.length?sets.map(({qs,i,s})=>{
- let wrong=qs.filter((z,j)=>j>=20?s.checks[j]!=='ok':!right(s,z,j));
- return `<div class="sectionhead"><h2>실전 모의고사 ${i+1}회</h2>${btn('진단지','enter','soft',i)}</div><div class="rows">${wrong.map(z=>`<div><strong>${z.n}번　${z.topics[0]}</strong><span>${z.n>20?'서술형':s.a[z.n-1]?'오답':'미입력'}</span>${btn('해설 보기 ›','reviewq','text',i+','+(z.n-1))}</div>`).join('')||'<p>모든 문항을 확인했습니다.</p>'}</div>`}).join(''):'<section class="blank"><h2>첫 모의고사를 풀어 볼까요?</h2><p>채점을 마치면 틀린 문항과 서술형 답안을 이곳에서 다시 볼 수 있습니다.</p>'+btn('모의고사 선택','home','primary')+'</section>'))
+ const missed=wrongIds(i);
+ const waiting=qs.flatMap((z,j)=>(j>=20?!s.checks[j]:!answered(s,j))?[j]:[]);
+ const rows=ids=>`<div class="rows noteList">${ids.map(j=>`<div><strong>${j+1}번　${esc(variant(qs[j]).skill)}</strong><span>${j>=20?s.checks[j]==='again'?'서술형 복습':'직접 확인':answered(s,j)?'오답':'미입력'}</span>${btn('해설 보기 ›','reviewq','text',i+','+j)}</div>`).join('')}</div>`;
+ return `<section class="roundNote"><div class="sectionhead"><h2>실전 모의고사 ${i+1}회</h2><div class="row">${wrongVideoButton(i)}${btn('진단지','enter','soft',i)}</div></div>${missed.length?rows(missed):'<p>오답으로 표시된 문항이 없습니다.</p>'}
+ ${waiting.length?`<details class="awaiting"><summary>미입력 · 확인 전 문항 ${waiting.length}개</summary>${rows(waiting)}</details>`:''}</section>`}).join(''):'<section class="blank"><h2>첫 모의고사를 풀어 볼까요?</h2><p>채점을 마치면 틀린 문항과 서술형 답안을 이곳에서 다시 볼 수 있습니다.</p>'+btn('모의고사 선택','home','primary')+'</section>'))
 }
 function learn(){
  render('learn',title('개념 실험실')+`<div class="directory">${[...new Set([...units(),...Object.keys(LESSONS).filter(k=>LESSONS[k].extra)])].map((u,i)=>`<button data-go="lesson" data-v="${u}"><small>${String(i+1).padStart(2,'0')}　${u}</small><strong>${U(u).title}</strong><div>${U(u).type?'3D 실험':'탐구 노트'}　·　단원 연습 ${U(u).items.length}개 <b>→</b></div></button>`).join('')}</div>`)
@@ -164,71 +167,126 @@ function faceRun(root,voice,line){
 }
 
 let theaterStop=null;
-function video(i){
+function video(i,onlyWrong=false){
  stopSpeech();if(ticker)clock();
- const src=BOOK[g].videos[i],list=rounds()[i],mem='movie-'+g+'-'+i;
- const times=BOOK[g].chapters[i],stamp=j=>mm(Math.floor(times[j]));
- const direct=['solve','exam'].includes(mode)&&r===i;
+ const src=BOOK[g].videos[i],list=rounds()[i],times=BOOK[g].chapters[i];
+ const ids=onlyWrong?wrongIds(i):list.map((_,j)=>j);
+ if(!ids.length){note('복습할 오답이 없습니다.');return}
+ const mem=(onlyWrong?'wrong-movie-':'movie-')+g+'-'+i,signature=ids.join(',');
+ const stamp=j=>mm(Math.floor(times[j])),direct=!onlyWrong&&['solve','exam'].includes(mode)&&r===i;
  const indexAt=t=>{
   let j=times.length-1;while(j>0&&times[j]>t+.001)j--;return j
  };
- const resume=Number(saved[mem]?.t)||0;
- let pending=direct?times[q]:resume,at=direct?q:indexAt(resume),zoom=100;
- modal.classList.add('theater');
- modal.innerHTML=`<div class="filmhead"><div><small>${g}학년</small>　실전 모의고사 ${i+1}회 <span>풀이 강의</span></div>${btn('닫기 ×','close','plain')}</div>
- <div class="cinema"><section class="manuscript"><div class="pager"><button data-slide="-1" aria-label="이전 문항 풀이로 이동" title="이전 문항">‹<span>이전</span></button><select id="folio" aria-label="문항 번호와 시작 시간">${list.map(z=>`<option value="${z.n-1}">${z.n}번 · ${stamp(z.n-1)}</option>`).join('')}</select><button data-slide="1" aria-label="다음 문항 풀이로 이동" title="다음 문항"><span>다음</span>›</button><button data-zoom="-1" aria-label="축소">−</button><output>100%</output><button data-zoom="1" aria-label="확대">＋</button></div>
+ const last=saved[mem],first=ids[0],tail=ids[ids.length-1];
+ const resume=Number(last?.t)||0;
+ const canResume=onlyWrong&&last?.signature===signature&&resume>=times[first]&&ids.includes(indexAt(resume));
+ let pending=onlyWrong?(canResume?resume:times[first]):direct?times[q]:resume;
+ let at=indexAt(pending),zoom=100,completed=false,closed=false,watchdog;
+ modal.classList.add('theater');modal.classList.toggle('wrongs',onlyWrong);
+ const head=onlyWrong?`<div class="reviewhead"><small>${g}학년 ${i+1}회</small> 오답 풀이 <b id="queueCount"></b></div>`:`<div><small>${g}학년</small>　실전 모의고사 ${i+1}회 <span>풀이 강의</span></div>`;
+ modal.innerHTML=`<div class="filmhead">${head}${btn('닫기 ×','close','plain')}</div>
+ <div class="cinema"><section class="manuscript"><div class="pager"><button data-slide="-1" aria-label="이전 문항 풀이로 이동" title="이전 문항">‹<span>이전</span></button><select id="folio" aria-label="문항 번호와 시작 시간">${ids.map(j=>`<option value="${j}">${j+1}번 · ${stamp(j)}</option>`).join('')}</select><button data-slide="1" aria-label="다음 문항 풀이로 이동" title="다음 문항"><span>다음</span>›</button><button data-zoom="-1" aria-label="축소">−</button><output>100%</output><button data-zoom="1" aria-label="확대">＋</button></div>
  <div id="leaf" tabindex="0" aria-label="시험지 보기"><img id="paperleaf"></div></section>
  <section class="watch"><video controls playsinline preload="metadata" src="${esc(src)}"></video>
  <div class="watchrow"><button id="rewind">↶ 10초</button><select aria-label="강의 속도" id="rate">${[.75,1,1.25,1.5,1.75,2].map(t=>`<option value="${t}" ${t===1?'selected':''}>${t}배속</option>`).join('')}</select><button id="ffwd">10초 ↷</button></div>
  <div id="videoMsg" role="status"></div>
- <section class="sheetnav"><b>시험지 문항 선택</b><div>${list.map((z,j)=>`<button data-sheet="${j}" title="${z.n}번 풀이 · ${stamp(j)}">${z.n}</button>`).join('')}</div><p id="under"></p></section>
- <div class="links">${link('강의 새 창',src)+link('강의 목록',BOOK[g].qr[0])}</div>
+ <section class="sheetnav"><b>${onlyWrong?'틀린 문항':'시험지 문항 선택'}</b><div>${ids.map(j=>`<button data-sheet="${j}" title="${j+1}번 풀이 · ${stamp(j)}">${j+1}</button>`).join('')}</div><p id="under"></p></section>
+ ${onlyWrong?'':`<div class="links">${link('강의 새 창',src)+link('강의 목록',BOOK[g].qr[0])}</div>`}
  </section></div>`;
- modal.showModal();const v=$('video'),leaf=$('#leaf'),img=$('#paperleaf'),f=$('#folio');
+ modal.showModal();const v=modal.querySelector('video'),leaf=$('#leaf'),img=$('#paperleaf'),f=$('#folio'),msg=$('#videoMsg');
  function displayPage(j){
-  at=Math.max(0,Math.min(23,j));f.value=at;let z=list[at];img.alt=z.alt;img.src=pic(z);leaf.scrollTo(0,0);
-  $$('[data-sheet]').forEach((b,k)=>{b.classList.toggle('selected',k===at);b.setAttribute('aria-current',String(k===at))});
+  if(!ids.includes(j))return;
+  at=j;f.value=at;let z=list[at];img.alt=z.alt;img.src=pic(z);leaf.scrollTo(0,0);
+  $$('[data-sheet]').forEach(b=>{const selected=+b.dataset.sheet===at;b.classList.toggle('selected',selected);b.setAttribute('aria-current',String(selected))});
   $('#under').textContent=z.n+'번　'+z.topics.join(' · ')+'　·　'+stamp(at);
-  $$('[data-slide]')[0].disabled=!at;$$('[data-slide]')[1].disabled=at===23
+  if(onlyWrong)$('#queueCount').textContent=(ids.indexOf(at)+1)+' / '+ids.length;
+  $$('[data-slide]')[0].disabled=at===first;$$('[data-slide]')[1].disabled=at===tail
  }
- // Store only the latest navigation request while the browser reads metadata.
  function applyPending(){
-  if(pending===null||!v.readyState)return;
-  const target=pending;
-  if(Number.isFinite(v.duration)&&target>=v.duration){
-   pending=null;displayPage(0);v.currentTime=0;return
-  }
-  pending=null;
+  if(pending===null||!v.readyState||closed)return;
+  const target=pending;pending=null;
+  if(Number.isFinite(v.duration)&&target>=v.duration){displayPage(first);v.currentTime=onlyWrong?times[first]:0;return}
   if(target!==v.currentTime)v.currentTime=target
  }
- function page(j){
-  displayPage(j);pending=times[at];applyPending()
+ function seek(j,t){
+  if(closed||!ids.includes(j))return;
+  if(completed){completed=false;msg.replaceChildren();msg.classList.remove('queueDone')}
+  displayPage(j);pending=t;applyPending()
  }
- // Playback and native seeking move the sheet without seeking back into the movie.
+ function page(j){seek(j,times[j])}
+ function step(dir){
+  const j=ids[ids.indexOf(at)+dir];if(j!==undefined)page(j)
+ }
+ function record(){
+  if(onlyWrong&&(completed||v.ended)){delete saved[mem];save();return}
+  const t=v.ended?0:pending??v.currentTime;
+  saved[mem]=onlyWrong?{idx:at,t,signature}:{idx:indexAt(t),t};save()
+ }
+ function finishList(){
+  if(completed||closed)return;
+  completed=true;v.pause();record();
+  if(at!==tail)displayPage(tail);
+  // A seek across the last boundary can land on a correct question. Keep the final frame within the review.
+  const end=times[tail+1];
+  if(end!==undefined&&v.currentTime>=end-.001)v.currentTime=end-.18;
+  msg.classList.add('queueDone');
+  msg.innerHTML='오답 풀이 '+ids.length+'문항 시청 완료 <button type="button">처음부터 다시 보기</button>';
+  msg.querySelector('button').onclick=()=>{page(first);v.play().catch(()=>{})}
+ }
  function follow(){
-  if(pending!==null||v.seeking||!v.readyState)return;
-  const next=indexAt(v.currentTime);
-  if(next!==at)displayPage(next)
+  if(closed||completed||pending!==null||v.seeking||!v.readyState)return;
+  const t=v.currentTime,j=indexAt(t);
+  if(onlyWrong){
+   if(t<times[first]-.01){page(first);return}
+   if(!ids.includes(j)){
+    const next=ids.find(k=>k>j);
+    if(next===undefined)finishList();else page(next);
+    return
+   }
+  }
+  if(j!==at)displayPage(j)
  }
- f.onchange=()=>page(+f.value);$$('[data-sheet]').forEach(b=>b.onclick=()=>page(+b.dataset.sheet));$$('[data-slide]').forEach(b=>b.onclick=()=>page(at+(+b.dataset.slide)));
+ f.onchange=()=>page(+f.value);
+ $$('[data-sheet]').forEach(b=>b.onclick=()=>page(+b.dataset.sheet));
+ $$('[data-slide]').forEach(b=>b.onclick=()=>step(+b.dataset.slide));
  $$('[data-zoom]').forEach(b=>b.onclick=()=>{zoom=Math.min(275,Math.max(75,zoom+25*b.dataset.zoom));img.style.width=zoom+'%';$('.pager output').textContent=zoom+'%'});
  function move(seconds){
-  const next=Math.max(0,Math.min((pending??v.currentTime)+seconds,Number.isFinite(v.duration)?v.duration-.01:Infinity));
-  pending=next;displayPage(indexAt(next));applyPending()
+  let t=(pending??v.currentTime)+seconds,j=at;
+  if(onlyWrong){
+   // The skip controls measure time in this playlist, excluding omitted chapters.
+   while(t<times[j]){
+    const prev=ids[ids.indexOf(j)-1];
+    if(prev===undefined){t=times[j];break}
+    t=times[prev+1]-(times[j]-t);j=prev
+   }
+   while(t>=(times[j+1]??v.duration)){
+    const next=ids[ids.indexOf(j)+1];
+    if(next===undefined){finishList();return}
+    t=times[next]+t-times[j+1];j=next
+   }
+  }else{
+   t=Math.max(0,Math.min(t,Number.isFinite(v.duration)?v.duration-.01:Infinity));j=indexAt(t)
+  }
+  seek(j,t)
  }
  $('#rewind').onclick=()=>move(-10);$('#ffwd').onclick=()=>move(10);$('#rate').onchange=e=>v.playbackRate=+e.target.value;
- function record(){
-  const t=v.ended?0:pending??v.currentTime;
-  saved[mem]={idx:indexAt(t),t};save()
- }
  v.onloadedmetadata=applyPending;
  v.ontimeupdate=v.onseeked=follow;
- v.onended=record;
+ v.onended=onlyWrong?finishList:record;
+ if(onlyWrong){
+  v.onplay=()=>{if(completed)page(first)};
+  // Native timeupdate may be four frames per second. Check the boundary more often in foreground playback.
+  watchdog=setInterval(()=>{if(!v.paused)follow()},45);
+ }
  window.addEventListener('pagehide',record);
- v.onpause=record;v.onerror=()=>{$('#videoMsg').textContent='재생이 멈추면 강의 목록에서 해당 회차를 선택하세요.'};
- const keyboard=e=>{if(e.target.matches('video,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();page(at+(e.key==='ArrowLeft'?-1:1))}};
+ v.onpause=record;v.onerror=()=>{msg.textContent='강의를 재생할 수 없습니다. 인터넷 연결을 확인하세요.'};
+ const keyboard=e=>{if(e.target.matches('video,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
  modal.addEventListener('keydown',keyboard);
- theaterStop=()=>{record();v.onpause=v.onerror=v.onloadedmetadata=v.ontimeupdate=v.onseeked=v.onended=null;window.removeEventListener('pagehide',record);modal.removeEventListener('keydown',keyboard);modal.classList.remove('theater');theaterStop=null};
+ theaterStop=()=>{
+  closed=true;clearInterval(watchdog);record();
+  v.onpause=v.onerror=v.onloadedmetadata=v.ontimeupdate=v.onseeked=v.onended=v.onplay=null;
+  window.removeEventListener('pagehide',record);modal.removeEventListener('keydown',keyboard);modal.classList.remove('theater','wrongs');theaterStop=null
+ };
  displayPage(at);applyPending();v.play().catch(()=>{})
 }
 
@@ -264,12 +322,12 @@ function result(){
  const msg=blanks?'빈 답안을 먼저 확인하세요.':'객관식 전 문항을 맞혔습니다.';
  const advise={'자료 해석':'표의 단위와 축을 먼저 찾고 두 값의 차이를 말로 풀어 보세요.','실험 설계':'바꿀 조건 하나에 동그라미를 치고, 같게 둘 조건에는 밑줄을 그으세요.','과학적 추론':'관찰한 사실을 한 줄로 적고, 그 사실로 설명할 수 있는 결론을 고르세요.','창의적 적용':'낯선 상황에서 이미 아는 원리가 쓰인 부분을 먼저 짚으세요.','개념 이해':'보기마다 어떤 과학 원리와 연결되는지 한 문장으로 설명하세요.'};
  const lead=weak?weak[1].miss.find(z=>answered(s,z.n-1)):set[errors[0]];
- render('result',title('모의고사 진단지','실전 모의고사 '+(r+1)+'회')+`<section class="score"><div class="total"><small>객관식 정답</small><div><strong>${n}</strong> / 20</div><p>오답 ${20-n-blanks}　미입력 ${blanks}<br>서술형 스스로 확인 ${manual} / 4</p></div><div class="chart"><h3>영역별 정답</h3>${bars(areas)}</div><div class="chart thinking"><h3>사고 과정별 정답</h3>${bars(processes)}</div></section>
+ render('result','<div class="reportBrand"><img src="assets/anssaem.png" width="366" height="53" alt="안쌤 영재교육연구소"><span>안쌤의 과학 창의사고력 실전 모의고사</span></div>'+title('모의고사 진단지','실전 모의고사 '+(r+1)+'회')+`<section class="score"><div class="total"><small>객관식 정답</small><div><strong>${n}</strong> / 20</div><p>오답 ${20-n-blanks}　미입력 ${blanks}<br>서술형 스스로 확인 ${manual} / 4</p></div><div class="chart"><h3>영역별 정답</h3>${bars(areas)}</div><div class="chart thinking"><h3>사고 과정별 정답</h3>${bars(processes)}</div></section>
  ${info?`<p class="notice">${info}</p>`:''}<div class="coach"><div><b>${weak?weak[0]+' 연습부터 시작하세요.':errors.length?'서술형 답안의 근거를 보충하세요.':msg}</b><p>${weak?advise[weak[0]]:blanks?'미입력은 오답과 구분해서 표시했습니다.':'서술형은 답과 이유가 모두 맞는지 확인하세요.'}</p>
  ${lead?`<p><strong>${lead.n}번</strong>　${esc(variant(lead).skill)}</p>`:''}
  ${sets.length>1?`<p><strong>두 회차 모두 틀린 유형</strong>　${common.join(' / ')||'없음'}</p>`:''}</div>
- <div class="row">${lead?btn(lead.n+'번 해설','solve','plain',lead.n-1):''}${btn('답안 수정','editAnswers','plain')}</div></div>
- <section id="bank"></section><div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('▷ 풀이 강의','video','soft',r)+btn('인쇄 · PDF','reportprint','plain')}</div></div>
+ <div class="row reviewTools">${wrongVideoButton(r)}${btn('답안 수정','editAnswers','plain')}</div></div>
+ <section id="bank"></section><div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('전체 강의','video','soft',r)+btn('인쇄 · PDF','reportprint','plain')}</div></div>
  <div class="reviewnums">${set.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(s.checks[i]==='ok'?'확인':s.checks[i]==='again'?'복습':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
  <div class="sectionhead"><h2>서술형 채점 근거</h2><span>그림과 열린 답은 직접 확인</span></div><div class="essayrows">${set.slice(20).map((z,h)=>{const j=h+20,criteria=checkWriting(g,z.id,s.a[j]||''),found=criteria.filter(t=>t.status==='found').length;return btn('<b>'+z.n+'번</b> '+(s.checks[j]==='ok'?'확인 완료':s.checks[j]==='again'?'다시 공부하기':answered(s,j)?'근거 '+found+'개 감지 · '+(criteria.length-found)+'개 확인 필요':'답안 확인')+'　›','solve','',j)}).join('')}</div>
  <section class="printSkills"><h2>복습할 유형</h2>${errors.length?`<div class="legend"><b>문항</b><span>부족한 유형</span><span>사고 과정</span><strong>내 답 → 정답</strong></div>${feedback}`:'<p>현재 오답으로 표시된 문항이 없습니다.</p>'}</section>
@@ -301,7 +359,14 @@ function proceed(){
 
 
 const allIds=()=>data().map((_,i)=>i);
-const wrongIds=()=>data().flatMap((z,i)=>(i<20?answered(state(),i)&&!right(state(),z,i):state().checks[i]==='again')?[i]:[]);
+function wrongIds(round=r){
+ const s=saved[g+'-'+round];if(!s)return [];
+ return rounds()[round].flatMap((z,i)=>(i<20?answered(s,i)&&!right(s,z,i):s.checks[i]==='again')?[i]:[])
+}
+function wrongVideoButton(i){
+ const n=wrongIds(i).length;
+ return n?btn('<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1.8Q3 1 4 1.5l10 6q1 .5 0 1l-10 6q-1 .5-1-.5Z"/></svg>오답 강의 이어보기 <b>'+n+'문항</b>','wrongVideo','primary wrongPlay',i):''
+}
 function bankLabel(i,label){
  return bankItems([i],true).length?label:'푼 문제 다시 보기'
 }
@@ -434,7 +499,7 @@ function openLab(){
 }
 
 function printExam(i){
- $('#print').innerHTML=rounds()[i].map((z,j)=>`<article><div>안쌤의 전국 초등 과학 창의사고력대회 어드바이저　｜　${g}학년 ${i+1}회　·　${j<20?1:2}교시</div><img src="${pic(z)}"><p>${j<20?'나의 답　 ①　　 ②　　 ③　　 ④　　 ⑤':'나의 풀이'}</p></article>`).join('');
+ $('#print').innerHTML=rounds()[i].map((z,j)=>`<article><div class="paperBrand"><img src="assets/anssaem.png" width="366" height="53" alt="안쌤 영재교육연구소"><span>안쌤의 과학 창의사고력 실전 모의고사</span>${g}학년 ${i+1}회　·　${j<20?1:2}교시</div><img src="${pic(z)}"><p>${j<20?'나의 답　 ①　　 ②　　 ③　　 ④　　 ⑤':'나의 풀이'}</p></article>`).join('');
  Promise.all($$('#print img').map(im=>im.decode())).then(()=>{document.body.classList.add('paperprint');window.print()}).catch(()=>note('시험지 그림을 불러오지 못했습니다.'))
 }
 window.onafterprint=()=>{document.body.classList.remove('paperprint');$('#print').innerHTML=''};
@@ -459,7 +524,7 @@ document.addEventListener('click',e=>{
  case 'submit':if(data().slice(0,20).every((_,i)=>answered(state(),i))){state().done=true;save();result();break}ask((count(state())<24?'미입력 '+(24-count(state()))+'문항이 있습니다. ':'')+'답안을 채점할까요?','finish','채점하기');break;
  case 'finish':state().done=true;save();result();break;
  case 'reset':ask('이 회차의 답안과 사진을 지우고 다시 풀까요?','restart','다시 풀기');break;
- case 'restart':window.clearPhotos?.([20,21,22,23].map(photoId));delete saved[key()];save();exam(0);break;
+ case 'restart':delete saved['wrong-movie-'+g+'-'+r];window.clearPhotos?.([20,21,22,23].map(photoId));delete saved[key()];save();exam(0);break;
  case 'result':result();break;
  case 'reviewq':{const [rr,ii]=v.split(',').map(Number);r=rr;solve(ii);break}
  case 'solve':solve(x);break;case 'check':state().checks[q]=v;save();mark();note('오답 노트에 반영했습니다.');break;
@@ -483,7 +548,7 @@ document.addEventListener('click',e=>{
  case 'pick':if(!choice){choice=x;quiz[item].picked=x;remember();practice();$('.why').scrollIntoView({block:'nearest'})}break;
  case 'proceed':proceed();break;
  case 'checkquiz':item=x;choice=quiz[item].picked;practice();break;
- case 'print':printExam(x);break;case 'reportprint':window.print();break;case 'video':video(x);break;
+ case 'print':printExam(x);break;case 'reportprint':window.print();break;case 'video':video(x);break;case 'wrongVideo':video(x,true);break;
  }
 });
 modal.addEventListener('close',()=>{if(!modal.open){if(theaterStop)theaterStop();let v=modal.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}if(mode==='exam'&&modal.querySelector('.allgrid'))exam(q,true);modal.innerHTML=''}});
