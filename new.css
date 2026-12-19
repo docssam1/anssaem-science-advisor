@@ -76,3 +76,123 @@ footer.container img{width:160px;height:auto;mix-blend-mode:multiply}
  #print article .paperBrand span{flex:1}
  body[data-page="result"] main .title{margin-block:3px;padding-bottom:2px}
 }
+/* One-screen concept viewer */
+@media screen{
+ html:has(body[data-page=lesson]),body[data-page=lesson]{overflow:hidden;height:100dvh;background:#eef5f1}
+ body[data-page=lesson]>header,body[data-page=lesson]>footer{display:none}
+ body[data-page=lesson] #main{width:100%;max-width:none;margin:0;min-height:0}
+ .labViewer{position:fixed;inset:0 auto auto 0;background:white;width:100vw;height:100vh;width:100dvw;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);container-type:size;--rotated:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ #labRotate{display:none}
+ .labTop{background:#133f42;color:#fff;display:flex;align-items:center;gap:clamp(12px,2vw,38px);padding:12px clamp(16px,2vw,40px)}
+ .labTop>div{flex:1;text-align:center}
+ .labTop small{font-size:14px;color:#c5e9da;font-weight:650}
+ .labTop .lessonTitle{color:white;margin:0;font-size:clamp(18px,2vw,28px);line-height:1.3;letter-spacing:-.035em}
+ .labTop .back,#labRotate{color:#fff;border:1px solid #ffffff69;border-radius:7px;padding:7px 14px;font-weight:680;text-decoration:none}
+ .labTop .soft{background:#c7f6d8;color:#104938}
+ .labViewer .lesson{margin:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(325px,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;min-height:0;gap:0}
+ .labViewer #demo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;min-width:0;min-height:0;background:#e1f3eb;overflow:hidden}
+ #demo .movie.labHost{width:100%;max-height:100%;border-radius:0}
+ #demo .l3-lab,#demo .ex-lab{margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;height:100%;max-width:none;border:0;border-radius:0}
+ #demo .l3-stage,#demo .ex-stage{height:100%;width:100%;min-height:0;aspect-ratio:auto}
+ .labViewer #steps{display:flex;flex-direction:column;min-height:0;min-width:0;border:none;border-left:1px solid #ccdfd7;border-radius:0;padding:0}
+ .labTalk{display:flex;align-items:center;padding:clamp(14px,2cqw,32px) clamp(16px,1.6cqw,30px) 10px;gap:clamp(10px,1cqw,20px);background:#f4faf6}
+ #teacherSlot:empty{display:none}
+ #teacherSlot{width:clamp(78px,8cqw,136px);aspect-ratio:1;flex:none}
+ #teacherSlot .labHost{width:100%;height:100%;border-radius:50%;background:#d2ede2;border:3px solid white;box-shadow:0 0 0 1px #b1d8c9,0 4px 12px #14453512;overflow:hidden}
+ #teacherSlot .stage{width:100%;height:100%;background:radial-gradient(circle at 60% 28%,#f8fcdf,#afe4cf);border-radius:50%}
+ #teacherSlot .stage .scientist{position:static;display:block;transform:none;width:100%;height:100%;filter:none}
+ .labTalk .talkText{flex:1;min-width:0;line-height:1.35}
+ #steps .labTalk b{font-size:16px}
+ #steps .labTalk .caption{font-size:clamp(15px,1.28cqw,21px);line-height:1.52;color:#173e38;margin:4px 0 0;font-weight:620}
+ .talkDots{display:inline-flex;align-items:center;gap:2px;margin-left:7px;height:14px}
+ .talkDots i{width:3px;height:4px;background:#0a9471;border-radius:3px}
+ .speaking .talkDots i{animation:labLevel .55s infinite alternate}
+ .speaking .talkDots i:nth-child(2){animation-delay:-.3s}.speaking .talkDots i:nth-child(3){animation-delay:-.1s}
+ @keyframes labLevel{to{transform:scaleY(3.1)}}
+ #steps #movietools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:4px clamp(14px,1.6cqw,30px) 14px;background:#f4faf6}
+ #steps #movietools button{padding:6px 11px;border-radius:7px;font-size:14px;margin:0;min-height:38px}
+ #steps #movietools button:last-child{margin-left:auto}
+ .labTabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+ .labTabs button{font-size:16px;min-height:50px;color:var(--dim);border-bottom:3px solid transparent}
+ .labTabs button[aria-pressed=true]{border-color:#008168;color:#006b54;font-weight:800}
+ .lessonRead{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(15px,1.7cqw,30px)}
+ .lessonRead:focus-visible{outline:2px solid #0e8a68;outline-offset:-3px}
+ #steps .lessonRead h2{font-size:clamp(19px,1.65cqw,28px);margin:0 0 16px;line-height:1.43}
+ #steps .predict button{font-size:clamp(15px,1.22cqw,19px)}
+ #steps .mission{background:#fff5d9;color:#66501a;font-weight:640;margin-top:16px;border-left:3px solid #e2b039;padding:12px 15px}
+ #steps #insight section{margin:0 0 15px}
+ #steps #insight section p{line-height:1.6;font-size:clamp(16px,1.26cqw,20px)}
+ .labNote{padding:4% 7%;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;min-height:0;text-align:center;gap:3%;background:#f3faf6}
+ .labNote svg{width:100%;min-height:0;flex:1;max-height:65%;background:#fff;border-radius:12px}
+ .labNote b{color:#00745b}.labNote p{margin:0;font-size:clamp(15px,1.5cqw,23px);line-height:1.42;font-weight:670}
+}
+@media screen and (orientation:portrait) and (max-width:1100px){
+ .labViewer:not(.upright){--rotated:1;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}
+ #labRotate{display:block}
+ .labViewer.upright .lesson{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}
+ .labViewer.upright #steps{border-top:1px solid var(--rule);border-left:0}
+}
+@container (max-height:620px) or (max-width:970px){
+ .labTop{padding:6px 10px;gap:8px}
+ .labTop .lessonTitle{font-size:clamp(15px,2.15cqw,20px);line-height:1.18}
+ .labTop small{display:none}
+ .labTop .soft,.labTop .back,#labRotate{font-size:13px;padding:5px 9px;min-height:34px;flex:none}
+ .labViewer .lesson{grid-template-columns:minmax(0,1.42fr) minmax(275px,1fr)}
+ .labTalk{padding:8px 11px 4px;gap:10px}
+ #teacherSlot{width:clamp(59px,9cqw,86px)}
+ #steps .labTalk b{font-size:13px}
+ #steps .labTalk .caption{font-size:clamp(13px,1.72cqw,16px);line-height:1.35;margin:1px 0}
+ #steps #movietools{padding:2px 9px 6px;gap:4px}
+ #steps #movietools button{padding:4px 8px;min-height:32px;font-size:13px}
+ .labTabs button{font-size:14px;min-height:35px}
+ .lessonRead{padding:11px 13px}
+ #steps .lessonRead h2{font-size:clamp(15px,1.9cqw,19px);margin-bottom:9px;line-height:1.36}
+ #steps .predict button{font-size:14px;padding:7px 5px;min-height:37px;border-radius:7px}
+ #steps .mission,#steps #reason:not(:empty){margin:9px 0 0;font-size:14px;line-height:1.5}
+ #steps .mission{padding:8px 10px}
+ #steps #insight section p,#steps #insight section b{font-size:14px}
+ #demo .l3-controls,#demo .ex-controls{gap:6px;padding:6px 7px 3px}
+ #demo .l3-input{min-width:100px}
+ #demo .l3-lab button,#demo .ex-lab button{padding:4px 7px;min-height:32px;font-size:12px;border-radius:6px}
+ #demo .l3-caption,#demo .ex-observe{font-size:13px;padding:4px 10px 7px;line-height:1.35}
+ #demo .l3-lab .l3-fields label,#demo .ex-label{font-size:12px}
+ #demo .l3-fields{gap:4px 7px}
+ #demo .l3-modes{gap:4px}
+ #demo .l3-hint{font-size:10px;bottom:4px;right:4px;padding:2px 6px}
+}
+@container (max-width:500px){
+ .labTop{gap:4px;padding:6px}
+ .labTop .soft,.labTop .back,#labRotate{padding:5px 6px;font-size:12px}
+ #demo .l3-lab .l3-input{flex-basis:100%}
+ #demo .l3-controls{flex-wrap:wrap}
+}
+@container (min-width:500px) and (max-height:355px){
+ #steps .labTalk b,.talkDots{display:none}
+ #teacherSlot{width:54px}
+ #steps #movietools button{min-height:29px}
+ .labTabs button{min-height:31px}
+ .lessonRead{padding:8px 10px}
+ #demo .l3-lab .l3-input{flex-basis:auto}
+}
+@media (prefers-reduced-motion:reduce){.speaking .talkDots i{animation:none}}
+
+
+/* Short viewports */
+#steps #insight .mission{display:none}
+@container (max-height:470px) or (max-width:500px){
+ #steps #challenge .mission{display:none}
+ #steps #insight .mission{display:block;margin:0 0 13px}
+ #steps .predict button{font-size:13px;padding:6px}
+ #steps #reason strong{display:inline}
+ #steps .labTalk .caption{font-size:clamp(13px,1.6cqw,15px)}
+}
+@container (min-width:680px) and (max-height:470px){
+ #demo .l3-lab .l3-input{flex-basis:auto}
+}
+@container (max-height:375px){
+ #steps .labTalk b,.talkDots{display:none}
+ .labTalk{padding:6px 9px 3px}
+ #steps .predict button{line-height:1.26}
+ #steps .lessonRead h2{font-size:15px}
+ #steps #movietools button{min-height:30px}
+}

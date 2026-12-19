@@ -742,7 +742,7 @@
     const resize=()=>{
       if(disposed)return;
       const w=Math.max(1,stage.clientWidth||640),h=Math.max(1,stage.clientHeight||400);
-      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+      renderer.setSize(w,h,false);camera.aspect=w/h;camera.zoom=Math.min(1,camera.aspect/1.5);camera.updateProjectionMatrix();
       renderer.render(scene,camera);
     };
     function sync(){
@@ -791,10 +791,10 @@
     function onMode(e){const n=Number(e.currentTarget.dataset.l3Mode);if(dual)selected=n;else value=n;setRunning(false);}
     function onRange(){value=Number(range.value);setRunning(false);}
     function onField(e){value[e.currentTarget.dataset.l3Field]=Number(e.currentTarget.value);setRunning(false);}
-    function down(e){if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    function down(e){if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,turned:getComputedStyle(canvasEl).getPropertyValue('--rotated').trim()==='1'};
       canvasEl.setPointerCapture(e.pointerId);canvasEl.focus({preventScroll:true});}
-    function move(e){if(!drag||drag.id!==e.pointerId)return;angle+=(e.clientX-drag.x)*.009;
-      pitch=clamp(pitch+(e.clientY-drag.y)*.006,-.42,.42);drag.x=e.clientX;drag.y=e.clientY;paint();}
+    function move(e){if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;angle+=(drag.turned?dy:dx)*.009;
+      pitch=clamp(pitch+(drag.turned?-dx:dy)*.006,-.42,.42);drag.x=e.clientX;drag.y=e.clientY;paint();}
     function up(e){if(drag&&drag.id===e.pointerId)drag=null;}
     function keydown(e){
       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;
