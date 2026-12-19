@@ -15,7 +15,7 @@ const m=()=>state().time[+(q>=20)], mm=t=>String(Math.floor(t/60)).padStart(2,'0
 const title=(t,l='')=>`<div class="title"><div><small>${g}학년${l?'　/　'+l:''}</small><h1>${t}</h1></div>${btn('← 모의고사','home','back')}</div>`;
 const links=()=>`<div class="links">${link('동영상 강의',BOOK[g].qr[0])}${link('정답 및 해설 PDF',BOOK[g].qr[1])}</div>`;
 const units=()=>[...new Set(rounds().flat().flatMap(z=>z.topics))], U=u=>LESSONS[u];
-const pathName={words:'words',picker:'home',home:'home',exam:'home',result:'review',wrongPaper:'review',solve:'review',learn:'learn',lesson:'learn',practice:'learn',guide:'guide',review:'review'};
+const pathName={essay30:'home',words:'words',picker:'home',home:'home',exam:'home',result:'review',wrongPaper:'review',solve:'review',learn:'learn',lesson:'learn',practice:'learn',guide:'guide',review:'review'};
 function stop(){stopSpeech();if(ticker){clearInterval(ticker);ticker=null;save()}if(dispose){dispose();dispose=null}if(seq){clearTimeout(seq);seq=null}}
 function render(page,html,scroll=true){
  stop();mode=page;main.innerHTML=html;document.body.dataset.page=page;
@@ -27,7 +27,7 @@ function home(){
  const active=rounds().findIndex((set,i)=>!saved[g+'-'+i]?.done);
  const cards=rounds().map((set,i)=>{
  let s=saved[g+'-'+i],n=s?count(s):0;
- return `<article class="paperRow round${i}"><div class="book"><b>과학</b><i></i><strong>${i+1}회</strong></div><div class="paperName"><h3>실전 모의고사 ${i+1}회</h3><p>${s?.done?'객관식 '+set.slice(0,20).filter((z,j)=>right(s,z,j)).length+'개 정답':n?n+' / 24문항 입력':'객관식 20문항 · 서술형 4문항'}</p></div><div class="row">${btn('인쇄','print','text',i)}${btn('풀이 강의','video','plain',i)}${btn('유사문제','picker','plain twins',i)}${btn(s?.done?'진단지':'채점·진단','diagnose','soft',i)}${btn(s?.done?'해설 보기':n?'이어서 풀기':'시작하기',s?.done?'answers':'enter',i===active?'primary':'plain',i)}</div></article>`}).join('');
+ return `<article class="paperRow round${i}"><div class="book"><b>과학</b><i></i><strong>${i+1}회</strong></div><div class="paperName"><h3>실전 모의고사 ${i+1}회</h3><p>${s?.done?'객관식 '+set.slice(0,20).filter((z,j)=>right(s,z,j)).length+'개 정답':n?n+' / 24문항 입력':'객관식 20문항 · 서술형 4문항'}</p><button class="essayLink30" data-go="essay30" data-v="${i}" aria-label="${i+1}회 서술형 첨삭"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>서술형 첨삭 <span aria-hidden="true">›</span></button></div><div class="row">${btn('인쇄','print','text',i)}${btn('풀이 강의','video','plain',i)}${btn('유사문제','picker','plain twins',i)}${btn(s?.done?'진단지':'채점·진단','diagnose','soft',i)}${btn(s?.done?'해설 보기':n?'이어서 풀기':'시작하기',s?.done?'answers':'enter',i===active?'primary':'plain',i)}</div></article>`}).join('');
  const first=units().find(u=>U(u).type)||units()[0];
  render('home',`<section class="hero"><div class="art">${studio(0)}</div><div class="intro"><small>전국초등과학 창의사고력대회 대비</small><h1><span>안쌤의 과학 창의사고력</span> <em>실전 모의고사</em></h1><p>나의 학년을 선택하세요.</p><div class="grades">${Object.keys(BOOK).map(a=>btn(a+'학년','grade',+a===g?'selected':'',a)).join('')}</div></div></section>
  <div class="homegrid"><section><div class="sectionhead"><h2>${g}학년 실전 모의고사</h2><span>교시별 50분</span></div>${cards}<div class="subline"><strong>교재 QR 자료</strong>${links()}</div></section>
@@ -46,7 +46,7 @@ function written(s,i){
  return `<section class="write"><div id="photo"></div><label>나의 서술형 답안<textarea id="written" rows="5" maxlength="3000" placeholder="사진 속 글씨를 확인하거나 답을 직접 적으세요.">${esc(s.a[i])}</textarea></label></section>`
 }
 function attach(s,i){
- const field=$('#written');field.oninput=()=>{s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];save();if(mode==='exam')refresh();else mark()};
+ const field=$('#written');field.oninput=()=>{s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];save();if(mode==='exam')refresh();else if(mode==='essay30'){$('#checklist').hidden=true;$('#checklist').replaceChildren()}else mark()};
  if(window.mountPhoto)dispose=mountPhoto($('#photo'),photoId(i),(t,retry29)=>{if(!field.isConnected||!t.trim())return false;
  if(retry29==='replace29'){
    if(field.value.trim()&&field.value!==t&&!confirm('지금 답안을 확인한 글로 바꿀까요?'))return false;
@@ -68,6 +68,27 @@ function exam(i,keep=false){
 }
 function allAnswers(){
  let s=state();modal.innerHTML=`<div class="sectionhead"><h2>전체 답안 입력</h2>${btn('닫기','close','plain')}</div><div class="allgrid">${data().slice(0,20).map((z,i)=>`<div class="one"><b>${i+1}</b>${[1,2,3,4,5].map(v=>btn(v,'fill',+s.a[i]===v?'selected':'',i+','+v)).join('')}</div>`).join('')}</div><div class="row end allfoot"><span id="answerCount">${Object.keys(s.a).filter(j=>+j<20&&answered(s,j)).length} / 20</span>${btn('서술형 입력','jump','soft',20)+btn('채점·진단','submit','primary')}</div>`;modal.showModal()
+}
+
+// Practise the written section independently. Never submit the round or change its resume position.
+function essay30(round,number){
+ r=round;
+ const s=state();
+ q=Number.isInteger(number)&&number>=20&&number<=23?number:([20,21,22,23].includes(s.essay30)?s.essay30:20);
+ s.essay30=q;save();
+ const z=data()[q];
+ const numbers=[20,21,22,23].map(n=>`<button type="button" data-go="essayItem30" data-v="${n}" aria-pressed="${n===q}" aria-label="${n+1}번${answered(s,n)?' 입력됨':''}">${n+1}번</button>`).join('');
+ render('essay30',`<div class="examtop writtenTop30">${btn('← 목록','home','back')}<strong>${g}학년 · ${r+1}회 서술형 첨삭</strong><div class="essayTabs30" role="group" aria-label="서술형 문항">${numbers}</div></div>
+ <div class="split essay30"><section class="sheet"><h3>${q+1}번 문제</h3><button class="qimage" data-go="zoom" aria-label="${q+1}번 문제 확대"><img src="${pic(z)}" alt="${esc(z.alt)}"></button></section>
+ <section class="sheet">${written(s,q)}<div class="row essayActions30">${btn('첨삭·부분점수 확인','feedback30','primary')}</div><div id="checklist" tabindex="-1" hidden></div></section></div>`);
+ attach(s,q);
+}
+function feedback30(){
+ const field=$('#written'),guide=$('#checklist');
+ if(!field||!guide)return;
+ if(!field.value.trim()){note('사진에서 글자를 읽거나 답안을 직접 입력하세요.');field.focus();return}
+ guide.hidden=false;mark();
+ guide.focus({preventScroll:true});guide.scrollIntoView({block:'nearest'});
 }
 
 
@@ -1484,6 +1505,9 @@ document.addEventListener('click',e=>{
  case 'paperIndex':paperJump(x);break;
  case 'sheetPrint':window.print();break;
  case 'home':home();break;case 'learn':learn();break;case 'guide':guide();break;case 'review':review();break;
+ case 'essay30':essay30(x);break;
+ case 'essayItem30':essay30(r,x);break;
+ case 'feedback30':feedback30();break;
  case 'enter':r=x;if(state().done)result();else exam(state().last);break;
  case 'jump':exam(x);break;
  case 'answer':{let s=state();s.a[q]=+s.a[q]===x?'':x;save();$$('.choices button').forEach(t=>t.classList.toggle('selected',+t.dataset.v===s.a[q]));refresh();break}
@@ -1533,6 +1557,7 @@ function entry(){
  if(p.get('page')==='words')dictionary(p.get('term')||'');
  else if(p.get('page')==='similar')openPicker(p.get('round')==='2'?1:0);
  else if(p.get('page')==='lab'){origin='learn';learn()}
+ else if(p.get('page')==='essay')essay30(p.get('round')==='2'?1:0,Number(p.get('q'))-1);
  else if(p.get('page')==='answers'){origin='home';pickUp(p.get('round')==='2'?1:0)}
  else home()
 }

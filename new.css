@@ -482,6 +482,41 @@ footer.container img{width:160px;height:auto;mix-blend-mode:multiply}
  .wgCriterion{break-inside:avoid}
  .wgLine select,.self,.wgAbout+.wgAbout{display:none!important}
 }
+
+
+/* Written section on the round list */
+.paperRow .paperName .essayLink30{min-height:34px;background:none;border:none;padding:3px 0;display:inline-flex;gap:5px;align-items:center;justify-content:flex-start;color:#006953;font-size:14px;font-weight:750;line-height:1.25;white-space:nowrap}
+.essayLink30:hover{text-decoration:underline;text-underline-offset:3px}
+.essayLink30:focus-visible,.essayTabs30 button:focus-visible{outline:3px solid #c87b23;outline-offset:2px}
+.essayTabs30{display:flex;gap:5px;flex-wrap:wrap}
+.essayTabs30 button{background:#fff;border:1px solid #c6d9d0;color:#17483e;padding:8px 13px;min-height:42px}
+.essayTabs30 [aria-pressed=true]{background:#006e58;border-color:#006e58;color:#fff}
+.essay30 .write{margin:0}
+.essay30 .essayActions30{justify-content:flex-end;margin:12px 0}
+.essay30 #checklist[hidden]{display:none!important}
+.essay30 #checklist{scroll-margin:80px 0 16px}
+.essay30 #checklist:focus{outline:none}
+.essay30 .sheet{min-width:0}
+@media screen and (min-width:1240px){
+ .paperRow .paperName{position:relative}
+ .paperRow .paperName .essayLink30{position:absolute;top:50%;transform:translateY(-50%);right:0;min-height:44px}
+ .paperRow .paperName h3,.paperRow .paperName p{padding-right:102px}
+}
+@media screen and (max-width:760px){
+ .writtenTop30{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+ .writtenTop30 .essayTabs30{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:6px}
+ .essayTabs30 button{padding:9px 2px;font-size:15px}
+ .essay30 .essayActions30 button{width:100%}
+ .paperRow .paperName{position:relative}
+ .paperRow .paperName .essayLink30{position:absolute;top:50%;transform:translateY(-50%);right:0;min-height:44px}
+ .paperRow .paperName h3,.paperRow .paperName p{padding-right:110px}
+}
+@media screen and (max-width:365px){
+ .paperRow .paperName .essayLink30{font-size:13px;gap:3px}
+ .paperRow .paperName h3,.paperRow .paperName p{padding-right:70px}
+ .paperRow .paperName p{font-size:13px}
+ .paperRow .paperName .essayLink30 svg{display:none}
+}
 @media screen{
  body:has(#handLesson[open]),body:has(.wordPopup[open]){overflow:hidden}
  dialog#handLesson{position:fixed;inset:0;margin:auto;border:none;padding:0;width:min(1320px,97vw);height:min(890px,94dvh);max-height:100dvh;max-width:100vw;background:#fff;color:#142f36;border-radius:14px;overflow:hidden}
