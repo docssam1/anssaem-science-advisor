@@ -375,7 +375,7 @@ function button(act,title,symbol='',cls=''){
   return '<button type="button" class="aph-btn '+cls+'" data-aph="'+act+'">'+(symbol?icon(symbol):'')+title+'</button>';
 }
 function photoHTML(){
-  return '<div class="aph-top"><strong>서술형 답안 사진</strong><small>'+icon('lock')+'이 기기에서만</small></div>'+
+  return '<div class="aph-top"><strong>서술형 답안 사진</strong><small>'+icon('lock')+'기본 인식은 기기에서</small></div>'+
   '<div class="aph-pick">'+button('camera','사진 찍기','camera','aph-fill')+button('album','사진 선택','image')+'</div>'+
   '<input hidden type="file" data-file="camera" capture="environment" accept="image/*" aria-label="카메라로 답안 찍기">'+
   '<input hidden type="file" data-file="album" accept="image/*" aria-label="기기의 사진 선택">'+
@@ -390,6 +390,9 @@ function photoHTML(){
   '<label class="aph-slider"><span>대비</span><input type="range" min="70" max="220" step="5" value="100" aria-label="사진 대비 조절"><output>100%</output></label>'+
   '<div class="aph-delete" hidden><p class="aph-help">이 문제의 사진을 지울까요? 입력한 글은 그대로 남습니다.</p><div class="aph-pick">'+button('keep','취소')+button('erase','사진 지우기','','aph-warn')+'</div></div>'+
   button('read','글자 읽기','scan','aph-fill aph-read')+
+  '<section class="retry29" hidden><p>손글씨가 다르게 읽혔나요?</p>'+button('retry29','답안만 골라 다시 읽기','cut')+'</section>'+
+  '<section class="confirm29" hidden><b>전송할 답안</b><div data-preview29></div><p>이름·학교·얼굴이 보이면 범위를 다시 지정하세요. 아래 버튼을 누르면 이 부분만 안쌤 서버로 보내 글자를 읽습니다. 서버는 사진과 결과를 저장하지 않습니다.</p><div>'+button('cancel29','취소')+button('send29','이 부분만 보내서 읽기','scan','aph-fill')+'</div></section>'+
+  '<section class="compare29" hidden><label>사진과 비교해 잘못 읽힌 글을 고치세요.<textarea rows="3" maxlength="1500"></textarea></label><div>'+button('dismiss29','닫기')+button('append29','뒤에 추가')+button('replace29','답안에 반영','','aph-fill')+'</div></section>'+
   '<p class="aph-help" data-note>손글씨와 수식은 잘못 읽을 수 있습니다. 사진과 비교해 고쳐 주세요.</p></div>'+
   '<p class="aph-status" role="status" aria-live="polite"></p>';
 }
@@ -406,6 +409,14 @@ window.mountPhoto=function(container,id,onText){
   let crop=[.07,.09,.93,.91],drag=null;
   const clamp=(v,min,max)=>Math.max(min,Math.min(v,max));
   function say(message){if(alive)status.textContent=message}
+  const retry29=find('.retry29'),confirm29=find('.confirm29'),compare29=find('.compare29');
+  const server29=location.origin==='https://docssam1.github.io';
+  let offered29=false,select29=false,send29=null;
+  function clean29(){
+    offered29=select29=false;send29=null;
+    confirm29.hidden=compare29.hidden=retry29.hidden=true;
+    find('[data-preview29]').replaceChildren();find('.compare29 textarea').value='';
+  }
   function update(){
     editor.hidden=!hasImage;find('[data-start]').hidden=hasImage;
     find('.aph-pick').hidden=cropping||busy||deleting;
@@ -413,7 +424,13 @@ window.mountPhoto=function(container,id,onText){
     shade.hidden=find('.aph-cutbar').hidden=!cropping;
     find('.aph-delete').hidden=!deleting;
     find('.aph-slider').hidden=cropping||deleting||busy;
-    read.hidden=cropping||deleting;
+    retry29.hidden=!server29||!offered29||busy||cropping||deleting||!hasImage||!!send29||!compare29.hidden;
+    if(send29&&!busy) {
+      for(const cls of ['.aph-pick','.aph-slider','.aph-tools'])find(cls).hidden=true;
+    }
+    find('.aph-cutbar .aph-help').textContent=select29?'답안 글씨만 남기고 네 모서리를 조절하세요. 한두 줄씩 선택하면 더 잘 읽힙니다.':'네 모서리를 끌어 답안만 남기세요.';
+    btn('apply').textContent=select29?'미리보기':'잘라내기';
+    read.hidden=cropping||deleting||!!send29&&!busy||!compare29.hidden;
     read.innerHTML=busy?'읽기 취소':icon('scan')+'글자 읽기';
     find('[data-note]').hidden=cropping||deleting;
     root.querySelectorAll('button').forEach(el=>el.disabled=loading);
@@ -421,6 +438,7 @@ window.mountPhoto=function(container,id,onText){
     root.classList.toggle('aph-ready',hasImage);
   }
   function reset(){
+    clean29();
     revision++;abort?.abort();abort=null;busy=loading=deleting=cropping=hasImage=false;drag=null;
     dialog?.close();dialog?.remove();dialog=null;
     canvas.width=canvas.height=1;slider.value=100;update();say('');
@@ -436,6 +454,7 @@ window.mountPhoto=function(container,id,onText){
     canvas.style.filter='contrast('+slider.value+'%)';
   }
   function preview(src,level=100){
+    clean29();
     canvas.width=src.width;canvas.height=src.height;
     canvas.getContext('2d').drawImage(src,0,0);
     sheet.style.width='min(100%, '+Math.max(70,Math.round(355*src.width/src.height))+'px)';
@@ -538,7 +557,44 @@ window.mountPhoto=function(container,id,onText){
     if(!d||!e.target.dataset.grip)return;
     e.preventDefault();adjust(e.target.dataset.grip,crop,...d);
   });
+  function choose29(){
+    const [x,y,r,b]=crop;
+    const w=canvas.width*(r-x),h=canvas.height*(b-y),scale=Math.min(1,1700/w,1300/h);
+    const image=makeCanvas(w*scale,h*scale),ctx=image.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,image.width,image.height);
+    ctx.filter='contrast('+slider.value+'%)';
+    ctx.drawImage(canvas,x*canvas.width,y*canvas.height,w,h,0,0,image.width,image.height);
+    image.setAttribute('aria-label','서버에 보낼 답안 영역');
+    find('[data-preview29]').replaceChildren(image);send29=image;
+    cropping=select29=false;confirm29.hidden=false;update();btn('cancel29').focus();say('');
+  }
+  async function recognize29(){
+    if(!server29||!send29||busy||confirm29.hidden)return;
+    const controller=abort=new AbortController(),token=++revision;
+    const timeout=setTimeout(()=>controller.abort(),22000);
+    busy=true;confirm29.hidden=true;update();say('선택한 글씨를 읽고 있습니다.');
+    try{
+      const image=await new Promise(r=>send29.toBlob(r,'image/jpeg',.89));
+      if(!image||image.size>1200000)throw new Error('size');
+      if(!alive||abort!==controller||token!==revision)return;
+      const res=await fetch('https://185-238-241-138.nip.io/science-ocr',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:image,signal:controller.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+      if(!res.ok)throw new Error('response');
+      const data=await res.json();
+      if(!alive||abort!==controller||token!==revision)return;
+      if(typeof data.text!=='string'||!/[가-힣A-Za-z0-9]/.test(data.text))throw new Error('blank');
+      find('.compare29 textarea').value=data.text.slice(0,1500);
+      compare29.hidden=false;
+      btn('append29').hidden=!document.getElementById('written')?.value.trim();
+      say(data.confidence<.82?'잘 읽히지 않은 글자가 있습니다. 사진과 한 글자씩 비교하세요.':'인식 결과를 확인한 뒤 답안에 반영하세요.');
+    }catch(err){
+      if(alive&&abort===controller&&token===revision)say(err.message==='size'?'범위를 더 작게 선택하세요.':'다시 읽지 못했습니다. 사진을 보며 답안을 고치거나 한 줄씩 선택하세요.');
+    }finally{
+      clearTimeout(timeout);
+      if(abort===controller){abort=null;busy=false;send29=null;find('[data-preview29]').replaceChildren();update();if(!compare29.hidden)find('.compare29 textarea').focus()}
+    }
+  }
   function apply(){
+    if(select29){choose29();return}
     const [x,y,r,b]=crop;
     const sx=Math.round(x*canvas.width),sy=Math.round(y*canvas.height);
     const copy=makeCanvas(Math.round(r*canvas.width)-sx,Math.round(b*canvas.height)-sy);
@@ -546,10 +602,10 @@ window.mountPhoto=function(container,id,onText){
     preview(copy,slider.value);save();btn('crop').focus();
   }
   async function scan(){
-    if(busy){abort?.abort();abort=null;busy=false;update();say('글자 읽기를 멈췄습니다.');return}
+    if(busy){send29=null;find('[data-preview29]').replaceChildren();abort?.abort();abort=null;busy=false;update();say('글자 읽기를 멈췄습니다.');return}
     const controller=abort=new AbortController();
     const token=++revision;
-    busy=true;update();say('한글 인식 준비 중…');
+    offered29=true;busy=true;update();say('한글 인식 준비 중…');
     try{
       const text=await readPhoto(canvas,Number(slider.value),p=>{
         if(token===revision&&abort===controller)say('글자 읽는 중… '+p+'%');
@@ -560,7 +616,7 @@ window.mountPhoto=function(container,id,onText){
       onText(text);
     }catch(error){
       if(controller.signal.aborted||token!==revision)return;
-      say(['blank','small'].includes(error.message)?'글자를 찾기 어려워요. 글씨를 크게 찍거나 답을 직접 적어 주세요.':'글자를 읽지 못했습니다. 사진을 보며 답을 직접 적어 주세요.');
+      say(['blank','small'].includes(error.message)?'글자를 찾지 못했습니다. 글씨를 크게 찍거나 직접 입력하세요.':'글자를 읽지 못했습니다. 사진을 보며 답을 직접 적어 주세요.');
     }finally{
       if(abort===controller){abort=null;busy=false;update()}
     }
@@ -572,8 +628,18 @@ window.mountPhoto=function(container,id,onText){
     if(!hasImage)return;
     if(act==='turn')rotate();
     if(act==='expand')enlarge();
-    if(act==='crop'){cropping=true;crop=[.06,.08,.94,.92];showCrop();update();box.focus({preventScroll:true})}
-    if(act==='cancel'){cropping=false;update();btn('crop').focus({preventScroll:true})}
+    if(act==='retry29'&&server29&&offered29&&!busy){
+      select29=cropping=true;crop=[.04,.07,.96,.93];showCrop();update();box.focus({preventScroll:true});return
+    }
+    if(act==='cancel29'){send29=null;confirm29.hidden=true;find('[data-preview29]').replaceChildren();update();btn('retry29').focus();return}
+    if(act==='send29'){recognize29();return}
+    if(['dismiss29','append29','replace29'].includes(act)){
+      const input=find('.compare29 textarea');
+      if(act!=='dismiss29'&&(!input.value.trim()||onText(input.value.trim(),act)===(false)))return;
+      input.value='';compare29.hidden=true;update();say(act==='dismiss29'?'기존 답안을 유지했습니다.':'답안에 반영했습니다.');return
+    }
+    if(act==='crop'){select29=false;cropping=true;crop=[.06,.08,.94,.92];showCrop();update();box.focus({preventScroll:true})}
+    if(act==='cancel'){select29=cropping=false;update();btn('crop').focus({preventScroll:true})}
     if(act==='apply')apply();
     if(act==='remove'){deleting=true;update();btn('keep').focus({preventScroll:true})}
     if(act==='keep'){deleting=false;update();btn('remove').focus({preventScroll:true})}

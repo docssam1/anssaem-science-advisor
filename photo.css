@@ -57,3 +57,11 @@ dialog.aph-zoom canvas{display:block;max-width:min(88vw,1280px);max-height:74dvh
   .aph .aph-pick .aph-btn{padding:7px 3px}
 }
 @media print{.aph,.aph-zoom{display:none!important}}
+
+.aph :is(.retry29,.confirm29,.compare29)[hidden]{display:none!important}
+.aph :is(.retry29,.confirm29,.compare29){margin-top:10px;padding:12px 14px;border-radius:12px;background:#eef8f4;color:#153e44;line-height:1.55;font-size:14px;display:grid;gap:8px}
+.aph :is(.retry29,.confirm29,.compare29) p{margin:0}
+.aph :is(.confirm29,.compare29)>div{display:flex;flex-wrap:wrap;gap:6px}
+.aph .confirm29 canvas{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;background:white;border-radius:8px}
+.aph .compare29 textarea{margin-top:6px;width:100%;display:block;background:white;padding:8px;color:#163640;font:inherit;font-size:16px;border:1px solid #a4c9be;border-radius:8px}
+.aph [data-aph][hidden]{display:none!important}

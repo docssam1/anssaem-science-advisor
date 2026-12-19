@@ -46,8 +46,13 @@ function written(s,i){
  return `<section class="write"><div id="photo"></div><label>나의 서술형 답안<textarea id="written" rows="5" maxlength="3000" placeholder="사진 속 글씨를 확인하거나 답을 직접 적으세요.">${esc(s.a[i])}</textarea></label></section>`
 }
 function attach(s,i){
- const field=$('#written');field.oninput=()=>{s.a[i]=field.value;delete s.checks[i];save();if(mode==='exam')refresh();else mark()};
- if(window.mountPhoto)dispose=mountPhoto($('#photo'),photoId(i),t=>{if(!field.isConnected||!t.trim())return;if(field.value.replace(/\s/g,'').includes(t.replace(/\s/g,''))){note('이미 입력한 내용입니다.');return}field.value+=(field.value?'\n':'')+t;field.oninput();note('사진에서 읽은 글을 먼저 확인하세요.')})
+ const field=$('#written');field.oninput=()=>{s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];save();if(mode==='exam')refresh();else mark()};
+ if(window.mountPhoto)dispose=mountPhoto($('#photo'),photoId(i),(t,retry29)=>{if(!field.isConnected||!t.trim())return false;
+ if(retry29==='replace29'){
+   if(field.value.trim()&&field.value!==t&&!confirm('지금 답안을 확인한 글로 바꿀까요?'))return false;
+   field.value=t;field.oninput();field.focus();return true
+ }
+ if(field.value.length+t.length+(field.value?1:0)>field.maxLength){note('답안이 너무 깁니다. 필요한 부분만 입력하세요.');return false}if(field.value.replace(/\s/g,'').includes(t.replace(/\s/g,''))){note('이미 입력한 내용입니다.');return}field.value+=(field.value?'\n':'')+t;field.oninput();note('사진에서 읽은 글을 먼저 확인하세요.')})
 }
 function refresh(){let s=state();$('#counter').textContent=count(s)+' / 24';$('.numbers .current').classList.toggle('filled',answered(s,q))}
 function exam(i,keep=false){
@@ -65,11 +70,69 @@ function allAnswers(){
  let s=state();modal.innerHTML=`<div class="sectionhead"><h2>전체 답안 입력</h2>${btn('닫기','close','plain')}</div><div class="allgrid">${data().slice(0,20).map((z,i)=>`<div class="one"><b>${i+1}</b>${[1,2,3,4,5].map(v=>btn(v,'fill',+s.a[i]===v?'selected':'',i+','+v)).join('')}</div>`).join('')}</div><div class="row end allfoot"><span id="answerCount">${Object.keys(s.a).filter(j=>+j<20&&answered(s,j)).length} / 20</span>${btn('서술형 입력','jump','soft',20)+btn('채점·진단','submit','primary')}</div>`;modal.showModal()
 }
 
-function mark(){
- let review=checkWriting(g,data()[q].id,state().a[q]||'');
- $('#checklist').innerHTML='<h3>서술형 채점 근거</h3><p>인식한 글과 그림을 모범답안에 비춰 마지막으로 확인하세요.</p>'+review.map(t=>`<section><b class="${t.status}">${t.status==='found'?'근거 감지':'확인 필요'}</b> ${esc(t.label)}<p>${esc(t.proof)}</p></section>`).join('');
- $$('.self button').forEach(t=>t.className=t.dataset.v===state().checks[q]?'selected':'plain')
+
+function writingAssessment(z,s,i){
+ const text=String(s.a[i]||'').trim(), savedRows=s.writingMarks?.[i];
+ const inputs=savedRows?.id===z.id?savedRows.parts:{};
+ const criteria=writingGuide(g,z.id,text).map((row,k)=>{
+  const raw=inputs?.[k], own=['1','0.5','0','hold'].includes(raw);
+  const points=own?(raw==='hold'?null:+raw):row.suggested;
+  return {...row,points,selection:own?raw:'auto',own}
+ });
+ const max=criteria.length, missing=criteria.filter(t=>t.points===null).length;
+ const total=criteria.reduce((sum,t)=>sum+(t.points||0),0), possible=total+missing;
+ const manual=criteria.every(t=>t.own&&t.points!==null);
+ const summary=(missing===max?'미확정':((manual?'직접 채점 ':'예상 ')+total+(missing?'~'+possible:'')))+' / '+max+'점';
+ const improve=criteria.find(t=>t.kind==='conflict'&&t.points!==1)||
+   criteria.find(t=>t.points===.5)||criteria.find(t=>t.points===0)||
+   criteria.find(t=>t.points===null&&t.kind!=='manual')||criteria.find(t=>t.points===null);
+ return {criteria,summary,missing,improve,text}
 }
+function writingNote(t){
+ if(t.kind==='conflict')return '다른 뜻이나 수치가 보여요. '+t.tip;
+ if(t.kind==='manual')return t.tip;
+ if(t.kind==='unclear')return '표현을 대조해 보세요. '+t.tip;
+ return t.tip
+}
+function writingRow(z,s,i){
+ const a=writingAssessment(z,s,i), self=s.checks[i], hasMark=a.criteria.some(t=>t.own);
+ const status=self==='ok'?'확인 완료':self==='again'?'다시 공부하기':a.text||hasMark?'':'답안 확인';
+ const quote=a.improve?.quote||a.criteria.find(t=>t.quote)?.quote;
+ const todo=a.improve?writingNote(a.improve):'기준을 모두 짚었어요. 답과 까닭이 잘 이어지는지 읽어 보세요.';
+ const short=quote?Array.from(quote).slice(0,44).join('')+(Array.from(quote).length>44?'…':''):'';
+ const next=a.text||hasMark||self?todo:'답안이나 그림을 모범답안과 대조해 보세요.';
+ return btn('<span class="wgTop"><b>'+z.n+'번</b><strong>'+esc(a.summary)+'</strong><span>'+status+' ›</span></span>'+
+  (short?'<span class="wgExcerpt">“'+esc(short)+'”</span>':'')+
+  '<span class="wgHint">'+esc(next)+'</span>','solve','wgItem',i)
+}
+function writingCriterion(t,k){
+ const auto=t.suggested===null?'미확정':'예상 '+t.suggested+'점';
+ const status=t.own?'직접 대조':({match:'근거 찾음',partial:'일부 근거',manual:'직접 확인',conflict:'다시 확인',empty:'답안 확인',unclear:'표현 확인'})[t.kind];
+ const detail=t.quote?'<p class="wgQuote">내 답　<mark>'+esc(t.quote)+'</mark></p>':'';
+ const note=t.points===1?'':('<p class="wgAdvice">'+esc(writingNote(t))+'</p>');
+ const options=[['auto','자동 · '+auto],['1','1점 · 충족'],['0.5','0.5점 · 일부'],['0','0점 · 보완'],['hold','미확정']];
+ const selector='<select aria-label="'+(k+1)+'번째 기준 점수" data-wg-index="'+k+'">'+options.map(([v,l])=>'<option value="'+v+'"'+(t.selection===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
+ return '<section class="wgCriterion"><div class="wgLine"><b class="'+(t.points===1?'found':'check')+'">'+status+'</b>'+selector+'</div><div class="wgLabel">'+esc(t.label)+'</div>'+detail+note+'</section>'
+}
+function mark(){
+ const root=$('#checklist'), s=state(),z=data()[q], a=writingAssessment(z,s,q);
+ root.innerHTML='<div class="wgHead"><h3>서술형 채점 근거</h3><strong>'+esc(a.summary)+'</strong></div>'+
+  '<p class="wgAbout">학습용 부분점수는 기준을 충족하면 1점, 일부만 맞으면 0.5점입니다.'+(a.missing?' 미확정 '+a.missing+'개는 각각 0~1점으로 계산합니다.':'')+'</p>'+
+  '<p class="wgAbout">내 답과 아래 기준을 비교해 점수를 고르세요. 답을 고치면 다시 채점합니다.</p>'+
+  a.criteria.map(writingCriterion).join('');
+ root.onchange=e=>{
+  const el=e.target.closest('[data-wg-index]');if(!el)return;
+  const k=+el.dataset.wgIndex;
+  if(!Number.isInteger(k)||!a.criteria[k]||!['auto','1','0.5','0','hold'].includes(el.value))return;
+  const bank=s.writingMarks??={};
+  if(bank[q]?.id!==z.id)bank[q]={id:z.id,parts:{}};
+  if(el.value==='auto')delete bank[q].parts[k];else bank[q].parts[k]=el.value;
+  save();mark();root.querySelector('[data-wg-index="'+k+'"]')?.focus({preventScroll:true})
+ };
+ $$('.self button').forEach(t=>t.className=t.dataset.v===s.checks[q]?'selected':'plain')
+}
+
+
 function solve(i){
  q=i;let z=data()[i],s=state();
  render('solve',`<div class="examtop">${btn('← 진단지','result','back')}<strong>${g}학년　${r+1}회　${i+1}번</strong><div class="row">${i?btn('이전','solve','plain',i-1):''}${i<23?btn('다음','solve','soft',i+1):''}</div></div>
@@ -333,7 +396,9 @@ function result(){
  <div class="row reviewTools">${wrongVideoButton(r)}${btn('답안 수정','editAnswers','plain')}</div></div>
  <section id="bank"></section><div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('전체 강의','video','soft',r)+btn('인쇄 · PDF','reportprint','plain')}</div></div>
  <div class="reviewnums">${set.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(s.checks[i]==='ok'?'확인':s.checks[i]==='again'?'복습':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
- <div class="sectionhead"><h2>서술형 채점 근거</h2><span>그림과 열린 답은 직접 확인</span></div><div class="essayrows">${set.slice(20).map((z,h)=>{const j=h+20,criteria=checkWriting(g,z.id,s.a[j]||''),found=criteria.filter(t=>t.status==='found').length;return btn('<b>'+z.n+'번</b> '+(s.checks[j]==='ok'?'확인 완료':s.checks[j]==='again'?'다시 공부하기':answered(s,j)?'근거 '+found+'개 감지 · '+(criteria.length-found)+'개 확인 필요':'답안 확인')+'　›','solve','',j)}).join('')}</div>
+ <div class="sectionhead wgSections"><h2>서술형 채점 근거</h2><span>답안을 눌러 기준별 점수 확인</span></div>
+ <p class="wgCaption">학습용 예상 점수입니다. 그림이나 해석이 필요한 답은 점수를 범위로 표시합니다.</p>
+ <div class="essayrows">${set.slice(20).map((z,h)=>writingRow(z,s,h+20)).join('')}</div>
  <section class="printSkills"><h2>복습할 유형</h2>${errors.length?`<div class="legend"><b>문항</b><span>부족한 유형</span><span>사고 과정</span><strong>내 답 → 정답</strong></div>${feedback}`:'<p>현재 오답으로 표시된 문항이 없습니다.</p>'}</section>
  <div class="subline">${btn('다시 풀기','reset','plain')+links()}</div>`)
  refreshBank()
