@@ -6,7 +6,7 @@
   const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
   const mod = (n,m) => ((n%m)+m)%m;
   const cfg = {
-    magnet: {label:'자석과 클립 사이 거리', min:2,max:20,step:1,val:9,unit:' mm', sweep:true},
+    magnet: {label:'자석과 상대 물체 사이 거리', min:2,max:20,step:1,val:9,unit:' mm', sweep:true},
     light: {label:'광원에서 물체까지 거리', min:18,max:45,step:1,val:28,unit:' cm', sweep:true},
     sound: {label:'줄의 길이', min:20,max:100,step:1,val:55,unit:' cm', sweep:true},
     water: {label:'물의 온도', min:-20,max:120,step:1,val:25,unit:' °C', sweep:true},
@@ -46,7 +46,7 @@
       path('M 0 291 Q 320 278 640 291 V 360 H 0 Z','#dcefe7','none')+
       line(0,292,640,292,'#afcfc3',2);
   }
-  function magnet(id,v,t) {
+  function magnet(id,v,t,opposed) {
     const f=(v-2)/18, cx=254+10*v, y=181, pull=(1-f)*.8+.2;
     let s='';
     for(let k=0;k<3;k++){
@@ -57,6 +57,14 @@
     s+='<ellipse cx="167" cy="268" rx="91" ry="9" fill="#789e93" opacity=".18"/>';
     s+=rect(72,151,162,58,idref(id,'metal'),9)+rect(75,148,78,55,idref(id,'blue'),7)+rect(151,148,80,55,idref(id,'red'),7);
     s+=line(85,155,218,155,'#fff',2,'opacity=".5"')+txt(112,184,'S','#fff','middle',24)+txt(190,184,'N','#fff','middle',24);
+    if(opposed){
+      const x=cx-23;
+      s+=rect(x,148,80,55,idref(id,'red'),7)+rect(x+79,148,80,55,idref(id,'blue'),7);
+      s+=txt(x+40,184,'N','#fff','middle',24)+txt(x+119,184,'S','#fff','middle',24);
+      s+=arrow(x+22,230,x+48+68*pull,230,orange,3+2*pull);
+      s+=txt(151,128,'막대자석')+txt(x+78,128,'다른 자석')+line(231,264,x,264,'#6a8c85',2)+txt((231+x)/2,286,v+' mm',green);
+      return [s,'같은 극끼리는 서로 밀어내. 가까울수록 밀어내는 힘이 커져.'];
+    }
     s+='<g transform="translate('+cx+' '+y+') rotate('+(-12+24*f)+')">'+
        path('M -17 -22 L 12 -22 Q 27 -22 27 -7 V 9 Q 27 22 12 22 H -13 Q -23 22 -23 11 V -7 Q -23 -16 -13 -16 H 9 Q 17 -16 17 -7 V 8 Q 17 15 10 15 H -8 Q -15 15 -15 8 V -5 Q -15 -9 -9 -9 H 7','none','#526c71',7)+
        path('M -17 -22 L 12 -22 Q 27 -22 27 -7 V 9 Q 27 22 12 22 H -13 Q -23 22 -23 11 V -7 Q -23 -16 -13 -16 H 9','none','#d8e9e7',2)+'</g>';
@@ -66,16 +74,16 @@
     return [s, f<.32?'가까울수록 끌어당기는 힘이 커져.':f>.7?'멀어지면 끌어당기는 힘이 약해져.':'자석과의 거리에 따라 클립이 움직이는 모습을 관찰하세요.'];
   }
   function light(id,v,t) {
-    const x=78+8.5*v, src=78, wall=550, cy=172, h=34, H=h*(wall-src)/(x-src);
+    const x=395, src=x-7*v, wall=550, cy=172, h=34, H=h*(wall-src)/(x-src);
     let s=rect(538,49,34,241,idref(id,'metal'),5)+rect(540,52,25,235,'#f8ffff',3)+
       path('M '+src+' '+cy+' L '+wall+' '+(cy-H)+' L '+wall+' '+(cy+H)+' Z','#ffe39c','none',0,'opacity=".43"');
     s+=rect(541,cy-H,23,H*2,'#506a76',2,'opacity=".83"');
     s+=line(src,cy,540,cy-H,'#ef9b39',2)+line(src,cy,540,cy+H,'#ef9b39',2);
-    s+=rect(53,145,22,53,idref(id,'metal'),5)+path('M 75 151 L 93 160 V 184 L 75 193 Z',idref(id,'gold'),'#b77b34',2);
+    s+='<g transform="translate('+(src-78)+' 0)">'+rect(53,145,22,53,idref(id,'metal'),5)+path('M 75 151 L 93 160 V 184 L 75 193 Z',idref(id,'gold'),'#b77b34',2)+'</g>';
     s+=circ(src,172,8,idref(id,'glow'))+circ(src,172,4,'#fff5a8');
-    s+=rect(x-8,cy-h,16,h*2,idref(id,'blue'),4)+line(x,cy+h,x,280,'#547478',5)+rect(x-22,278,44,9,idref(id,'metal'),4);
+    s+=circ(x,cy,h,idref(id,'blue'))+line(x,cy+h,x,280,'#547478',5)+rect(x-22,278,44,9,idref(id,'metal'),4);
     s+=line(src,260,x,260,'#79968d',1.5)+txt((src+x)/2,251,v+' cm',green);
-    s+=txt(77,129,'광원')+txt(x,119,'물체')+txt(551,37,'스크린')+txt(477,315,'그림자 높이',ink);
+    s+=txt(src,129,'광원')+txt(x,119,'물체')+txt(551,37,'스크린')+txt(477,315,'그림자 높이',ink);
     return [s,'광원과 물체가 가까워질수록 스크린의 그림자가 커져.'];
   }
   function sound(id,v,t) {
@@ -313,7 +321,7 @@
     s+=txt(320,56,'열이 이동하는 방향',green)+arrow(218,74,418,74,green,3)+txt(320,294,'빨강은 더 따뜻한 부분',orange);
     return [s,'같은 시간 동안 가열하면 금속에서 열이 나무보다 빠르게 전달돼.'];
   }
-  function speed(id,v,t){
+  function speed(id,v,t,sel,part){
     const x0=111, scale=8.8, x1=x0+4*v*scale, x2=x0+6*v*scale;
     let s=rect(82,86,503,174,'#e7f2eb',12);
     [124,210].forEach((y,i)=>{
@@ -322,14 +330,16 @@
     for(let m=0;m<=50;m+=5){
       const x=x0+m*scale;s+=line(x,246,x,253,'#66847a',1.5)+txt(x,270,String(m),'#43665a','middle',13);
     }
+    if(part===3){
+      s+=rect(131,94,330,146,'#e3c09c',4)+txt(150,85,'입구')+txt(452,85,'다리 끝');
+      for(let y of [101,187])s+=line(131,y+21,461,y+21,'#b78d65',2);
+    }
     function runner(x,y,col){
-      const d=Math.sin(t*6)*4;
-      return circ(x,y-14,8,idref(id,'gold'),'stroke="#ad7840" stroke-width="1.5"')+
-        path('M '+x+' '+(y-6)+' l -3 12 l '+(-10-d)+' 10 M '+(x-3)+' '+(y+6)+' l '+(11+d)+' 10 M '+(x-1)+' '+(y-4)+' l 11 7 l 7 -5 M '+(x-1)+' '+(y-4)+' l -12 6','none',col,4);
+      return rect(x-20,y-15,40,25,col,6)+circ(x-12,y+11,6,ink)+circ(x+12,y+11,6,ink);
     }
     s+=runner(x1,121,green)+runner(x2,207,orange)+txt(52,122,'A',green)+txt(52,208,'B',orange)+
       txt(320,54,'A는 1초에 4 m · B는 1초에 6 m',ink)+txt(320,304,'이동 거리 (m)',green);
-    return [s,'같은 시간에 더 멀리 이동한 B의 속력이 더 커.'];
+    return [s,part===3?'주황색 수레의 뒤쪽까지 다리 끝을 지나야 완전히 건넌 거야.':'같은 시간에 더 멀리 이동한 B의 속력이 더 커.'];
   }
   function moon(id,v,t){
     const a=v/100*Math.PI, x=320-223*Math.cos(a), y=223-152*Math.sin(a);
@@ -702,16 +712,16 @@
       output=root.querySelector('.ex-readout'), observe=root.querySelector('.ex-observe'), modes=[...root.querySelectorAll('[data-ex-mode]')];
     const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
     let value=c.fields?{...c.val}:c.val, running=!mq.matches, frame=0, last=0, time=0, drawAt=-1, disposed=false;
-    const markup=defs(id)+backdrop(id);
+    let narratedPart=0,opposed=false;const markup=defs(id)+backdrop(id);
     function controls(){
-      play.textContent=running?'Ⅱ 일시 정지':'▶ 재생';
+      play.textContent=running?'Ⅱ 모형 멈춤':'▶ 모형 재생';
       play.setAttribute('aria-label',running?'실험 일시 정지':'실험 재생');
       if(range){range.value=value;const label=c.format?c.format(value):Number(value.toFixed(2))+c.unit;output.textContent=label;range.setAttribute('aria-valuetext',label);}
       modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===value)));
       fields.forEach(el=>{const f=c.fields.find(x=>x.key===el.dataset.exField);el.value=value[f.key];const label=value[f.key]+f.unit;el.previousElementSibling.querySelector('output').textContent=label;el.setAttribute('aria-valuetext',label);});
     }
     function draw(){
-      const result=scenes[type](id,value,time);
+      const result=scenes[type](id,value,time,opposed,narratedPart);
       svg.innerHTML=markup+result[0];
       if(observe.textContent!==result[1])observe.textContent=result[1];
       svg.setAttribute('aria-label',result[1]);
@@ -719,11 +729,13 @@
     function tick(ts){
       if(disposed)return;
       if(!running){last=0;return;}
+      if(guided)applyCue(timeline());else{
       if(last)time+=Math.min(.05,(ts-last)/1000);
       last=ts;
       if(c.sweep){const span=c.max-c.min;value=clamp(Math.round((c.min+span*(.5-.5*Math.cos(time*.65+Math.acos(1-2*(c.val-c.min)/span))))/c.step)*c.step,c.min,c.max);}
       if(c.loop){value=c.min+Math.floor(mod(time*1.25+c.val-c.min,c.max-c.min+1));}
       if(c.demo){value.rd=1+Math.round(4*(.5-.5*Math.cos(time*.85+Math.PI/2)));}
+      }
       if(ts-drawAt>32){draw();controls();drawAt=ts;}
       frame=requestAnimationFrame(tick);
     }
@@ -732,25 +744,49 @@
       running=on;cancelAnimationFrame(frame);last=0;controls();draw();
       if(running)frame=requestAnimationFrame(tick);
     }
-    function onPlay(){setRunning(!running);}
-    function onRange(){value=Number(range.value);setRunning(false);}
-    function onMode(e){value=Number(e.currentTarget.dataset.exMode);setRunning(false);}
-    function onField(e){value[e.currentTarget.dataset.exField]=Number(e.currentTarget.value);setRunning(false);}
-    function onMotion(){if(mq.matches)setRunning(false);}
+    // Manual experiments stay untouched until the learner seeks or starts a new playback.
+    let timeline=null,guided=false,manual=false,lastStep='';
+    function applyCue(cue){
+      const sample=labFrame(type,cue,mq.matches);
+      value=sample.value;time=cue.time;opposed=sample.selected===1;narratedPart=cue.part;
+    }
+    function follow(cue,force,read){
+
+      if(disposed)return;
+      timeline=read;
+      if(force)manual=false;
+      if(manual)return;
+      guided=true;
+      const active=cue.playing&&!mq.matches;
+      const step=cue.part+'-'+cue.line;
+      if(force||active!==running||(!active&&(step!==lastStep||cue.ended))){
+        applyCue(cue);setRunning(active);
+      }
+      lastStep=step;
+    }
+    function detach(){guided=false;manual=true;}
+    function onPlay(){
+      if(!running&&timeline&&timeline().playing&&!mq.matches){follow(timeline(),true,timeline);return;}
+      detach();setRunning(!running)
+    }
+    function onRange(){detach();value=Number(range.value);setRunning(false);}
+    function onMode(e){detach();value=Number(e.currentTarget.dataset.exMode);setRunning(false);}
+    function onField(e){detach();value[e.currentTarget.dataset.exField]=Number(e.currentTarget.value);setRunning(false);}
+    function onMotion(){if(guided)follow(timeline(),true,timeline);else if(mq.matches)setRunning(false);}
     play.addEventListener('click',onPlay);
     if(range)range.addEventListener('input',onRange);
     modes.forEach(b=>b.addEventListener('click',onMode));
     fields.forEach(el=>el.addEventListener('input',onField));
     if(mq.addEventListener)mq.addEventListener('change',onMotion);
     controls();draw();if(running)frame=requestAnimationFrame(tick);
-    return function(){
+    function end(){
       disposed=true;cancelAnimationFrame(frame);play.removeEventListener('click',onPlay);
       if(range)range.removeEventListener('input',onRange);
       modes.forEach(b=>b.removeEventListener('click',onMode));
       fields.forEach(el=>el.removeEventListener('input',onField));
       if(mq.removeEventListener)mq.removeEventListener('change',onMotion);
       root.remove();
-    };
+    }
+    end.follow=follow;return end;
   };
 })();
-

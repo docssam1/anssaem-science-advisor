@@ -180,7 +180,7 @@
       });
       label(root,'왼쪽',-2.2,2.1,0,'#2676a4');label(root,'오른쪽',2.2,2.1,0,'#b85c29');
       return out((v,t)=>{
-        const d=v.rw*v.rd-v.lw*v.ld;beam.rotation.z=-clamp(d*.036,-.27,.27);
+        const d=v.rw*v.rd-v.lw*v.ld;beam.rotation.z=-clamp(d*.06,-.25,.25);
         loads[0].position.x=-v.ld*.55;loads[1].position.x=v.rd*.55;
         blocks[0].scale.y=.65+v.lw*.19;blocks[1].scale.y=.65+v.rw*.19;
       },v=>{let a=v.lw*v.ld,b=v.rw*v.rd;return '왼쪽 '+v.lw+' × '+v.ld+' = '+a+', 오른쪽 '+v.rw+' × '+v.rd+' = '+b+'. '+(a===b?'두 값이 같아 수평이야.':a>b?'왼쪽이 내려가.':'오른쪽이 내려가.');});
@@ -225,7 +225,7 @@
       arrow(pull,[0,0,0],[-.8,0,0],C.orange,.035);
       arrow(push,[0,0,0],[.8,0,0],C.orange,.035);
       const clipLabel=group(clip);label(clipLabel,'철 클립',0,.57,0);
-      const magnetLabel=group(other);label(magnetLabel,'다른 자석',0,.62,0);
+      const magnetLabel=group(other);label(magnetLabel,'다른 자석',0,.94,0);
       for(let i=0;i<3;i++){
         const h=.35+i*.23;curve(m,[[-1.15,0,-.22],[-.8,h,-.35],[0,h+.1,-.4],[.8,h,-.35],[1.15,0,-.22]],.012,C.green);
       }
@@ -297,11 +297,11 @@
       const shadow=ball(root,2.54,1.15,0,.015,.5,.5,C.black);
       const beam=group(root);
       const rays=[-1,1].map(()=>rod(beam,[0,0,0],[0,1,0],.012,C.gold));
-      label(root,'광원',-2.75,1.85,0);label(root,'스크린',2.6,2.65,0);
+      label(lamp,'광원',.05,.7,0);label(root,'스크린',2.6,2.65,0);
       return out(v=>{
-        const x=-2.55+v/45*3.8;object.position.x=x;
-        const ratio=(2.53+2.55)/(x+2.55);shadow.scale.set(.018,.31*ratio,.31*ratio);
-        rays.forEach((o,i)=>{const a=v3(-2.53,1.15,0),b=v3(2.53,1.15+(i?1:-1)*.31*ratio,0),d=b.clone().sub(a);
+        const x=.75,source=x-v/45*3.3;object.position.x=x;lamp.position.x=source-.25;
+        const ratio=(2.53-source)/(x-source);shadow.scale.set(.018,.31*ratio,.31*ratio);
+        rays.forEach((o,i)=>{const a=v3(source,1.15,0),b=v3(2.53,1.15+(i?1:-1)*.31*ratio,0),d=b.clone().sub(a);
           o.position.copy(a.add(b).multiplyScalar(.5));o.scale.y=d.length();o.quaternion.setFromUnitVectors(v3(0,1,0),d.normalize());});
       },v=>'광원과 물체가 가까울수록 스크린에 생기는 그림자가 커져.');
     }
@@ -637,7 +637,20 @@
         for(const x of [-.17,.17]){const wheel=cyl(g,x,.2,0,.1,.1,.49,C.dark);wheel.rotation.x=Math.PI/2;}
       });
       label(carts[0],'A · 4 m/s',0,.87,0);label(carts[1],'B · 6 m/s',0,1.19,0);
-      return out(v=>{carts[0].position.x=-2.75+v*4/48*5.4;carts[1].position.x=-2.75+v*6/48*5.4;},v=>v?'같은 '+v+'초 동안 A는 '+(4*v)+' m, B는 '+(6*v)+' m를 이동해. B가 더 빠르지.':'두 수레가 같은 곳에서 출발해.');
+        // The front enters at 0 s. Show the rear clearing the far edge during the last passage.
+        const bridge=G(),near=-2.49,far=1.75;
+        box(bridge,(near+far)/2,.161,0,far-near,.012,1.79,C.sand);
+        for(const z of [-.88,.88]){
+          rod(bridge,[near,.21,z],[far,.21,z],.025,C.metal);
+          for(let i=0;i<=6;i++)rod(bridge,[near+(far-near)*i/6,.16,z],[near+(far-near)*i/6,.29,z],.025,C.metal);
+        }
+        label(bridge,'다리 입구',near,1.68,-.68);label(bridge,'다리 끝',far,1.68,-.68);
+        let crossing=false;
+        return out((v,t,sel,part)=>{
+          bridge.visible=crossing=part===3;
+          carts[0].position.x=-2.75+v*4/48*5.4;carts[1].position.x=-2.75+v*6/48*5.4;
+        },v=>crossing?(v<6?'주황색 수레의 앞부분이 다리 끝을 지날 때 뒤쪽도 살펴보자.':v===6?'앞부분은 다리 끝을 지났지만 뒤쪽은 아직 다리 위에 있어.':'수레의 뒤쪽까지 다리 끝을 지나야 완전히 건넌 거야.'):
+          v?'같은 '+v+'초 동안 A는 '+(4*v)+' m, B는 '+(6*v)+' m를 이동해. B가 더 빠르지.':'두 수레가 같은 곳에서 출발해.');
     }
     if(type==='plant'){
       const p=plant(root,0,0,0,1.1);
@@ -687,7 +700,7 @@
       renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
       renderer.setClearColor(0x000000,0);
       scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.1,80);
-      camera.position.set(3.6,3.8,8.5);camera.lookAt(0,.83,0);
+      camera.position.set(...(type==='balance'?[0,3.4,9.4]:type==='light'?[-5,3.1,8.3]:[3.6,3.8,8.5]));camera.lookAt(0,.83,0);
       try{
         cube=envCube(T);pmrem=new T.PMREMGenerator(renderer);pmrem.compileCubemapShader();
         environmentTarget=pmrem.fromCubemap(cube);scene.environment=environmentTarget.texture;
@@ -746,23 +759,24 @@
       renderer.render(scene,camera);
     };
     function sync(){
-      play.textContent=running?'Ⅱ 일시 정지':'▶ 재생';play.setAttribute('aria-label',running?'모형 일시 정지':'모형 재생');
+      play.textContent=running?'Ⅱ 모형 멈춤':'▶ 모형 재생';play.setAttribute('aria-label',running?'모형 일시 정지':'모형 재생');
       modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(dual?selected:value))));
       if(range){range.value=value;const s=value+spec[5];range.previousElementSibling.querySelector('output').textContent=s;range.setAttribute('aria-valuetext',s);}
       fields.forEach(el=>{const f=spec[2].find(x=>x[0]===el.dataset.l3Field);el.value=value[f[0]];
         el.previousElementSibling.querySelector('output').textContent=value[f[0]]+f[5];el.setAttribute('aria-valuetext',value[f[0]]+f[5]);});
     }
     function paint(){
-      model.update(value,clock,selected);
+      model.update(value,clock,selected,narratedPart);
       const text=model.describe(value,selected);
       if(text!==lastKey){caption.textContent=text;lastKey=text;}
-      turntable.rotation.order='YXZ';turntable.rotation.y=angle+(running?Math.sin(clock*.55)*.075:0);
+      turntable.rotation.order='YXZ';turntable.rotation.y=angle+(!mq.matches&&type!=="balance"?Math.sin(clock*.55)*.075:0);
       turntable.rotation.x=pitch;renderer.render(scene,camera);
     }
     function animate(ts){
       frame=0;if(disposed||!visible)return;
-      if(prev)clock+=Math.min(.05,(ts-prev)/1000);prev=ts;
-      if(running){
+      if(running&&guided)applyCue(timeline());
+      else if(running){
+        if(prev)clock+=Math.min(.05,(ts-prev)/1000);prev=ts;
         if(mode){value=Math.floor((clock+offset)/4.5)%spec[2].length;}
         else if(multi){value.rd=1+Math.round(4*(.5-.5*Math.cos(clock*.7+Math.PI/2)));}
         else{
@@ -786,11 +800,35 @@
       }
       sync();paint();if(on)schedule();
     }
-    function onPlay(){setRunning(!running);}
+    // Manual experiments stay untouched until the learner seeks or starts a new playback.
+    let narratedPart=0,timeline=null,guided=false,manual=false,lastStep='';
+    function applyCue(cue){
+      const sample=labFrame(type,cue,mq.matches);
+      value=sample.value;clock=cue.time;selected=sample.selected;narratedPart=cue.part;
+    }
+    function follow(cue,force,read){
+      if(fallback){fallback.follow?.(cue,force,read);return;}
+      if(disposed)return;
+      timeline=read;
+      if(force)manual=false;
+      if(manual)return;
+      guided=true;
+      const active=cue.playing&&!mq.matches;
+      const step=cue.part+'-'+cue.line;
+      if(force||active!==running||(!active&&(step!==lastStep||cue.ended))){
+        applyCue(cue);setRunning(active);
+      }
+      lastStep=step;
+    }
+    function detach(){guided=false;manual=true;}
+    function onPlay(){
+      if(!running&&timeline&&timeline().playing&&!mq.matches){follow(timeline(),true,timeline);return;}
+      detach();setRunning(!running)
+    }
     function onReset(){angle=0;pitch=0;paint();}
-    function onMode(e){const n=Number(e.currentTarget.dataset.l3Mode);if(dual)selected=n;else value=n;setRunning(false);}
-    function onRange(){value=Number(range.value);setRunning(false);}
-    function onField(e){value[e.currentTarget.dataset.l3Field]=Number(e.currentTarget.value);setRunning(false);}
+    function onMode(e){detach();const n=Number(e.currentTarget.dataset.l3Mode);if(dual)selected=n;else value=n;setRunning(false);}
+    function onRange(){detach();value=Number(range.value);setRunning(false);}
+    function onField(e){detach();value[e.currentTarget.dataset.l3Field]=Number(e.currentTarget.value);setRunning(false);}
     function down(e){if(e.button!==0&&e.pointerType==='mouse')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,turned:getComputedStyle(canvasEl).getPropertyValue('--rotated').trim()==='1'};
       canvasEl.setPointerCapture(e.pointerId);canvasEl.focus({preventScroll:true});}
     function move(e){if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;angle+=(drag.turned?dy:dx)*.009;
@@ -802,7 +840,7 @@
       if(e.key==='ArrowLeft')angle-=.12;if(e.key==='ArrowRight')angle+=.12;
       if(e.key==='ArrowUp')pitch=clamp(pitch-.08,-.42,.42);if(e.key==='ArrowDown')pitch=clamp(pitch+.08,-.42,.42);paint();
     }
-    function motion(){if(mq.matches)setRunning(false);}
+    function motion(){if(guided)follow(timeline(),true,timeline);else if(mq.matches)setRunning(false);}
     function contextLost(e){
       e.preventDefault();if(disposed)return;
       const shouldFallback=typeof window.runExperiment==='function';
@@ -842,7 +880,7 @@
       },{rootMargin:'80px'});observer.observe(stage);
     }
     sync();paint();resize();if(running)schedule();
-    return function(){if(fallback){fallback();fallback=null;}dispose();};
+    function end(){if(fallback){fallback();fallback=null;}dispose();}
+    end.follow=follow;return end;
   };
 })();
-

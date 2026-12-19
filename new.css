@@ -196,3 +196,337 @@ footer.container img{width:160px;height:auto;mix-blend-mode:multiply}
  #steps .lessonRead h2{font-size:15px}
  #steps #movietools button{min-height:30px}
 }
+/* Spoken lab: one clock for captions, model and teacher. */
+@media screen {
+ .labViewer .lessonRead{position:relative;scroll-behavior:auto}
+ .labTalk .talkTitle{display:flex;align-items:center}
+ #talkClock{margin-left:auto;color:#476961;font-size:13px;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+ #steps .labTalk .caption{min-height:3.04em;word-break:keep-all;overflow-wrap:anywhere;display:flex;align-items:center}
+ .labTalk{padding-bottom:0}
+ .talkTrack{background:#f4faf6;position:relative;display:flex;align-items:center;padding:0 clamp(14px,1.6cqw,30px);flex:none;box-sizing:border-box}
+ .talkTrack>div{position:relative;width:100%}
+ .talkTrack i{position:absolute;pointer-events:none;width:3px;height:6px;top:50%;transform:translateY(-50%);background:#f4faf6}
+ #talkSeek{height:24px;margin:0;padding:0;display:block;width:100%;border:0;outline-offset:0;cursor:pointer;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#028669 var(--elapsed),#c4ded5 var(--elapsed)) center / 100% 5px no-repeat}
+ #talkSeek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:#007f65;box-shadow:0 0 0 2px #fff;position:relative;z-index:1}
+ #talkSeek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#007f65;border:2px solid #fff}
+ #steps #insight section{margin:0 0 clamp(4px,1cqh,13px);padding:8px 15px 14px;border:1px solid transparent;border-left:4px solid transparent;border-radius:11px}
+ #steps #insight section.speakingNow{background:#ecf9f2;border-color:#bee5d5;border-left-color:#018062}
+ #insight [data-segment]{font-size:clamp(15px,1.17cqw,19px);font-weight:760;display:inline-flex;align-items:center;gap:7px;min-height:34px;color:#0e735d;padding:0}
+ #insight [data-segment] svg{background:#dbf0e8;border-radius:50%;width:21px;height:21px;padding:2px}
+ #insight [aria-current=step] svg{background:#007b61;color:white}
+ #insight [data-segment]:hover{text-decoration:underline;text-underline-offset:3px}
+ #steps #insight section p{margin:2px 0 0}
+ #steps #insight .mission{margin-top:10px}
+}
+@container (max-height:620px) or (max-width:970px){
+ #steps .labTalk .caption{min-height:2.7em}
+ .talkTrack{padding:0 12px}
+ #talkSeek{height:19px}
+ #talkClock{font-size:12px}
+ #steps #insight section{padding:2px 10px 8px}
+ #steps #insight section p{line-height:1.45}
+ #insight [data-segment]{min-height:29px;font-size:14px}
+ .lessonRead{padding:7px 9px}
+}
+@container (max-height:375px){
+ .labTalk .talkTitle{display:none}
+ .talkTrack{margin-top:-2px}
+ #talkSeek{height:17px}
+ #steps #insight section p{font-size:13px}
+}
+/* Round entry points and the science word index */
+@media screen{
+ .paperRow .row{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+ .paperRow .row button{font-size:14px;padding:9px;white-space:nowrap}
+ .paperRow .paperName{min-width:135px}
+ .paperRow .paperName h3{font-size:17px}
+ .paperRow .row .twins{color:#056652;border-color:#9ccabe}
+ .paperRow .row .twins:hover{background:#eef8f4}
+ .paperRow{gap:12px}
+ .head nav{gap:clamp(12px,2vw,31px)}
+ .inkLaunch{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#15578d}
+ .inkLaunch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+ .inkLaunch:hover{background:#f0f8ff}
+ .filmhead .inkLaunch{font-size:14px;white-space:nowrap;min-height:34px;padding:6px 10px;background:white;color:#154e74}
+ .filmhead .inkTitleActions{display:flex;align-items:center;gap:8px;flex:none}
+ #dictionary{max-width:1100px;margin:0 auto}
+ .wordHead{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 0 24px}
+ .wordHead h1{margin:0;font-size:clamp(24px,3vw,35px)}
+ .wordSearch{display:flex;align-items:center;gap:12px;font-weight:700;min-width:0}
+ #findWord{min-width:0;border:1px solid #a9c8bd;background:white;border-radius:8px;padding:11px 15px;color:var(--ink);font:inherit;font-weight:500;width:min(32vw,320px);font-size:17px}
+ .letters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 0;border-top:2px solid #205850}
+ .letters button{flex:1;min-height:41px;border-radius:5px;border:1px solid #d2e1dc;background:white;font-size:17px;min-width:40px;font-weight:650}
+ .letters button:first-child{flex:1.6}
+ .letters button[aria-pressed=true]{background:#00765d;color:white;border-color:#00765d}
+ .wordColumns{display:grid;grid-template-columns:minmax(220px,26%) minmax(0,1fr);min-height:390px;background:white;border:1px solid #d5e4dc;border-radius:10px}
+ .wordColumns aside{border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0}
+ .wordCount{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:13px 22px}
+ #wordCount{font-size:14px;color:var(--green);font-weight:700}
+ #wordList{max-height:clamp(320px,52dvh,650px);overflow:auto;overscroll-behavior:contain}
+ #wordList button{display:block;width:100%;padding:10px 22px;text-align:left;font-size:17px;border-left:4px solid transparent;font-weight:520}
+ #wordList button[aria-pressed=true]{border-color:#078261;color:#00684e;background:#e6f7ef;font-weight:800}
+ #wordList button:hover,.wordAlso button:hover{background:#ecf6f3}
+ #wordDetail{padding:clamp(20px,3vw,48px);min-width:0}
+ .wordTitle small{color:#067257;font-size:15px;font-weight:730}
+ .wordEntry .wordTitle h2{font-size:clamp(27px,3.6vw,43px);line-height:1.4;margin:6px 0 16px;font-weight:810;letter-spacing:-.04em}
+ .wordEntry p{font-size:clamp(18px,1.6vw,23px);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;font-weight:560;margin:0}
+ .wordEntry p.wordExample{background:#fff6da;color:#56401d;border-left:3px solid #ebbe4b;padding:14px 19px;font-size:clamp(16px,1.45vw,19px);margin:25px 0}
+ .wordExample b{margin-right:.6em}
+ .wordLesson{color:#124c42;font-weight:680;display:flex;align-items:center;flex-wrap:wrap;text-align:left;gap:8px;padding:8px 0;font-size:17px}
+ .wordLesson span{display:inline-block;color:#00755b;font-size:15px}
+ .wordAlso{border-top:1px solid var(--rule);padding-top:20px;margin-top:28px}
+ .wordAlso>div{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:7px}
+ .wordAlso button,.wordLink,#steps #insight .wordLink,#demo .wordLink{font:inherit;color:#006a60;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:4px;background:transparent;cursor:help;border:0;padding:0 1px;min-height:0;display:inline;border-radius:0;line-height:inherit;word-break:keep-all}
+ .wordAlso button{padding:8px 1px;cursor:pointer}
+ dialog.wordPopup{margin:auto;background:white;color:#142f3c;border:0;border-radius:14px;width:min(92vw,490px);padding:22px;max-height:90dvh;overflow:auto}
+ .wordPopup .sectionhead{padding-bottom:12px;border-bottom:1px solid #cee2db;margin-bottom:14px}
+ .wordPopup .wordTitle h2{font-size:28px}
+ .wordPopup p.wordExample{margin:14px 0 0}
+ #steps .labTabs{grid-template-columns:1fr 1fr}
+ .labTop .wordsForLab{color:#cdf6ea;font-size:14px;white-space:nowrap}
+ .paperRow .row .text{padding:6px}
+}
+@media screen and (max-width:1260px){
+ .paperRow .row button{font-size:13px;padding:7px 8px}
+ .paperRow{gap:9px}
+ .paperRow .paperName{min-width:122px}
+ .paperRow .paperName h3{font-size:16px}
+ .paperRow .paperName p{font-size:12px}
+}
+@media screen and (min-width:851px) and (max-width:1120px){
+ .homegrid{grid-template-columns:1fr 280px;gap:22px}
+ .paperRow .book{display:none}
+ .paperRow .row{gap:4px}
+ .paperRow .row button{padding:8px 6px}
+}
+@media screen and (max-width:970px){
+ .head nav{gap:11px}
+ .paperRow .row button{padding:9px 7px}
+ .paperRow .paperName h3{font-size:18px}
+ .paperRow .paperName p{font-size:14px}
+ .letters{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+ .letters button{min-height:36px;min-width:0;font-size:15px}
+ .wordHead{margin:10px 0 14px;gap:14px}
+ .wordSearch label{display:none}
+ .wordColumns{grid-template-columns:180px minmax(0,1fr)}
+}
+@media screen and (max-width:850px){
+ .homegrid{grid-template-columns:minmax(0,1fr)}
+ .paperRow{display:grid;grid-template-columns:48px 1fr;gap:10px}
+ .paperRow .book{display:flex;flex-direction:column;align-items:center;justify-content:center}
+ .paperRow .row{grid-column:1/-1;display:grid;grid-template-columns:.63fr 1.22fr 1.1fr 1.14fr 1.18fr;gap:5px}
+ .paperRow .row button{padding:10px 1px;font-size:clamp(12px,3.38vw,15px);letter-spacing:-.045em}
+ .paperRow .row .text{padding-inline:1px}
+}
+@media screen and (max-width:680px){
+ .head nav{width:100%;justify-content:space-between;gap:3px}
+ .head nav button{font-size:clamp(12px,3.42vw,15px);padding:0 1px;letter-spacing:-.035em;white-space:nowrap}
+ .wordHead{display:block}.wordSearch{margin-top:12px}#findWord{width:100%}
+ .wordColumns{display:block}
+ .wordColumns aside{border:0;border-bottom:1px solid var(--rule)}
+ .wordCount{padding:7px 13px;font-size:14px}
+ #wordList{display:grid;grid-template-columns:repeat(3,1fr);max-height:130px;padding:3px}
+ #wordList button{border-left:0;min-height:39px;padding:6px 5px;font-size:14px;text-align:center;overflow-wrap:anywhere;border-radius:5px}
+ #wordDetail{padding:20px}
+ .wordEntry p.wordExample{margin:15px 0}
+ .wordEntry .wordTitle h2{margin:3px 0 10px}
+ .wordAlso{margin-top:14px;padding-top:14px}
+ .filmhead .inkLaunch{font-size:12px;min-height:30px;padding:4px 6px}
+ .filmhead .inkTitleActions{gap:4px}
+}
+@media print{.inkLaunch,.pkInk,#handLesson,.wordPopup{display:none!important}}
+
+
+@media screen and (orientation:portrait) and (max-width:1100px){
+ dialog.wordPopup.inLab{position:fixed;inset:0;margin:auto;width:min(490px,90dvh);max-width:90dvh;max-height:94dvw;padding:14px 20px;transform:rotate(90deg)}
+ .inLab.wordPopup .sectionhead{padding-bottom:6px;margin-bottom:6px}
+ .inLab.wordPopup .wordTitle h2{font-size:23px;margin:2px 0 4px}
+ .inLab.wordPopup .wordEntry p{font-size:16px;line-height:1.45}
+}
+@media screen{
+ .inkTypeset .inkStem,.inkTypeset .inkOpts{padding-left:clamp(38px,4.5vw,61px)}
+}
+/* A one-page selector. The motion-free grid uses the same two ink colours as the papers. */
+#pkPicker{--pkInk:#006d56;--pkTint:#e7f6ee;--pkRule:#cbded6;--green:var(--pkInk)}
+#pkPicker.pkRound1{--pkInk:#4353a7;--pkTint:#eef0ff;--pkRule:#d5dbf2}
+#pkPicker .title{padding:25px 0 19px}
+.pkPaper{background:white;border:1px solid var(--pkRule);border-radius:6px;padding:0 clamp(18px,3vw,38px)}
+.pkRounds,.pkActions,.pkActions>div,.pkSettings,.pkTypes,.pkSettings label,.pkBuildBar,.pkPaperActions{display:flex;align-items:center}
+.pkRounds{gap:10px;border-bottom:1px solid var(--rule)}
+.pkRounds button{position:relative;padding:0 23px;min-height:54px;color:var(--dim);font-size:19px}
+.pkRounds button[aria-pressed=true]{color:var(--pkInk);font-weight:850}
+.pkRounds button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -1px;height:4px;background:var(--pkInk)}
+.pkActions,.pkSettings,.pkBuildBar{justify-content:space-between;gap:10px}
+.pkActions{padding:18px 0 13px}
+.pkActions h2{font-size:21px}
+.pkActions>div{gap:7px}
+.pkActions button{padding:7px 13px;border:1px solid var(--pkRule);border-radius:6px;font-size:15px}
+.pkActions button:last-child{border-color:transparent;color:var(--dim)}
+.pkActions b{color:var(--pkInk);margin-left:3px}
+.pkSettings{flex-wrap:wrap;gap:0 20px;background:#f4f7f6;border-radius:4px;padding:3px 16px}
+.pkSettings label{gap:7px;min-height:44px;font-weight:680;font-size:16px;cursor:pointer}
+.pkSettings input{width:19px;height:19px;margin:0;accent-color:var(--pkInk);flex:none}
+.pkTypes{gap:25px}
+.pkNumbers{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,1fr);gap:24px;padding:18px 0 23px}
+.pkNumbers h3{font-size:16px;color:var(--dim);margin-bottom:9px}
+.pkGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pkNumbers section+section .pkGrid{grid-template-columns:minmax(0,1fr)}
+.pkNumber{min-width:0;position:relative;display:flex;align-items:baseline;justify-content:center;gap:3px 6px;align-content:center;flex-wrap:wrap;min-height:68px;border:1px solid var(--pkRule);border-radius:6px;padding:8px 2px;scroll-margin-block:100px}
+.pkNumber strong{font-size:19px;font-variant-numeric:tabular-nums}
+.pkNumber .pkRemain{display:block;width:100%;font-weight:560;color:var(--dim);font-size:13px}
+.pkNumber .pkError{font-size:12px;font-weight:780;color:#ae4019}
+.pkNumber[aria-pressed=true]{background:var(--pkInk);color:white;border-color:var(--pkInk)}
+.pkNumber[aria-pressed=true] .pkRemain,.pkNumber[aria-pressed=true] .pkError{color:white}
+.pkNumber[aria-pressed=true]::after{content:"";position:absolute;right:9px;top:7px;width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pkNumber:disabled,#pkBuild:disabled{cursor:default;background:#eef2f0;color:#607574;border-color:#e5ebe7}
+.pkBuildBar{position:sticky;bottom:0;z-index:2;background:white;border-top:2px solid var(--pkInk);padding:14px 0 calc(14px + env(safe-area-inset-bottom))}
+.pkBuildBar strong{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.pkBuildBar p{font-size:14px;line-height:1.4;color:var(--dim);margin-top:2px}
+#pkBuild{border-radius:6px;font-size:17px;min-height:49px;padding:11px 28px;flex:none}
+#pkPicker :is(button,input):focus-visible,#wrongPaper .pkSwap:focus-visible{outline:3px solid #dc7c26;outline-offset:2px}
+.pkPaperActions{flex-wrap:wrap;justify-content:end;gap:8px}
+#wrongPaper .pkSwap{display:inline-block;margin-left:auto;flex:none;font-size:14px;min-height:42px;border:1px solid var(--line);color:var(--accent);padding:6px 10px;border-radius:5px}
+#wrongPaper .wpMeta{flex-wrap:wrap}
+#wrongPaper .pkInk:empty{display:none}
+@media (hover:hover){
+ .pkActions button:hover,.pkNumber[aria-pressed=false]:not(:disabled):hover,#wrongPaper .pkSwap:hover{border-color:var(--green);background:var(--pkTint,var(--mist))}
+ .pkRounds button:hover{color:var(--pkInk)}
+}
+@media screen and (max-width:780px){
+ #pkPicker .title{padding:17px 0 14px}
+ #pkPicker .title h1{font-size:25px}
+ .pkRounds button{flex:1;min-height:46px;font-size:17px}
+ .pkActions{flex-wrap:wrap;gap:8px;padding:14px 0 12px}
+ .pkActions h2{font-size:18px}
+ .pkActions button{padding:7px 11px;font-size:14px}
+ .pkSettings{padding:0 10px}
+ .pkSettings label{font-size:15px;gap:6px}
+ .pkTypes{gap:16px}
+ .pkNumbers{display:block;padding:14px 0 17px}
+ .pkNumbers section+section{margin-top:14px}
+ .pkGrid,.pkNumbers section+section .pkGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .pkNumber{min-height:59px;padding:6px 1px;gap:3px}
+ .pkNumber strong{font-size:17px}
+ .pkNumber[aria-pressed=true]::after{top:4px;right:5px;width:4px;height:7px}
+ .pkBuildBar{padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+ .pkBuildBar strong{font-size:16px}
+ .pkBuildBar p{font-size:13px}
+ #pkBuild{min-height:46px;font-size:15px;padding:8px 13px}
+ .wpTools{flex-wrap:wrap;gap:6px 8px}
+ .pkPaperActions{gap:6px}
+}
+@media screen and (max-width:520px){
+ .pkPaper{padding:0 11px}
+ .pkActions>div{width:100%;gap:5px}
+ .pkActions button{flex:1 0 auto;min-height:43px;padding:5px}
+ .pkTypes{width:100%;border-bottom:1px solid #d9e4df;gap:10px 18px;flex-wrap:wrap}
+ .pkNumber .pkRemain{font-size:12px}
+ .pkNumber .pkError{font-size:11px}
+ .pkNumber:has(.pkError)[aria-pressed=true]::after{display:none}
+ .pkPaperActions{width:100%}
+ .pkPaperActions button{flex:1}
+ #wrongPaper .wpTools{gap:3px;margin:4px 0 10px}
+ #wrongPaper .wpTools button{min-height:42px}
+ #wrongPaper .pkSwap{font-size:13px;padding-inline:8px}
+ #wrongPaper .pkSwap span{display:none}
+}
+@media screen and (max-width:365px){
+ .pkPaper{padding:0 7px}
+ #pkPicker .title h1{font-size:22px}
+ #pkPicker .title .back{font-size:13px}
+ .pkNumber strong{font-size:16px}
+ .pkNumber .pkError{font-size:10px}
+ .pkBuildBar strong{font-size:14px}
+ #pkBuild{padding-inline:9px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+ #pkPicker button,#wrongPaper .pkSwap{transition:none}
+}
+@media print{
+ .pkSwap,.pkInk,.pkPaperActions,#wrongPaper [data-pk-edit],#wrongPaper [data-pk-next]{display:none!important}
+}
+@media screen{
+ body:has(#handLesson[open]),body:has(.wordPopup[open]){overflow:hidden}
+ dialog#handLesson{position:fixed;inset:0;margin:auto;border:none;padding:0;width:min(1320px,97vw);height:min(890px,94dvh);max-height:100dvh;max-width:100vw;background:#fff;color:#142f36;border-radius:14px;overflow:hidden}
+ #handLesson::backdrop,.wordPopup::backdrop{background:rgba(11,33,42,.64)}
+ .inkDesk{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;overflow:hidden}
+ #handLesson .inkTop{background:#123d40;position:static;margin:0;min-height:0;padding:12px 24px;display:flex;flex-wrap:nowrap;gap:20px;align-items:center;color:white;border:none}
+ .inkTop strong{font-size:20px;white-space:nowrap}
+ .inkTop span{font-size:15px;color:#ccede7}
+ #handLesson .inkClose{margin-left:auto;border:1px solid #ffffff73;padding:6px 11px;color:white;white-space:nowrap;border-radius:6px}
+ .inkWork{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
+ .inkScroll,.inkWriting{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+ .inkScroll{padding:20px;display:flex;flex-direction:column;align-items:center}
+ .inkOriginal{width:100%;position:relative;margin:auto 0;isolation:isolate;font-weight:580}
+ .inkPhoto{display:block;width:100%;height:auto;object-fit:contain}
+ #handLesson .inkLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;mix-blend-mode:multiply}
+ .inkStem{font-size:clamp(18px,1.66vw,24px);line-height:1.74;margin:0 0 23px}
+ .inkStem mark{background:none;color:inherit}
+ .inkOpts{padding:0;margin:0;list-style:none}
+ .inkOpts li{font-size:clamp(16px,1.32vw,21px);display:flex;align-items:baseline;gap:12px;line-height:1.52;margin:13px 0}
+ .inkOpts li span{display:inline-grid;place-items:center;border:1px solid #466668;border-radius:50%;width:1.34em;height:1.34em;line-height:1;flex:none;font-size:.92em}
+ .inkNote{display:flex;flex-direction:column;min-height:0;background:#fffdf6;border-left:1px solid #d6ded9}
+ .inkTopic{padding:18px 22px 16px;color:#41605a;font-size:16px;font-weight:660;border-bottom:1px solid #d3dfd8}
+ .inkTopic b{margin-right:8px;display:inline-block;color:#075347}
+ .inkWriting{flex:1;position:relative;padding:0 20px 20px;background-image:repeating-linear-gradient(transparent 0 calc(1.57em - 1px),#e8e8dc calc(1.57em - 1px) 1.57em);background-attachment:local}
+ .inkWriting,.inkWriting p{font:700 clamp(22px,2.06vw,31px)/1.57 Gaegu,P,sans-serif}
+ #handLesson .inkWriting p{position:relative;display:flex;align-items:baseline;gap:10px;color:#1e478e;margin:.45em 0 .6em;letter-spacing:-.04em}
+ .inkWriting .inkN{display:inline-grid;border-radius:50%;place-items:center;flex:none;width:1.27em;height:1.25em;line-height:1;border:1.8px solid currentColor;font-size:.8em;transform:rotate(-8deg)}
+ .inkWord{white-space:nowrap}
+ .inkRun{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+ .inkRun i{font-style:normal;display:inline-block;visibility:hidden}
+ .inkRun i.inkShow{visibility:visible}
+ .inkRun .inkWord{display:inline-block;white-space:normal;max-width:100%}
+ .inkActive .inkShow{animation:inkStroke .1s linear both}
+ .inkActive .inkShow:has(+ i:not(.inkShow)){position:relative}
+ .inkActive .inkShow:has(+ i:not(.inkShow))::after{content:"";position:absolute;right:0;bottom:24%;width:5px;height:22px;border-radius:3px;transform:rotate(37deg);background:linear-gradient(#214777 0 67%,#e5b066 68% 84%,#163252 84%)}
+ @keyframes inkStroke{from{clip-path:polygon(0 0,0 0,0 35%,0 0)}to{clip-path:polygon(0 0,150% 0,140% 100%,0 100%)}}
+ #handLesson .inkWriting .inkFinal{color:#af3437}
+ .inkDetail{display:block;font:570 15px/1.6 P,sans-serif;background:#fff5d9;color:#593619;padding:10px 14px}
+ .inkBar{display:flex;justify-content:center;gap:8px;align-items:center;padding:12px 20px;background:white;border-top:1px solid #d8e4de;font-size:15px}
+ #handLesson .inkBar button{padding:9px 16px;border:1px solid #cedfd8;font-weight:690;border-radius:7px;white-space:nowrap}
+ .inkBar button:disabled{opacity:.46}
+ .inkBar output{color:#325c55;min-width:53px;text-align:center;font-size:14px}
+ #handLesson .inkBar button:first-child{margin-right:auto}
+ #handLesson .inkBar button:last-child{margin-left:auto}
+ #handLesson .inkBar button.primary{min-width:85px;background:#00735e;color:white}
+ #handLesson [hidden]{display:none!important}
+}
+@media screen and (max-width:950px),screen and (max-height:600px){
+ dialog#handLesson{width:100dvw;height:100dvh;border-radius:0}
+ #handLesson .inkTop{padding:5px 12px;gap:10px}
+ .inkTop strong{font-size:16px}
+ .inkTop span{font-size:13px}
+ #handLesson .inkTop button{font-size:13px;padding:3px 9px;min-height:32px}
+ .inkScroll,.inkWriting{padding:12px}
+ .inkStem{font-size:16px;margin-bottom:10px}
+ .inkOpts li{font-size:15px;margin:8px 0}
+ .inkWriting,.inkWriting p{font-size:22px}
+ .inkTopic{padding:9px 14px;font-size:14px}
+ .inkBar{padding:6px 10px;gap:4px}
+ #handLesson .inkBar button{padding:5px 11px;font-size:14px;min-height:35px}
+}
+@media screen and (max-width:680px) and (orientation:portrait){
+ .inkDesk{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+ .inkWork{grid-template-rows:minmax(0,1.18fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+ .inkNote{border-left:none;border-top:1px solid #c1d9ce}
+ .inkTop strong{font-size:14px}
+ .inkTop span{font-size:12px;line-height:1.22}
+ .inkTopic{font-size:13px;padding:6px 12px}
+ .inkWriting,.inkWriting p{font-size:21px}
+ .inkBar{padding:6px}
+ #handLesson .inkBar button{padding:5px 7px;font-size:13px}
+ #handLesson .inkBar button.primary{min-width:52px}
+ .inkBar output{min-width:33px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.inkActive .inkShow{animation:none}.inkActive .inkShow:has(+ i:not(.inkShow))::after{display:none}}
+
+.inkDesk{grid-template-columns:minmax(0,1fr)}
+@media screen and (max-width:365px){
+ #handLesson .inkBar{gap:3px;padding-inline:4px}
+ #handLesson .inkBar button{padding-inline:5px;font-size:12px}
+ #handLesson .inkBar button.primary{min-width:46px}
+ #handLesson .inkTop{gap:5px;padding-inline:7px}
+ #handLesson .inkTop strong{font-size:13px}
+ .inkBar output{min-width:29px}
+}
