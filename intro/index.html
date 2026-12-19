@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f9f6">
+  <title>안쌤의 과학 창의사고력 실전 모의고사와 유사문제 | 소개 영상·카드뉴스·포스터</title>
+  <meta name="description" content="초등 3~6학년 과학 창의사고력대회 대비. 한 학년에 실전 모의고사 2회 48문항과 문항마다 유사문제 5개씩, 총 240문항을 제공합니다.">
+  <meta property="og:title" content="안쌤의 과학 창의사고력 실전 모의고사와 유사문제">
+  <meta property="og:description" content="학년별 모의고사 2회와 유사문제 240문항. 36초 영상과 카드뉴스로 만나세요.">
+  <meta property="og:image" content="https://docssam1.github.io/anssaem-science-advisor/intro/card-01.png">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="home" href="../index.html"><img src="../assets/anssaem.png" alt="안쌤 영재교육연구소 홈" width="366" height="53"></a>
+    <a class="home back" href="../index.html"><span aria-hidden="true">←</span> 학습 홈</a>
+  </div></header>
+  <main>
+    <section class="viewer" aria-label="모의고사 소개">
+      <nav aria-label="소개 자료">
+        <a id="filmLink" href="#video" aria-current="page">영상 <small>36초</small></a>
+        <a id="cardsLink" href="#cards">카드뉴스 <small>8장</small></a>
+        <a id="posterLink" href="#poster">포스터</a>
+      </nav>
+      <div class="stage">
+        <div id="film" class="panel">
+          <video aria-label="안쌤의 과학 창의사고력 모의고사와 유사문제 소개" playsinline preload="none" controls width="1080" height="1920" poster="cover.jpg" src="video.mp4">
+            <track label="한국어" kind="captions" src="captions.vtt" srclang="ko">
+          </video>
+          <button id="start" hidden aria-label="소개 영상 재생">
+            <svg aria-hidden="true" width="25" height="26" viewBox="0 0 24 24"><path d="M5 2.8Q5 1.2 6.6 2L22 11Q23.5 12 22 13L6.6 22Q5 22.8 5 21.2Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div id="cardsPanel" class="panel" hidden>
+          <div class="deck"><a href="card-01.png" target="_blank" rel="noopener" id="zoom"><img id="card" width="1080" height="1350" alt="카드뉴스"></a></div>
+          <div class="pager">
+            <button id="prev" aria-label="이전 카드">←</button>
+            <output id="count" aria-live="polite" aria-atomic="true">1 / 8</output>
+            <button id="next" aria-label="다음 카드">→</button>
+          </div>
+        </div>
+        <div id="posterPanel" class="panel" hidden>
+          <a href="poster.png" target="_blank" rel="noopener" aria-label="포스터 원본 크게 열기"><img width="2480" height="3506" alt="학년별 모의고사 2회 및 유사문제 240문항 안내 포스터"></a>
+        </div>
+      </div>
+      <div class="tools">
+        <a id="file" href="video.mp4" download="안쌤-과학-창의사고력-36초.mp4">영상 저장 <small>MP4</small></a>
+        <a id="pdf" href="poster-A4.pdf" target="_blank" rel="noopener" hidden>A4 인쇄용 <small>PDF ↗</small></a>
+      </div>
+      <noscript><a href="cards.zip">카드뉴스 8장 받기</a> · <a href="poster-A4.pdf">포스터 PDF</a></noscript>
+    </section>
+    <section class="details">
+      <p class="eyebrow">전국 초등 과학 창의사고력대회 대비</p>
+      <h1>안쌤의 과학 창의사고력<br><em>실전 모의고사</em></h1>
+      <p class="lead">틀린 문제는 풀이 강의로 다시 짚고,<br>같은 개념을 새 문제 다섯 개로 연습하세요.</p>
+      <div class="summary">
+        <h2>초등 3~6학년 <span>한 학년 기준</span></h2>
+        <dl>
+          <div><dt>실전 모의고사 2회</dt><dd><b>48</b>문항</dd></div>
+          <div><dt>연계 유사문제</dt><dd><b>240</b>문항</dd></div>
+        </dl>
+      </div>
+      <div class="actions">
+        <a class="home begin" href="../index.html">모의고사 풀기 <span aria-hidden="true">→</span></a>
+        <a href="all.zip" download="안쌤-과학-창의사고력-홍보물.zip">홍보물 전체 받기 <small>ZIP</small></a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 안쌤의 과학 창의사고력 실전 모의고사
 
-[모바일·PC에서 학습 시작하기](https://docssam1.github.io/anssaem-science-advisor/) · [개념 실험실](https://docssam1.github.io/anssaem-science-advisor/#page=lab)
+[모바일·PC에서 학습 시작하기](https://docssam1.github.io/anssaem-science-advisor/) · [소개 영상·카드뉴스·포스터](https://docssam1.github.io/anssaem-science-advisor/intro/) · [개념 실험실](https://docssam1.github.io/anssaem-science-advisor/#page=lab)
 
 초등 3~6학년 교재의 1·2회를 학년별로 제공합니다. 회차마다 객관식 20문항과 서술형 4문항이 있습니다.
 
