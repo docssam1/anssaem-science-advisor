@@ -48,7 +48,7 @@ function clock(){
 // with the answer. A replacement image has a different key, even at the same size.
 function written(s,i){
  return `<section class="write"><div id="photo"></div><div class="inputTitle33"><label for="written">나의 서술형 답안</label><div><button type="button" data-part33="1" aria-label="첫 번째 답안 번호 넣기">(1)</button><button type="button" data-part33="2" aria-label="두 번째 답안 번호 넣기">(2)</button></div></div><textarea id="written" rows="5" maxlength="3000" placeholder="(1) 첫 번째 답을 씁니다.&#10;(2) 두 번째 답을 씁니다.">${esc(s.a[i])}</textarea>
- <div id="readCheck34" role="status" hidden><strong>사진과 글을 대조해 주세요.</strong> 숫자와 단위가 다르면 위에서 고쳐 주세요. 확인할 때까지 점수를 매기지 않습니다.<button type="button" id="checked34" class="soft">사진과 대조 완료</button></div></section>`
+ <div id="readCheck34" role="status" hidden><strong>사진과 글을 대조해 주세요.</strong> 숫자와 단위가 다르면 위에서 고쳐 주세요. 확인할 때까지 점수를 매기지 않습니다.<div id="readback35"></div><button type="button" id="checked34" class="soft">사진과 대조 완료</button></div></section>`
 }
 function shiftBoxes33(item,old,next){
  if(!item||old===next)return;
@@ -66,9 +66,24 @@ function attach(s,i){
  const field=$('#written'),photo=$('#photo');
  field.value=s.a[i]??'';
  const notice=$('#readCheck34'),done=$('#checked34'),grade=$('[data-go="feedback30"]');
+ function readback35(){
+  const links=$('#readback35');if(!links)return;
+  links.replaceChildren();
+  if(!s.pending34?.[i])return;
+  const measures=field.value.matchAll(/\d+(?:[.,]\d+)*(?:[ \t]*(?:(?:[kmc]?m|[km]?g|[ㅁㅠㅜ\\<>《|%~]{1,3}|[ \t]+[0698]{1,2})?(?:\/(?:초|분|시간))?))?/gi);
+  for(const m of measures){
+   if(links.childElementCount>=12)break;
+   if(m.index&&/[（(]/.test(field.value[m.index-1])&&/^[12]$/.test(m[0]))continue;
+   const value=m[0].trim();if(!value)continue;
+   const btn=document.createElement('button');btn.type='button';btn.textContent=value;
+   btn.setAttribute('aria-label',value+' 부분 고치기');
+   btn.onclick=()=>{field.focus();field.setSelectionRange(m.index,m.index+value.length);field.scrollIntoView({block:'center'})};
+   links.append(btn)
+  }
+ }
  function pendingUI(){
   const wait=!!s.pending34?.[i];
-  notice.hidden=!wait;
+  notice.hidden=!wait;readback35();
   done.hidden=!!grade;
   if(grade)grade.textContent=wait?'읽은 글 확인 후 첨삭':'첨삭·부분점수 확인';
   if(wait)field.setAttribute('aria-describedby','readCheck34');else field.removeAttribute('aria-describedby')
@@ -84,7 +99,7 @@ function attach(s,i){
   }
   if(old===field.value)return;
   shiftBoxes33(s.scans33?.[i],old,field.value);
-  s.a[i]=field.value;delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];
+  s.a[i]=field.value;readback35();delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];
   if(s.reviewed33)delete s.reviewed33[i];
   photo.paintEvidence?.([]);save();
   if(mode==='exam')refresh();
@@ -192,10 +207,12 @@ function writingAssessment(z,s,i){
  const text=String(s.a[i]??''),savedRows=s.writingMarks?.[i],id=g+'/'+z.id;
  const record=savedRows?.id===z.id?savedRows:{};
  const blocks=writingBlocks33(text);
- const criteria=writingGuide(g,z.id,text).map((row,k)=>{
-  // The local rules abstain on ambiguous expressions, multiple assertions and OCR.
-  // A single explicit misconception in a typed answer can be scored provisionally.
-  if(row.kind==='conflict'&&!s.fromPhoto33?.[i]&&directError33(id,k,row,text,blocks))row={...row,suggested:0};
+ const submitted=!!(s.reviewed33?.[i]||s.done);
+ const waiting=!!s.pending34?.[i];
+ const rows=waiting?writingGuide(g,z.id,text):scoreWriting35(g,z.id,text,submitted,!!s.photoKeys34?.[i]);
+ const criteria=rows.map((row,k)=>{
+  // No deduction on a transcription before the student confirms it.
+  if(!waiting&&row.kind==='conflict'&&!row.reason&&directError33(id,k,row,text,blocks))row={...row,suggested:0};
   const raw=record.parts?.[k],own=['1','0.5','0','hold'].includes(raw);
   const points=s.pending34?.[i]?null:own?(raw==='hold'?null:+raw):row.suggested;
   const memo=record.notes?.[k]||{};
@@ -211,6 +228,7 @@ function writingAssessment(z,s,i){
 function writingNote(t){
  if(t.memo.text)return t.memo.text;
  if(t.points===1)return '기준을 충족했습니다.';
+ if(t.reason&&!t.own)return t.reason;
  if(t.kind==='conflict')return t.tip;
  if(t.kind==='manual')return t.proof||t.tip;
  if(t.kind==='empty')return '이 부분에 쓴 답을 확인하세요.';
@@ -332,7 +350,9 @@ function paper33(a,z){
   const notes=items.map(t=>{
    if(t.points===1&&!t.memo.text)return '';
    const tip=margin33(a.id,t);
-   return tip?`<div class="margin33 ${t.tone}"><span>↳ ${t.k+1}</span><div>${esc(tip)}</div></div>`:''
+   if(!tip)return '';
+   const points=t.points==null?'확인':t.points===1?'충족':(1-t.points)+'점 감점';
+   return `<div class="margin33 ${t.tone}"><span>${t.k+1}</span><div><b class="why35">${points}</b> ${esc(tip)}</div></div>`
   }).join('');
   const flags=items.map(t=>`<button type="button" data-jump33="${t.k}" class="tag33 ${t.tone}" aria-label="${t.k+1}번 채점 기준 보기"><i>${t.k+1}</i>${t.points===null?'확인 필요':t.points===1?'✓ 1점':'−'+(1-t.points)+'점'}</button>`).join('');
   return `<div class="answer33"><div class="answerHeading33"><strong>내 답</strong><div>${flags}</div></div>
@@ -346,13 +366,16 @@ function paper33(a,z){
   ${previous&&previous.text!==a.text?`<details class="past33"><summary>처음 쓴 답안 · ${esc(previous.summary)}</summary><div>${esc(previous.text)}</div></details>`:''}`
 }
 function writingCriterion(t){
- const status=t.points===1?'충족':t.points===.5?'부분 점수':t.points===0?'다시 쓰기':t.kind==='manual'?'직접 대조':t.kind==='conflict'?'내용 확인':'확인 필요';
+ const status=t.points===1?'충족':t.points===.5?'부분 점수':t.points===0?(t.kind==='omitted'?'근거 누락':'다시 쓰기'):t.kind==='manual'?'직접 대조':t.kind==='conflict'?'내용 확인':'확인 필요';
  const advice=writingNote(t);
+ const excerpt=t.points!==null&&t.points<1&&t.ranges.length?Array.from(t.ranges.map(v=>String(state().a[q]??'').slice(v.start,v.end)).join(' … ')):[];
+ const reference=excerpt.length?'“'+excerpt.slice(0,68).join('')+(excerpt.length>68?'…':'')+'”':'';
  const label=esc(t.label.replace(/^\(\d\)\s*/,''));
  const ok=t.points===1;
  const example=`<div class="example33"><span>${t.kind==='manual'?'답안 예시':'고쳐 쓴 예시'}</span><div>${esc(t.example)}</div></div>`;
  return `<section class="wgCriterion ${t.tone}" id="criterion33-${t.k}" tabindex="-1">
    <div class="head33"><span class="index33">${t.k+1}</span><span>물음 ${t.part} · ${status}</span><strong>${pointText33(t)}${t.points!==null&&t.points<1?' <small>('+ (1-t.points)+'점 감점)</small>':''}</strong></div>
+   ${reference?'<button type="button" class="quote35" data-back35="'+t.k+'" aria-label="답안에서 이 표현 찾기">'+esc(reference)+'</button>':''}
    <div class="wgLabel">${label}</div>
    ${!ok&&!margin33(g+'/'+data()[q].id,t)&&advice!==t.label?'<p class="wgAdvice">'+esc(advice)+'</p>':''}
    ${ok?'':example}
@@ -391,7 +414,7 @@ function mark(){
  }
  paint33(a);
  root.innerHTML=`<div class="wgHead"><h3>채점 기준</h3><strong>${esc(a.summary)}</strong></div>
-  <p class="wgAbout">학습용 배점은 기준마다 1점입니다.${a.missing?' 확인이 필요한 기준은 감점하지 않고 0~1점 범위로 둡니다.':''}</p>
+  <p class="wgAbout">기준당 1점 · 일부 충족 0.5점 · 오답 0점${a.missing?' · 직접 확인할 부분은 점수 범위로 표시합니다.':''}</p>
   ${a.criteria.map(writingCriterion).join('')}`;
  $('#revise33').onclick=edit33;
  $('#print33').onclick=async()=>{
@@ -404,6 +427,13 @@ function mark(){
   const target=$('#criterion33-'+button.dataset.jump33);target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
  };
  root.onclick=e=>{
+  const back=e.target.closest('[data-back35]');
+  if(back){
+   const n=String(+back.dataset.back35+1);
+   const el=[...paper.querySelectorAll('[data-hits]')].find(m=>m.dataset.hits.split('·').includes(n));
+   if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
+   return
+  }
   const b=e.target.closest('[data-edit33]');if(b)manual33(a,a.criteria[+b.dataset.edit33])
  };
  root.onchange=e=>{
@@ -455,6 +485,8 @@ function directError33(id,k,t,text,blocks){
 function margin33(id,t){
  if(t.memo.text)return t.memo.text;
  if(t.points===1||t.kind==='manual'||t.kind==='empty'||(t.own&&t.points===null))return '';
+ if(t.own&&t.points!==t.suggested)return '';
+ if(t.reason)return t.reason;
  if(t.kind==='conflict'){
   if(t.points===null)return t.ranges.length?'밑줄 친 표현과 아래 채점 기준을 비교하세요.':'다른 뜻으로 읽힐 수 있습니다. 채점 기준과 비교하세요.';
   if(id==='4/20')return '같은 극끼리는 밀어 냅니다. 그 힘으로 로켓이 위로 솟습니다.';
