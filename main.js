@@ -99,7 +99,7 @@ function attach(s,i){
   }
   if(old===field.value)return;
   shiftBoxes33(s.scans33?.[i],old,field.value);
-  s.a[i]=field.value;readback35();delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];
+  s.a[i]=field.value;readback35();if(s.checks[i]!=='again')delete s.checks[i];if(s.writingMarks)delete s.writingMarks[i];
   if(s.reviewed33)delete s.reviewed33[i];
   photo.paintEvidence?.([]);save();
   if(mode==='exam')refresh();
@@ -122,11 +122,11 @@ function attach(s,i){
   // A score tied to a marked region must not follow a different photo.
   if(items)for(const [k,v] of Object.entries(items)){
    if(!v.box)continue;
-   delete items[k];delete s.writingMarks[i].parts?.[k];delete s.checks[i];
+   delete items[k];delete s.writingMarks[i].parts?.[k];if(s.checks[i]!=='again')delete s.checks[i];
    if(s.reviewed33)delete s.reviewed33[i]
   }
   if(!field.value.trim()){
-   if(s.writingMarks)delete s.writingMarks[i];if(s.reviewed33)delete s.reviewed33[i];delete s.checks[i];
+   if(s.writingMarks)delete s.writingMarks[i];if(s.reviewed33)delete s.reviewed33[i];if(s.checks[i]!=='again')delete s.checks[i];
   }
   save();if(mode==='exam')refresh();
  });
@@ -235,7 +235,7 @@ function writingNote(t){
  return t.tip
 }
 function writingRow(z,s,i){
- const a=writingAssessment(z,s,i),self=s.checks[i],hasMark=a.criteria.some(t=>t.own);
+ const a=writingAssessment(z,s,i),self=essayReview40(z,s,i,a),hasMark=a.criteria.some(t=>t.own);
  const status=s.pending34?.[i]?'사진 대조':self==='ok'?'확인 완료':self==='again'?'다시 공부하기':a.text.trim()||hasMark?'첨삭 보기':'답안 확인';
  const todo=a.improve?writingNote(a.improve):'모든 기준을 충족했습니다.';
  const next=s.pending34?.[i]?'사진에서 읽은 글과 숫자, 단위를 확인하면 첨삭을 받을 수 있습니다.':a.text.trim()||hasMark||self?todo:'답안이나 그림을 모범 답안과 대조하세요.';
@@ -260,7 +260,7 @@ function writtenView33(s,z,top,review=false){
     </div>
     <div id="checklist" tabindex="-1" hidden></div>
     <details class="solution33"${review&&!s.a[q]?' open':''}><summary>모범 답안과 해설</summary><button class="qimage" data-go="zoomA" aria-label="해설 확대"><img loading="lazy" class="explanation" src="${pic(z,'a')}" alt="${esc(z.explanation)}"></button></details>
-    <div class="extra33">${review?after:btn('문항 풀이 강의','video','plain',r)}</div>
+    <div class="extra33">${review?after:btn('문항 풀이 강의','video','plain',r)+btn(bankLabel(q,'이 문항 유사문제'),'twin','soft',q)}</div>
    </section>
   </div></div>`);
  attach(s,q);
@@ -305,7 +305,8 @@ function saveCriterion33(k,value,memo){
  if(memo!==undefined){
   row.notes??={};if(memo)row.notes[k]=memo;else delete row.notes[k];
  }
- delete s.checks[q];save();mark()
+ if(s.checks[q]!=='again')delete s.checks[q];
+ save();mark()
 }
 function pointText33(t){
  return t.points===1?'1점':t.points===null?'점수 보류':t.points+' / 1점'
@@ -414,7 +415,8 @@ function mark(){
  }
  paint33(a);
  root.innerHTML=`<div class="wgHead"><h3>채점 기준</h3><strong>${esc(a.summary)}</strong></div>
-  <p class="wgAbout">기준당 1점 · 일부 충족 0.5점 · 오답 0점${a.missing?' · 직접 확인할 부분은 점수 범위로 표시합니다.':''}</p>
+  ${a.loss?`<p class="wgAbout">감점된 문항을 오답 노트에 담았습니다.</p>`:''}
+  <p class="wgAbout">학습용 채점 · 충족 1점 · 일부 근거 충족 0.5점 · 핵심 오류 0점${a.missing?' · 직접 확인할 부분은 점수 범위로 표시합니다.':''}</p>
   ${a.criteria.map(writingCriterion).join('')}`;
  $('#revise33').onclick=edit33;
  $('#print33').onclick=async()=>{
@@ -442,7 +444,7 @@ function mark(){
   if(!a.criteria[k]||!['auto','1','0.5','0','hold'].includes(el.value))return;
   saveCriterion33(k,el.value);root.querySelector('[data-wg-index="'+k+'"]')?.focus({preventScroll:true})
  };
- $$('.self button').forEach(t=>t.className=t.dataset.v===s.checks[q]?'selected':'plain')
+ $$('.self button').forEach(t=>t.className=t.dataset.v===essayReview40(z,s,q,a)?'selected':'plain')
 }
 
 // These exact, unambiguous answers do not extend to general free writing.
@@ -597,12 +599,12 @@ function solve(i){
  ${z.topics.map(t=>`<div class="nextlearn"><small>${t}</small><h3>${U(t).title}</h3><div class="row">${btn('개념 실험실','lesson','soft',t)+btn('단원 연습','similar','plain',t)}</div></div>`).join('')}</section></div>`);
 }
 function review(){
- let sets=rounds().map((qs,i)=>({qs,i,s:saved[g+'-'+i]})).filter(t=>t.s?.done);
+ let sets=rounds().map((qs,i)=>({qs,i,s:saved[g+'-'+i]})).filter(({s,qs})=>s&&(s.done||qs.some((z,j)=>j>=20&&(s.reviewed33?.[j]||essayReview40(z,s,j)))));
  render('review',title('오답 노트')+(sets.length?sets.map(({qs,i,s})=>{
  const missed=wrongIds(i);
- const waiting=qs.flatMap((z,j)=>(j>=20?!s.checks[j]:!answered(s,j))?[j]:[]);
- const rows=ids=>`<div class="rows noteList">${ids.map(j=>`<div><strong>${j+1}번　${esc(variant(qs[j]).skill)}</strong><span>${j>=20?s.checks[j]==='again'?'서술형 복습':'직접 확인':answered(s,j)?'오답':'미입력'}</span>${btn('해설 보기 ›','reviewq','text',i+','+j)}</div>`).join('')}</div>`;
- return `<section class="roundNote"><div class="sectionhead"><h2>실전 모의고사 ${i+1}회</h2><div class="row">${wrongVideoButton(i)}${btn('진단지','enter','soft',i)}</div></div>${missed.length?rows(missed):'<p>오답으로 표시된 문항이 없습니다.</p>'}
+ const waiting=qs.flatMap((z,j)=>(j>=20?(s.done||s.reviewed33?.[j])&&!essayReview40(z,s,j):s.done&&!answered(s,j))?[j]:[]);
+ const rows=ids=>`<div class="rows noteList">${ids.map(j=>`<div><strong>${j+1}번　${esc(variant(qs[j]).skill)}</strong><span>${j>=20?missed.includes(j)?'서술형 복습':'직접 확인':answered(s,j)?'오답':'미입력'}</span>${btn('해설 보기 ›','reviewq','text',i+','+j)}</div>`).join('')}</div>`;
+ return `<section class="roundNote"><div class="sectionhead"><h2>실전 모의고사 ${i+1}회</h2><div class="row">${wrongVideoButton(i)}${s.done?btn('진단지','enter','soft',i):btn('서술형 첨삭','essay30','soft',i)}</div></div>${missed.length?rows(missed):'<p>오답으로 표시된 문항이 없습니다.</p>'}
  ${waiting.length?`<details class="awaiting"><summary>미입력 · 확인 전 문항 ${waiting.length}개</summary>${rows(waiting)}</details>`:''}</section>`}).join(''):'<section class="blank"><h2>첫 모의고사를 풀어 볼까요?</h2><p>채점을 마치면 틀린 문항과 서술형 답안을 이곳에서 다시 볼 수 있습니다.</p>'+btn('모의고사 선택','home','primary')+'</section>'))
 }
 function learn(){
@@ -2104,7 +2106,7 @@ function result(){
  ${sets.length>1?`<p><strong>두 회차 모두 틀린 유형</strong>　${common.join(' / ')||'없음'}</p>`:''}</div>
  <div class="row reviewTools">${wrongVideoButton(r)}${btn('답안 수정','editAnswers','plain')}</div></div>
  <section id="bank"></section><div class="sectionhead"><h2>문항별 해설</h2><div class="row">${btn('전체 강의','video','soft',r)+btn('인쇄 · PDF','reportprint','plain')}</div></div>
- <div class="reviewnums">${set.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(s.checks[i]==='ok'?'확인':s.checks[i]==='again'?'복습':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
+ <div class="reviewnums">${set.map((z,i)=>btn((i+1)+' <span>'+(i>=20?(errors.includes(i)?'복습':essayReview40(z,s,i)==='ok'?'확인':'대조'):right(s,z,i)?'○':answered(s,i)?'×':'미입력')+'</span>','solve',i>=20?'manual':right(s,z,i)?'yes':'no',i)).join('')}</div>
  <div class="sectionhead wgSections"><h2>서술형 첨삭</h2><span>문항별 점수와 감점 보기</span></div>
  <p class="wgCaption">학습용 예상 점수입니다. 확인이 필요한 항목은 감점하지 않고 범위로 표시합니다.</p>
  <div class="essayrows">${set.slice(20).map((z,h)=>writingRow(z,s,h+20)).join('')}</div>
@@ -2137,9 +2139,20 @@ function proceed(){
 }
 
 const allIds=()=>data().map((_,i)=>i);
+// Derive review status from the current answer so a rescore also updates
+// saved papers. Keep a learner's explicit bookmark independent of the score.
+function essayReview40(z,s,i,assessment){
+ if(!s||s.pending34?.[i])return '';
+ const flag=s.checks?.[i];
+ if(flag==='again')return flag;
+ if(!s.done&&!s.reviewed33?.[i]&&!s.writingMarks?.[i]?.parts)return flag||'';
+ const a=assessment||writingAssessment(z,s,i);
+ if(a.loss>0)return 'again';
+ return !a.missing||flag==='ok'?'ok':'';
+}
 function wrongIds(round=r){
  const s=saved[g+'-'+round];if(!s)return [];
- return rounds()[round].flatMap((z,i)=>(i<20?answered(s,i)&&!right(s,z,i):s.checks[i]==='again')?[i]:[])
+ return rounds()[round].flatMap((z,i)=>(i<20?s.done&&answered(s,i)&&!right(s,z,i):essayReview40(z,s,i)==='again')?[i]:[])
 }
 function wrongVideoButton(i){
  const n=wrongIds(i).length;
@@ -2354,10 +2367,7 @@ function openPicker(round=r,restore={}){
 
  function draw(){
   // A draft is not a graded error. Only compare submitted objective answers.
-  const s=saved[key()],selected=choices[r];
-  const wrong=new Set(data().flatMap((z,i)=>s?.a&&answered(s,i)&&(
-   i<20?s.done&&!right(s,z,i):s.checks?.[i]==='again'
-  )?[i]:[]));
+  const selected=choices[r],wrong=new Set(wrongIds(r));
   const lists=data().map((z,i)=>{
    const all=bankItems([i],false,r),fresh=all.filter(a=>!saved.drilled?.[a.uid]);
    return {all,fresh};
@@ -3210,7 +3220,13 @@ document.addEventListener('click',e=>{
  case 'restart':delete saved['wrong-movie-'+key()];delete saved['viewed-wrong-'+key()];window.clearPhotos?.([20,21,22,23].map(photoId));delete saved[key()];save();exam(0);break;
  case 'result':result();break;
  case 'reviewq':{const [rr,ii]=v.split(',').map(Number);r=rr;solve(ii);break}
- case 'solve':solve(x);break;case 'check':state().checks[q]=v;save();mark();note('오답 노트에 반영했습니다.');break;
+ case 'solve':solve(x);break;case 'check':{
+  const s=state();
+  if(v==='ok'&&writingAssessment(data()[q],s,q).loss>0){
+   delete s.checks[q];save();mark();note('감점된 문항입니다. 채점 기준에서 점수를 수정하면 복습 목록에 반영됩니다.');break
+  }
+  s.checks[q]=v;save();mark();note('오답 노트에 반영했습니다.');break
+ }
  case 'lesson':case 'replay':lesson(v||unit);break;
  case 'skip':openLab();break;
  case 'pause':toggleLesson();break;

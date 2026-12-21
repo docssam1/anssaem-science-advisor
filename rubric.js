@@ -92,6 +92,8 @@
     t=replace(t,/(?<![a-z0-9])[il|](?=[01o5]\d?[g시분])/g,'1');
     t=replace(t,/(?<=[1-9])[il|](?=0g|0그램)/g,'1');
     t=replace(t,/킬로그램/g,'kg');
+    t=replace(t,/밀리그램/g,'mg');
+    t=replace(t,/킬로미터/g,'km');
     t=replace(t,/그램|그람/g,'g');
     t=replace(t,/미터/g,'m');
     return replace(t,/(?<=[물이지어오되하]지)안[다는아고]/g,'않다');
@@ -1167,9 +1169,412 @@ function scoreReason35(part,key,row,k){
  }
  return alternative35(key,k,row,part)
 }
+// Keep source ranges from the student's original text even after normalizing units.
+function mark40(row,part,pattern,score,reason=''){
+ for(const piece of part.sections){
+  const found=hits(piece.s,pattern);
+  if(!found?.length)continue;
+  const ranges=evidenceRanges(piece,found,score!==1);
+  return {...row,kind:score===1?'match':score===.5?'partial':score===0?'error':'conflict',
+   status:score===1?'found':'check',suggested:score,reason,ranges};
+ }
+ return row;
+}
+
+// Grades 3–4. Check the predicate and its subject before extending the phrase hints.
+function low40(key,k,row,part){
+ const s=part.full;
+ if(!s||row.kind==='manual'||disown35.test(s.replace(/알맞지않/g,''))||part.fragments.some(p=>/[“"]/.test(p.display)))return row;
+ const has=re=>re.test(s);
+ const mark=(re,score,reason)=>mark40(row,part,re,score,reason);
+ const wrong=(re,reason)=>mark(re,0,reason);
+ const doubt=/(?:지(?:는|도)?않|진않|지못|수(?:가|도)?없|기(?:가|도|는)?(?:어렵|어려|힘들|힘듭)|불가능|힘들어|수가못)/;
+ const denied=re=>new RegExp('(?:'+re.source+')[가-힣]{0,5}'+doubt.source);
+ const partial=(re,reason)=>mark(re,.5,reason);
+ // A second detail cannot rescue a reversed causal claim.
+ if(key==='3/21'){
+  const fail=denied(/빼앗|뺏|가져가|식히|시원해|증발|마르|조절|체온[을이]?낮/);
+  const reversed=/열[을이도]?(?:잘)?(?:안|못)(?:빼앗|뺏|가져)|(?:체온|몸의?온도)[이가를을]?(?:더)?(?:높아|오르|상승|올라|올리)(?!지않|는것을막)|몸이(?:더)?더워/;
+  const why='진흙의 물기가 증발하면서 몸의 열을 가져가므로 코끼리의 몸이 식어요.';
+  if(has(fail))return wrong(fail,why);
+  if(has(reversed)&&!has(/예방|막아|방지/))return wrong(reversed,why);
+  const dry=/(?:진흙|수분|물기|물[이가]).{0,14}(?:증발|마르|마를|말라|날아갈|수증기로)/;
+  if(has(dry)&&!has(/열|시원|식혀|식히|체온|더위|온도|따뜻|더워|덥/)&&row.kind!=='error')return partial(dry,'물이 마를 때 몸의 열이 어떻게 되는지 더 써 보세요.');
+ }
+ if(key==='3/22'){
+  const wet=/(?:연잎|잎속|잎안)(?:(?![.!?]).){0,21}?(?:빨아들|스며들|흡수|젖어|안굴러)(?![가-힣]{0,4}(?:않|못|어렵))/;
+  if(!k&&has(wet)&&!has(/안젖|스며들지않|스며들지못|흡수하지않/))return wrong(wet,'연잎에는 물이 잘 스며들지 않습니다. 표면에 맺힌 물방울은 잎을 따라 굴러갑니다.');
+  const neg=k?denied(/깨끗|청결|말끔|씻겨|떨어져|제거/):denied(/방수|발수|굴러/);
+  if(has(neg))return wrong(neg,k?'연잎은 물방울이 먼지까지 데려가 표면이 깨끗해요.':'연잎은 물이 스며들지 않고 잘 굴러가는 성질이 있어요.');
+  const water=/(?:방수|발수)(?:성|효과|기능)?(?:이|가|도|를|는)?(?:잘)?(?:있|되|돼|된|됩|한|하|해|됩|됨)|(?:안젖|젖지않|스며들지않|스미지않)/;
+  const clean=/(?:표면|연잎|잎)[이가을은도]?(?:늘|항상|계속|언제나)?(?:깨끗|청결|말끔)|(?:깨끗|청결|말끔)(?:한표면을|하게)?유지/;
+  if(row.kind!=='error'&&row.kind!=='conflict'&&!has(/(?:방수|발수).{0,4}(?:없|안되|안돼)|깨끗하지않|더러|방수(?:시계|옷)|깨끗한방/)){
+   if(!k&&has(water)&&has(/잎|표면|물방울/))return mark(water,1);
+   if(k&&has(clean))return mark(clean,1);
+  }
+ }
+ if(key==='3/23'){
+  const diff=/(?:주변|배경|환경|주위|잎|가지).{0,10}(?:다른색|색[이과깔]*달라|색[이과깔]*다르|다르다|다르게|비슷하지않|같지않|반대색|닮지않)(?!면|지않)|(?:색|빛깔).{0,10}(?:주변|배경|주위).{0,5}(?:달라|다르|다른|비슷하지않)/;
+  const fail=denied(/숨[기을]|피하|감추|보호하/);
+  const why='주변과 비슷한 색이 되면 천적이 번데기를 알아보기 어려워요.';
+  if(has(diff)&&!has(/다르면|달랐다면|다르다면|다르지않/))return wrong(diff,why);
+  if(has(fail))return wrong(fail,why);
+  const like=/(?:색|빛깔|주변|주위|잎|배경).{0,12}(?:비슷|닮|같은색|같은빛깔)/;
+  if(has(like)&&row.kind!=='error'&&row.kind!=='conflict'&&has(/인줄알고지나|알아채지못|발견하지못|찾지못/))return mark(like,1);
+ }
+ if(key==='3/44'){
+  const harder=/(?:힘[이을]|힘이더)(?:더|훨씬)?(?:많이|크게|더들|더써|더필요)|(?:더큰|큰|많은)힘[이을]?(?:필요|들|써|든)|(?:작은힘|적은힘).{0,12}(?:없|못|어렵|힘들)/;
+  const why='같은 높이까지 돌아서 오르면 길은 길어져도 더 작은 힘으로 올라갈 수 있어요.';
+  if(has(harder)&&!has(/큰힘이필요하지않|큰힘이필요없|직선|가파른길/))return wrong(harder,why);
+  const less=/(?:작은|적은|약한)힘(?:만)?으로.{0,10}(?:오르|올라|오를|갈수|갈때)|힘[이를을]?(?:별로안|덜|적게|조금만)(?:들|든|듭|쓰|써|필요)|힘[이을]?(?:줄어|아낄)/;
+  if(has(less)&&row.kind!=='error'&&row.kind!=='conflict'&&!has(/못|않|수없|가파를수록|급할수록|더급해/))return mark(less,1);
+ }
+ if(key==='3/45'){
+  // A product name and the animal it copies must belong to the same description.
+  const swap=[
+   /(?:물놀이용|수영용)?물갈퀴(?:는|:|[이은])(?:바로|동물)?(?:문어|오징어|하늘다람쥐|날다람쥐)|물갈퀴.{0,8}(?:문어의?빨판|다람쥐의?날개막)/,
+   /(?:압착|흡착)고무(?:는|:|[이은])?(?:바로|동물)?(?:개구리|오리|하늘다람쥐|날다람쥐)|(?:압착|흡착)고무.{0,10}(?:물갈퀴|날개막)/,
+   /윙[슈수]트(?:는|:|[이은])?(?:바로|동물)?(?:개구리|오리|문어)|윙[슈수]트.{0,9}(?:물갈퀴|빨판)/
+  ][k];
+  const why=['오리나 개구리가 물갈퀴로 물을 뒤로 밀어 앞으로 헤엄쳐요.','문어의 빨판이 물체에 잘 달라붙는 성질을 압착 고무에 이용해요.','하늘다람쥐는 다리 사이의 막을 펴서 미끄러지듯 내려와요.'][k];
+  if(has(swap))return wrong(swap,why);
+  const reversed=[/물을?(?:앞(?:쪽)?으로|가는방향으로)(?:밀|저|차)|(?:물갈퀴|넓은막).{0,12}(?:헤엄|수영).{0,5}(?:못|않|어렵)/,/(?:빨판|흡반).{0,18}(?:안붙|달라붙지않|붙지못|붙기어렵|달라붙기어려)/,/(?:날개막|비막|피막|사이의막).{0,8}(?:접|오므|안펴|펴지않)|(?:다람쥐|날개막).{0,24}(?:곧장솟|위로솟|활강하지못)/][k];
+  if(has(reversed))return wrong(reversed,why);
+  if(row.kind==='error'&&row.suggested===.5)return {...row,suggested:0};
+  const glide=/(?:하늘|날)다람쥐.{0,18}막을(?:넓게|활짝)?(?:펴|펼).{0,12}(?:날아|활강|내려)/;
+  if(k===2&&has(glide)&&!has(/않|못|안펴/)&&row.kind!=='error')return mark(glide,1);
+ }
+ if(key==='4/20'){
+  const down=/(?:땅|바닥|받침대|지면|제자리)[에과와]?(?:계속|그대로|딱|가만히|꼭)?(?:달라붙|붙|있|남|멈)|(?:로켓[이은]?|그래서)(?:아래|밑|바닥|땅)(?:쪽)?으로.{0,5}(?:떨어|내려|밀려|간다)|(?:안|못)(?:올라|솟|떠|뜨|날아|움직|밀어)/;
+  const fail=denied(/튀어오르|밀어내|밀리|밀지|솟|올라|뜨|날아|발사|움직/);
+  const why='같은 극끼리 서로 밀어 내므로 로켓을 눌렀다 놓으면 위로 튀어 올라요.';
+  if(has(down)&&!has(/붙지않|붙지못|다시떨어|다시내려/))return wrong(down,why);
+  if(has(fail))return wrong(fail,why);
+ }
+ if(key==='4/21'){
+  const speed=/(?:빠르[게기]|빨리|급격히|빠른속도로|금세|금방)(?:더|잘)?(?:약해|줄어|사라|감소|작아|소멸|감쇠)|(?:공기|공기중)[이가은는]?(?:물속?|수중).{0,6}보다.{0,9}(?:빠르|빨리|먼저)|(?:느리|느려|늦게|천천히)(?:전달|전해|도착|퍼|이동)|(?:빠르지|빠르지는|빨라지지)않/;
+  const far=/(?:멀리|먼거리|먼곳).{0,8}(?:안|못)(?:가|퍼|들|전달|전해|전파)|(?:멀리|먼거리|먼곳).{0,10}(?:전달|전해|전파|들리|퍼지|가|갈).{0,6}(?:어렵|어려|힘들|않|못|수없|불가능)|가까운곳(?:에서|까지)?만/;
+  if(!k&&has(speed)&&has(/빠르|공기|속도|속력|느리|느려|늦게|천천히/)&&!has(/빠르게전달|빨리전달|느리지않/))return wrong(speed,'소리가 약해지는 속도와 전달되는 속도를 구분해요. 같은 거리를 갈 때 물속에서 더 빨리 도착해요.');
+  if(k&&has(far))return wrong(far,'물속의 소리는 멀리까지 전달될 수 있어요.');
+ }
+ if(key==='4/23'){
+  const inflate=/(?:풍선[이은도]?|병안에서)(?:더|아주|쉽게|잘|훨씬|크게|금방|많이){0,3}(?:부푼다|부풉|부풀어|커진다|커집|커져)(?!오르지않|나지않)/;
+  if(k<2&&has(inflate)&&!has(/구멍을(?:내|뚫)|구멍이있|조금|거의|잘안|부풀지않|부풀어오르지않|커지지않/)){
+   if(!k)return wrong(inflate,'막힌 병 속의 풍선은 불어도 잘 부풀지 않아요.');
+   const volume=/(?:공기|기체).{0,10}(?:자리|공간).{0,4}차지(?!하지않)/;
+   if(has(volume)&&row.kind!=='error')return partial(volume,'공기가 자리를 차지한다는 점은 맞아요. 그래서 막힌 병 속에서는 풍선이 커질 공간이 부족해요.');
+  }
+  const still=/풍선.{0,12}(?:불어도|넣어도).{0,6}(?:그대로|변화가없|변하지않|거의안커|커지기어렵)/;
+  if(k===0&&has(still)&&row.kind!=='error')return mark(still,1);
+  const seal=/(?:막은뒤|막은후|막은상태|막고|막은다음|닫고).{0,14}풍선.{0,4}(?:불|붑|분다)|(?:구멍|틈).{0,9}(?:막지않|열어둬|열어두|안막)/;
+  if(k===2&&has(seal))return wrong(seal,'먼저 병에 구멍을 내고 풍선을 불어요. 풍선이 부풀면 구멍을 막아요.');
+ }
+ if(key==='4/44'){
+  const one=/(?:n|s|엔|에스|북|남)극(?:또는|혹은|이나|아니면|이거나|중에서?|[\/|])(?:n|s|엔|에스|북|남)극|(?:극|극을|극이|극중|극중에|극가운데)(?:단)?(?:하나만|한개만|한쪽만|한종류만)|(?:한쪽|한조각|한개|왼쪽|오른쪽)[은에는이가]{0,2}[ns]극(?:만|이되|이다|이고|,).{0,10}(?:다른|반대|나머지|왼쪽|오른쪽).{0,5}[ns]극|(?:두극|양극|[ns]극).{0,6}(?:생기지않|없다|없어|갖지않|되지않)/;
+  if(has(one)&&!has(/하나만.{0,5}(?:않|아니)|극만.{0,5}(?:않|아니)/))return wrong(one,'자석을 자르면 잘린 면에도 극이 생겨 두 조각 각각에 N극과 S극이 모두 있어요.');
+  const both=/(?:각각|조각마다|하나하나|각조각|자석마다|둘다|두조각모두).{0,10}(?:양극|두극|두개의극|두종류의극)/;
+  if(has(both)&&!has(/않|없|못|아니/)&&row.kind!=='error')return mark(both,1);
+ }
+ if(key==='4/45'){
+  const noSalt=/(?:염분|소금|염류|짠맛).{0,12}(?:들어있지않|녹지않|안녹|녹아있지않|없어|없다|없습|적어|적다)|(?:그대로|바로).{0,8}(?:마시기|쓰기|사용하기).{0,3}(?:쉽|좋|적합|편해)|맛이싱겁|짜지않/;
+  if(has(noSalt)&&!has(/적합하지않|좋지않|쉽지않/))return wrong(noSalt,'바닷물에는 소금 등이 녹아 있어 짜므로 그대로 마시거나 농사에 쓰기 어려워요.');
+  const dissolved=/(?:소금|염분|염류|소금기).{0,16}(?:녹아|녹은|포함|들어있|많[아다은기]|함유|짠맛|짜서|짜기|짭짤)/;
+  if(has(dissolved)&&!has(/없(?:어|다|습)|거의안|않(?:아서|기)|싱거|약해|침전|가라앉/) &&row.kind!=='error'&&row.kind!=='conflict')return mark(dissolved,1);
+ }
+ if(key==='4/46'){
+  const middle=/(?:대륙|육지|판|지각|지구|바다|해양)(?:의|에서)?(?:한가운데|가운데|중앙|중심|내부)(?:부|부분|쪽)?(?:에|에서)?(?:만|주로|많|몰려|집중|모여|분포|있|생기)|(?:화산|분화).{0,10}(?:중앙|중심|가운데|내부)(?:에|에서)?만/;
+  const off=/(?:판의?)?경계.{0,8}(?:멀리떨어|화산이없|생기지않|나타나지않|분포하지않|모이지않)|판.{0,3}경계가아니/;
+  const shape=/(?:띠|줄|선)(?:모양|형태|처럼)?.{0,6}(?:않|못|아니|없)|(?:무작위|골고루|고르게|아무렇게나).{0,5}(?:분포|흩어|퍼져)(?!지않)/;
+  const why='판의 경계 부근에 화산이 많이 모여 있어요.';
+  if(has(middle)&&!has(/일부|예외|드물게|가끔|간혹|에서도|가운데보다|중앙보다/)){
+   if(!k)return wrong(middle,why);
+   if(has(/띠|모양|줄지어/)&&!has(/화산(?:(?!경계[가는]|[.!]).){0,24}(?:띠|길게이어|긴줄)/))return wrong(middle,'지도에서 화산이 분포한 곳을 보면 좁고 긴 띠 모양으로 이어져요.');
+  }
+  if(k===0&&has(off))return wrong(off,why);
+  if(k===1&&has(shape))return wrong(shape,'화산이 자주 생기는 곳은 좁고 긴 띠 모양으로 이어져요.');
+ }
+ if(key==='4/47'){
+  const fail=denied(/번식|증식|늘어나|불어나|증가|활발|많아지|잘자라|수온이높아/);
+  const reversed=/(?:안|못)(?:번식|증식|늘어|자라)|(?:수온|온도).{0,6}(?:낮아|낮을|떨어|내려|낮은).{0,15}(?:활발|잘번식|잘증식|늘어|많아|증가)|(?:남세균|남조류|개체수|녹조).{0,10}(?:죽어|사라져|사라진|줄어|감소|약해|적어)(?!들지않|지않|하지않)|(?:번식|증식).{0,6}(?:힘듭|둔해|멈춰|느려|안된|안돼)/;
+  const why='여름에 물이 따뜻해지면 남세균이 활발하게 번식해 그 수가 늘어요.';
+  if(has(reversed))return wrong(reversed,why);
+  if(has(fail)&&!has(/겨울|추울때|온도가낮으면|차가우면|물이식으면|수온이낮아지면/))return wrong(fail,why);
+ }
+ return row;
+}
+
+// Grade 5/6 conceptual responses. Bind statements to the object they describe,
+// especially when two answers share the same numbered paragraph.
+function high40(key,k,row,part){
+ const s=part.full;
+ if(!s||row.kind==='manual'||disown35.test(s)||part.sections.length!==1)return row;
+ const mark=(re,pt,why)=>mark40(row,part,re,pt,why);
+ const wrong=(re,why)=>mark(re,0,why);
+ const right=re=>row.suggested===1||row.kind==='error'?row:mark(re,1);
+ const rel=(subject,stop,claim,n=54)=>new RegExp('(?:'+subject.source+')(?:(?!'+stop.source+')[^.!?;]){0,'+n+'}?(?:'+claim.source+')');
+ const has=re=>re.test(s);
+ switch(key+'/'+k){
+ case '5/20/0': {
+  const near=/(?:태양|해[가는])(?:(?!달[은이]).){0,32}?(?:지구(?:와의거리[가도]|로부터|에서|에)?(?:훨씬|더)?가[깝까]|(?:달보다|크지만|커도)(?:더|훨씬)?가[깝까]|멀지않|크지않)/;
+  if(has(near)&&!has(/가깝지않|가까운것은아/))return wrong(near,'태양은 달보다 실제로 훨씬 크고 지구에서 훨씬 멀리 있습니다.');
+  if(row.kind==='error'&&row.suggested===.5)return {...row,suggested:0};
+  break;
+ }
+ case '5/21/0': {
+  const reverse=/(?:강수량|비의양|구름|증발량)[이가도은는]?(?:더|오히려)?(?:줄|감소|적어|늘지않|증가하지않)|비[가도는](?:더)?(?:적게|덜|안)(?:내리|내려|온|와)/;
+  if(has(reverse)&&!has(/줄지않|감소하지않/))return wrong(reverse,'물이 더 많이 증발하면 구름이 많이 생기고 강수량이 늘어날 수 있습니다.');
+  break;
+ }
+ case '5/22/0': {
+  const denied=/(?:바다|바닷속|해저)(?:였던것|였다는것|인것)?[가이은는도]?(?:아니|아님|아닌|아닙|가아니)|바다였다고볼수없/;
+  if(has(denied))return wrong(denied,'어룡은 바다에 살았습니다. 화석이 발견된 이곳은 오래전 깊은 바다였습니다.');
+  if(!has(/않|못|아니|아닌|아닙|아님|얕은/))return right(/(?:깊은|깊었던|깊고넓은)(?:바다|바닷속|해저)(?:였|이었|입|이다|[.!]|$)|(?:바다|해저)(?:였|이었|였습니다|였다)/);
+  break;
+ }
+ case '5/23/1':
+ case '5/23/2': {
+  const ga=/과(?:[는가]|자|글[자씨]|:)/,hak=/학(?:[은이]|자|글[자씨]|:)/;
+  const near=k===1,at=p=>rel(near?ga:hak,near?hak:ga,p,45);
+  const flip=/(?:거꾸로|반대로|반전|뒤집[혀히힌]|뒤바[뀌뀐뀝]|왼쪽과오른쪽[이도]?바[뀌뀐뀝]|좌우[가도는]?(?:서로)?(?:바[뀌뀐뀝]|반대))(?![가-힣]{0,4}지않)/;
+  const upright=/(?:바르게|바로보|바로선|똑바로|바른방향|정립|좌우[가도는]?(?:그대로|안바뀌|바뀌지않)|방향[은이도]?(?:같|그대로|바르|원래대로))(?![가-힣]{0,4}지않)/;
+  const large=/(?:크[게고다]|커[지졌져진집보]|확대)(?![가-힣]{0,3}지않)/,small=/(?:작[게고다아]|축소)(?![가-힣]{0,3}지않)/;
+  const reason=near?'컵 가까이의 ‘과’는 좌우가 그대로이고 더 크게 보입니다.':'멀리 있는 ‘학’은 좌우가 뒤바뀌고 더 작게 보입니다.';
+  for(const re of [at(near?flip:upright),at(near?small:large)])if(has(re))return wrong(re,reason);
+  const direction=at(near?upright:flip),size=at(near?large:small);
+  if(has(direction)&&has(size))return right(direction);
+  if(row.suggested!==1&&(has(direction)||has(size)))return mark(has(direction)?direction:size,.5,'크기와 방향을 함께 쓰세요. '+reason);
+  break;
+ }
+ case '5/44/0':
+ case '5/44/1': {
+  const unstable=/b(?:쪽)?[가는이은]?(?:더)?(?:불안정|안정[되지하]{1,3}않)|a(?:쪽)?[가는이은](?:더)?안정(?![되하]지않)/;
+  const noFood=/(?:다른|대신)(?:(?![.!?]).){0,30}(?:전혀없|하나도없|갈수없|수없|굶어죽|먹지못)|(?:먹이|먹을것).{0,12}모두굶어죽/;
+  if(k&&has(noFood)&&!has(/없지않|굶어죽지않/))return wrong(noFood,'먹이 관계가 복잡하면 한 먹이가 부족하더라도 다른 먹이로 살아갈 수 있습니다.');
+  if(k&&has(unstable)&&!has(/다른|대신|대체/))return {...row,kind:'omitted',ranges:[],suggested:0,reason:'한 먹이가 부족하더라도 다른 먹이를 먹을 수 있다는 설명이 빠졌습니다.'};
+  if(!k&&has(unstable))return wrong(unstable,k?'먹이 관계가 복잡한 B에서는 한 먹이가 부족해져도 다른 먹이로 살아갈 수 있습니다.':'여러 먹이 사슬이 연결된 생태계 B가 더 안정적입니다.');
+  if(!k&&/^(?:생태계)?b(?:이다|입니다|예요|다)?[.!]?$/.test(s))return right(/b/);
+  if(k&&row.kind!=='error'){
+   const backup=/(?:다른|대신|대체|쥐나|또다른|여분).{0,22}(?:먹을수있|먹고살|먹을게있|먹이가있|먹을수있어|먹을수도있|먹이를먹|먹으면|먹이로살|잡아먹|먹는다|먹습니다)/;
+   if(has(backup)&&!has(/먹지못|먹을수없|먹고살.{0,5}없|굶어죽/))return right(backup);
+   if(!has(/다른|대신|대체|쥐나|바꿔|여러가지.{0,5}먹을/)&&has(/먹이.{0,16}(?:복잡|얽|여러방향|여러갈래)/))return mark(/먹이.{0,16}(?:복잡|얽|여러방향|여러갈래)/,.5,'한 먹이가 부족해져도 대신 먹을 것이 있다는 설명을 덧붙이세요.');
+  }
+  break;
+ }
+ case '5/45/0': {
+  const expansion=/(?<!(?:바깥|외부|밖)의?(?:공기의?)?)(?:부피|기압|압력)[가이은는도]?(?:더|오히려)?(?:늘|커|높아|증가|상승|팽창|줄어?들지않|줄지않|감소하지않)|(?:공기|기체)[가는]?(?:식어[서도]?|식으면서)?팽창|식지않/;
+  if(has(expansion)&&!has(/(?:늘어나|늘|커지|높아지|팽창하|증가하)지않/))return wrong(expansion,'촛불이 꺼지면 컵 안의 공기가 식어 부피가 줄고 안쪽 압력이 낮아집니다.');
+  const cool=/(?:공기|기체)[가는]?(?:다시)?식[어고으는었]|온도[가는]?(?:내려|낮아|떨어)|냉각/;
+  const shrink=/부피[가도는]?(?:점점|더)?(?:줄|작아|감소)|(?:공기|기체).{0,8}수축/;
+  if(has(cool)&&has(shrink)&&!has(/지않|지못/))return right(shrink);
+  if(has(cool)&&!has(shrink)&&row.kind!=='error'&&row.suggested!==1)return mark(cool,.5,'공기가 식으면 부피가 어떻게 변하는지도 쓰세요.');
+  break;
+ }
+ case '5/46/1': {
+  const slight=/(?:부피|용적)[가는이은]?(?:살짝|약간|조금만?|조금씩|아주조금)(?:크|커|늘|변|달라|증가)/;
+  if(has(slight)&&!has(/않|못|없/))return right(slight);
+  const change=/(?:부피|용적)[가은는이]?(?:무려|약)?(?:\d{2,}배|[1-9]\d*배로|몇배|두배|열배|많이(?:달라|변|늘|증가)|크게(?:변|달라))/;
+  if(has(change)&&!has(/(?:변하지|변하진|달라지지|늘지|늘어나지|증가하지)않/))return wrong(change,'소금을 물에 녹이면 부피는 처음 물의 부피와 큰 차이가 없습니다.');
+  break;
+ }
+ case '5/47/0': {
+  const fail=/(?:먼지|이물질|불순물|세균|미세먼지)[가이을를도는은]?(?:(?:제대로|잘|전혀|거의|다|충분히|많이)){0,3}(?:걸러(?:내|주|지)?지(?:도|는)?(?:않|못)|거르지(?:도|는)?(?:않|못)|거를수없|안걸러|못거르|덜걸러|막지못|여과되지않)/;
+  const mouth=/입으로|입호흡|입을통|입안|입속/;
+  const nose=/코털|점액|콧속|코안|코로|코의/;
+  if(has(fail)){
+   if(has(mouth)&&!has(rel(/코로|코에서는/,mouth,fail)))return right(fail);
+   if(has(nose))return wrong(fail,'코털과 점액은 먼지를 거릅니다. 입으로 숨을 쉬면 이 작용이 줄어듭니다.');
+  }
+  const reversed=rel(/입으로|입호흡/,nose,/(?:이물질|먼지)[이가을를]?(?:모두|잘|더잘|다|깨끗하게)?(?:걸러[진져집주]|거른|거릅|거를수있)/);
+  if(has(reversed)&&!has(/지않|지못|덜걸러/))return wrong(reversed,'입으로 숨을 쉬면 코를 거치지 않아 먼지가 덜 걸러집니다.');
+  const filters=/(?:코털|점액|콧속|코로).{0,24}(?:먼지|이물질).{0,4}(?:거른|거릅|거르|걸러|여과|막아|잡아)/;
+  if(!has(mouth)&&has(filters)&&!has(/않|못|없|아니/))return right(filters);
+  break;
+ }
+ case '5/47/1':
+ case '5/47/2': {
+  const source=k===1?/호흡|폐[가로는에를]|숨쉬/:/순환|혈액|피[가를는]|온몸에|세포에/;
+  const other=k===1?/순환|혈액|피[가를는]/:/호흡기관|폐[가로는에를]/;
+  const lack=rel(source,other,/산소.{0,14}?(?:모자라|모자랄|부족|얻지못|공급되지않|전달되지않|보내지못|받지못|공급하지못|나르지못|전해지지않)/);
+  const plenty=rel(source,other,/산소[가를는의양]{0,3}(?:더)?(?:충분히(?:얻는|얻을수있|공급[된되]|받|전달)|충분하|넉넉하|부족하지않|잘공급[된되])/);
+  if(has(plenty)&&!has(/(?:전달|공급)되지않/))return wrong(plenty,k===1?'문제의 상황에서는 숨쉬기 힘들어 충분한 산소를 얻지 못합니다.':'피가 온몸에 나르는 산소가 부족해질 수 있습니다.');
+  if(has(lack)&&!has(/부족하지않|모자라지않|부족해질수없/))return right(lack);
+  break;
+ }
+ case '6/21/0':
+ case '6/21/1':
+ case '6/21/2':
+ case '6/21/3': {
+  if(row.kind==='error'&&row.suggested===.5&&k<2)return {...row,suggested:0};
+  const single=/단일창|홑창|한겹(?:짜리)?창|유리(?:가)?한장(?:뿐인창)?/,double=/이중창|두겹창|유리(?:가)?두장|두창사이/;
+  const at=p=>rel(k%2?double:single,k%2?single:double,p,75);
+  const drops=/(?:물방울|결로|이슬)[이가은는도]?(?:더|많이|잘)?(?:많|생[겨긴기깁]|맺[혀힌히힙]|나타)(?![가-힣]{0,3}지않)/;
+  const dry=/(?:물방울|결로|이슬)[이가은는도]?(?:거의|더|잘)?(?:덜|적|안|없|생기지않|맺히지않|줄|감소)/;
+  const warm=/(?:실내|방|온도|기온|집안)[가이은는도]?(?:더|훨씬)?(?:금세|금방|빨리|더빨리|빠르게|먼저|쉽게)(?:오[르른]|올라|높아|더워|뜨거|따뜻|상승)/;
+  const cold=/(?:오래|더|계속)?(?:시원|서늘|냉방.{0,5}유지|천천히(?:오르|높아|더워|올라)|덜더워)/;
+  const subject=k%2?double:single;
+  const comparison=/(?:이있는집보다|집보다|을쓴집보다|에비해|과비교해|보다)/;
+  const bad=rel(new RegExp('(?:'+subject.source+')(?!'+comparison.source+')'),k%2?single:double,[dry,drops,cold,warm][k],75);
+  if(has(bad)&&!has(/(?:맺히|생기|시원하|더워지|오르)지않는것/))return wrong(bad,[
+   '겨울에 단일창의 차가운 유리에 수증기가 응결해 물방울이 맺힙니다.',
+   '이중창은 안쪽 유리가 덜 차가워져 물방울이 덜 맺힙니다.',
+   '여름에 단일창은 바깥 열이 들어오기 쉬워 실내 온도가 빨리 오릅니다.',
+   '이중창은 열의 이동을 줄여 실내를 더 오래 시원하게 유지합니다.'
+  ][k]);
+  if(k===0&&has(/수증기/)&&has(/차가|차갑|찬유리|찬창|식어/)&&has(at(/물방울(?:이|로)(?:변|생|맺|되)/)))return right(at(/물방울(?:이|로)(?:변|생|맺|되)/));
+  if(k===1&&has(at(/열.{0,10}(?:덜|줄|차단|막)/))&&has(at(dry)))return right(at(dry));
+  if(k===2&&has(at(/(?:열|더운공기).{0,10}(?:전달|전해|들어)/))&&has(at(warm)))return right(at(warm));
+  break;
+ }
+ case '6/22/0':
+ case '6/22/1': {
+  if(row.kind==='error'&&row.suggested===.5&&/소다[는가도]?(?:(?:식초|김치)처럼)?(?:강한|약한)?산성|산성인소다/.test(s))return {...row,suggested:0};
+  const reverse=k?/기름(?:때)?.{0,12}(?:안녹|녹이지못|제거하지못|잘안닦|떨어지지않|제거되지않|더붙|녹지않|더단단)/:/(?:산성|신맛|산도)[이가을를은는도]?(?:오히려|훨씬|더|더욱)?(?:강|세[지져진]|늘|심해|커|증가|진해|높|약해지지않|줄지않)|더(?:욱)?시어/;
+  if(has(reverse)&&!has(/강해지지않|강하지않|세지지않|증가하지않/))return wrong(reverse,k?'염기성인 소다는 기름때를 쉽게 제거하도록 돕습니다.':'염기성인 소다는 김치의 산성을 약하게 해 신맛을 줄입니다.');
+  const base=/(?:염기성|알칼리성)/;
+  if(has(base)&&!has(/않|못|없|아니/)&&row.kind!=='error'){
+   const action=k?/기름(?:때)?.{0,9}(?:제거|녹|분해|없애|닦|떼|떨어)/:/(?:산성|신맛).{0,8}(?:약|줄|중화|감소|누그러|덜|낮)|중화/;
+   if(has(action))return right(action);
+   if(row.suggested!==1)return mark(base,.5,k?'염기성 소다가 기름때를 제거하는 데 어떤 도움을 주는지도 쓰세요.':'염기성 소다가 신맛을 줄이는 까닭도 쓰세요.');
+  }
+  break;
+ }
+ case '6/23/1': {
+  const escape=/흙으로돌아가지않|뿌리.{0,12}흡수하지못|(?:용기|병)밖으로빠져나/;
+  if(has(escape)&&!has(/빠져나가지않/))return wrong(escape,'수증기가 맺혀 생긴 물이 흙으로 돌아가면 뿌리가 다시 흡수합니다.');
+  const cycle=/수증기.{0,12}(?:맺|응결|물방울).{0,15}흙.{0,10}뿌리.{0,9}(?:흡수|빨아들)/;
+  if(!has(/못|않|없/))return right(cycle);
+  break;
+ }
+ case '6/23/2':
+ case '6/23/3': {
+  const co2=rel(/광합성/,/호흡/,/(?:이산화탄소|co2)[를가]?(?:내보|방출|배출|생성|만들|내놓)|(?:만든|생긴|내보낸)(?:이산화탄소|co2)/,15);
+  const oxygen=rel(/호흡/,/광합성/,/(?:산소|(?<!c)o2)[를가]?(?:내보|방출|배출|생성|만들|내놓)|(?:만든|생긴|내보낸)(?:산소|o2)/,15);
+  if(has(co2)&&!has(/만들지않|배출하지않|내보내지않/)&&k===2&&(has(oxygen)||!has(/만든이산화탄소|내보낸이산화탄소|만들어두/)))return wrong(co2,'호흡으로 나온 이산화 탄소를 광합성에 씁니다.');
+  if(has(oxygen)&&k===3&&!has(/내보낸산소|만든산소|내놓은산소/)&&!has(/만들지않|배출하지않|내보내지않/))return wrong(oxygen,'광합성으로 생긴 산소를 호흡에 씁니다.');
+  if(k===3&&!has(/못|않|없/))return right(/(?:햇빛|빛|광합성).{0,12}(?:만든|생긴|나온)산소로.{0,20}(?:숨을?쉬|숨을?쉰|호흡)/);
+  break;
+ }
+ case '6/44/0': {
+  const peak=/(?:15시(?![0-9]|반|간)|15:00|오후(?:세|3)시(?![0-9]|반|간))(?![가-힣]{0,2}아니)/;
+  const late=rel(/지면|지표면|땅|최고|가장높|정답/,/햇빛|햇볕|태양|한낮/,peak,25);
+  if(has(late)&&!has(/아니|아님|않|또는/))return mark(late,1);
+  if(has(peak)&&s.length<15&&!has(/아니|아님|않|또는|[0-9]시[와나]|오전/))return right(peak);
+  break;
+ }
+ case '6/44/1': {
+  if(!has(/못|않|동시에/))return right(/(?:땅|지면|지표면).{0,8}열.{0,7}쌓.{0,18}(?:나중|후|뒤|늦)/);
+  break;
+ }
+ case '6/44/2': {
+  const reverse=/(?:따뜻한|더운|뜨거운|따듯한)(?:바다의?)?(?:해풍|공기|바람)|(?:해풍|바람)[은이가도](?:더)?(?:따뜻|뜨거|덥)|(?:육지|땅|해안)(?:쪽)?에서바다(?:쪽)?로/;
+  if(has(reverse)&&!has(/따뜻하지않|뜨겁지않|불지않/))return wrong(reverse,'오후에는 육지가 바다보다 더 뜨거워져 바다에서 육지로 시원한 바람이 붑니다.');
+  break;
+ }
+ case '6/45/0':
+ case '6/45/1': {
+  const wall=/단열재|벽/,window=/다중창|이중창|유리사이|공기층/;
+  const reverse=rel(k?window:wall,k?wall:window,/(?:전도|대류|열의이동)[가이는도을를]?(?:더|모두|둘다|더욱)?(?:증가|많|늘|활발|커|잘[된되]|촉진|빨라|강해|높|빨리)/);
+  if(has(reverse)&&!has(/증가하지않|늘지않|잘되지않/))return wrong(reverse,k?'유리 사이 공기층은 열의 전도와 대류를 모두 줄입니다.':'단열재는 벽을 통한 열의 전도를 줄입니다.');
+  break;
+ }
+ case '6/47/0': {
+  const west=/서쪽(?:하늘)?(?:쪽)?(?:으로|에|에서|이|입|이다|[.!]|$)|서편(?:하늘)?/;
+  if(has(west)&&!has(/아니|아닌|아님|안보|않|못|없|동쪽|남쪽|북쪽|달만|자리만|달은|자리는/))return right(west);
+  break;
+ }
+ case '6/47/1':
+ case '6/47/2': {
+  const moon=/(?<!네|넉|4|한)달[은이을도]/,stars=/(?:페가수스(?:자리)?|별자리)[는가를도]?/;
+  const show=/(?<!안)(?:보[인일여입]|볼수있|관찰할수있|찾을수있)/,hide=/안보|보이지않|볼수없|못보|관찰할수없|찾을수없/;
+  const at=p=>rel(k===1?moon:stars,k===1?stars:moon,p,18);
+  const reverse=at(k===1?hide:show);
+  if(has(reverse)&&!has(/없지않|없는것은아|있지않/))return wrong(reverse,k===1?'문제의 조건에서 네 달 뒤 같은 시각에 달은 볼 수 있습니다.':'문제의 조건에서 네 달 뒤 같은 시각에 페가수스자리는 볼 수 없습니다.');
+  if(!has(/아니|않는것은|있지않/))return right(at(k===1?show:hide));
+  break;
+ }
+ }
+ return row;
+}
+
+// Numeric answers need dimensionally correct results. Credit a correct setup
+// separately from the arithmetic. No transfer of evidence between A and B.
+function number40(key,k,row,part){
+ const s=part.full;
+ if(!s||part.sections.length!==1||part.fragments.some(p=>/[“"]/.test(p.display)))return row;
+ const mark=(m,score,why='',start=0)=>mark40(row,part,()=>[span(m,start)],score,why);
+ const conflict=()=>({...row,kind:'conflict',suggested:null,reason:'서로 다른 값이 있습니다. 최종 답과 단위를 확인하세요.'});
+ if(key==='5/46'){
+  if(disown35.test(s))return row;
+  const rule='물 100 g에 소금 10 g을 더하면 소금물의 무게는 110 g입니다.';
+  const op=/(?<![\d.])(?:100g?(?:-|−|×|곱하기|÷|빼기|\/)10|10g?(?:-|−|×|곱하기|÷|빼기|\/)100)(?!\d)/.exec(s);
+  if(op)return mark(op,0,'소금이 녹아도 무게가 남으므로 두 무게를 더합니다. '+rule);
+  const work=/(?<![\d.])(?:100g?\+10g?|10g?\+100g?)(?![\da-z])|(?:100g(?:과|에|하고|이랑|와|의)(?:소금)?10g|10g(?:과|에|하고|이랑|와|의)(?:물)?100g)(?:을|를)?(?:모두|서로)?(?:합|더)|(?:물과소금|소금과물|두물질)의?무게를?(?:합하|합치|합한|더하|더한)/.exec(s);
+  const masses=[...s.matchAll(/(?<![\d.,])[-−]?\d+(?:\.\d+)?(?:kg|mg|g)(?![a-z0-9])(?:\/[a-z가-힣]+)?/g)].filter(m=>!work||m.index>=work.index+work[0].length);
+  const final=masses.filter(m=>!/^(?:도무게|이던물|이었던물|을(?:물|다녹)|의소금(?!물)|과|에|하고|이랑|와|의물|\+|을녹|을넣|인물)/.test(s.slice(m.index+m[0].length)));
+  const ok=m=>/^(?:0*110(?:\.0+)?g|0*\.110*kg|0*110000(?:\.0+)?mg)$/.test(m[0]);
+  if(final.length>1&&final.some(ok)&&!final.every(ok))return conflict();
+  const missing=/(?:^|=|무게는|답은)(\d+(?:\.\d+)?)(?=$|[.,]|이[다고]|입니다)/.exec(s);
+  const last=final.at(-1)||missing;
+  if(last){
+   if(ok(last)&&/녹아서.{0,10}(?:무게|질량).{0,3}(?:없어|사라)/.test(s))return row;
+   if(ok(last))return row.kind==='error'&&row.suggested===0?row:mark(last,1);
+   return mark(last,work ? .5 : 0,(work?'두 무게를 더한 과정은 맞았습니다. 결과의 수와 단위를 확인하세요. ':'무게의 값과 단위를 함께 써야 합니다. ')+rule);
+  }
+  if(work&&row.suggested!==1)return mark(work,.5,'두 무게를 더한 과정은 맞았습니다. '+rule);
+  return row;
+ }
+ if(k<3){
+  if(row.kind==='error'||disown35.test(s))return row;
+  if(!/분|시각|속[력도]|빠르|천천히|같이|멈|함께|일정|거리|기울기|그래프|구간|달[리려린렸]|뛰|쉬|정지|앞서|운동|출발|이동|따라잡|나란|느리|빨리|등속|휴식|초|km|[0-9]m/.test(s)&&/(?:a와b|b와a|둘다|두사람)/.test(s)&&s.length>6)
+   return mark40(row,part,/[^.!?]+/,0,'두 사람의 달리기를 그래프의 구간에 따라 설명해야 합니다. '+row.label.replace(/^\(1\)\s*/,''));
+  if(k===1)return mark40(row,part,/5분째?부터6분(?:동안|간)(?:쉬|멈|정지).{0,9}11분째?.{0,7}다시(?:출발|뛰|달).{0,12}17분/,1);
+  if(k===2)return mark40(row,part,/b[는가:]?(?:출발부터)?17분(?:동안|내내|까지)(?:계속)?같은시간에같은거리(?:씩|를|만큼)(?:달|뛰|이동)/,1);
+  return row;
+ }
+ const who=k===3?'a':'b',n=k===3?200:300,d=n*3;
+ const parts=[...s.matchAll(/[ab](?![a-z])(?:(?![ab](?![a-z])).)*/g)].filter(m=>m[0][0]===who);
+ if(parts.length!==1)return row;
+ const seg=parts[0],line=seg[0],offset=seg.index;
+ const hint=who.toUpperCase()+'는 남은 '+d+' m를 3분에 가야 하므로 최소 속력은 '+d+' m ÷ 3분 = '+n+' m/분입니다.';
+ const instead=/([−-]?\d+(?:\.\d+)?(?:km|cm|m)\/(?:시간|분|min|h|초|s))(?:이|가)?아니라/.exec(line);
+ if(disown35.test(line)&&!instead)return row;
+ const start=instead?instead.index+instead[0].length:0;
+ const op=/(?<![\d.])(\d+(?:\.\d+)?)(km|m)?(?:를|을)?(?:남은)?(÷|\/|나누기|×|x|\*|곱하기|더하기|빼기|\+|−|-)(\d+(?:\.\d+)?)(분|초|시간|min|s|h)?(?!\d)/.exec(line);
+ const prose=/(?<![\d.])(\d+(?:\.\d+)?)(km|m)(?:이상을|이상|를|을|만)?(?:남은)?(\d+)(분|초|시간)(?:으?로|에|을|를)?(?:나누|나눈|나눠|나눴|곱하|곱한|곱해)/.exec(line);
+ let work=null;
+ const metres=(x,u)=>Number(x)*(u==='km'?1000:1),minutes=(x,u)=>Number(x)*({초:1/60,s:1/60,h:60,시간:60}[u]||1);
+ for(const m of [op,prose]){
+  if(!m||m.index<start)continue;
+  const explicit=m===op,duration=explicit?m[4]:m[3],unit=explicit?m[5]:m[4];
+  if(explicit&&/[-−]/.test(m[3])&&(!unit&&+duration>30||m[2]==='km'))continue;
+  if((explicit?!/^(?:÷|\/|나누기)$/.test(m[3]):/곱/.test(m[0]))||metres(m[1],m[2])!==d||minutes(duration,unit)!==3)
+   return mark(m,0,'남은 거리를 남은 시간으로 나누는 식을 확인하세요. '+hint,offset);
+  work=m;
+ }
+ const dist=/(?<![\d.])(\d+(?:\.\d+)?)(km|m)(?:이상을|를|을|만)?(?:남은)?3분(?:안|이내|동안|에)|3분(?:안에|이내에|동안에?)?(\d+(?:\.\d+)?)(km|m)(?!\/)|남은(?:거리|길이)(?:는|가|은|이)?(\d+(?:\.\d+)?)(km|m)(?!\/)/.exec(line);
+ if(dist&&dist.index>=start&&metres(dist[1]||dist[3]||dist[5],dist[2]||dist[4]||dist[6])!==d)
+   return mark(dist,0,'남은 거리가 다릅니다. '+hint,offset);
+ const values=[...line.matchAll(/(?<![\d.])(?:([−-]?\d+(?:\.\d+)?)(km|cm|m)\/(시간|분|minute|min|h|초|s)|(?:분당|1분에)(\d+(?:\.\d+)?)(km|m|cm))(?![a-z0-9])/g)].filter(m=>m.index>=start);
+ const correct=m=>Math.abs(Number(m[1]||m[4])*({m:1,cm:.01,km:1000}[m[2]||m[5]])/minutes(1,m[3])-n)<1e-6;
+ if(values.length>1&&values.some(correct)&&!values.every(correct))return conflict();
+ if(values.length){
+  const val=values.at(-1);
+  if(correct(val))return mark(val,1,'',offset);
+  return mark(val,work ? .5 : 0,(work?'나눗셈 식은 맞았습니다. 계산 결과와 단위를 확인하세요. ':'속력의 값과 단위를 함께 확인하세요. ')+hint,offset);
+ }
+ const bare=/(?:[ab](?:는|가|:|=)?|최소속력은|=)(?:[-−]?\d+(?:\.\d+)?)m?(?=입니다|이다|이고|이에요|예요|이야|[,.]|$)/.exec(line);
+ if(bare||work)return mark(bare||work,work ? .5 : 0,(work?'나눗셈 식은 맞았습니다. ':'')+'답에 속력 단위까지 써 주세요. '+hint,offset);
+ return row;
+}
+function gradeCriterion40(key,k,row,part){
+ if(row.kind==='manual')return row;
+ const judged=scoreReason35(part,key,row,k);
+ if((key==='5/46'&&k===0)||key==='6/46')return number40(key,k,judged,part);
+ return (key[0]<'5'?low40:high40)(key,k,judged,part);
+}
 window.scoreWriting35=(grade,id,text,submitted=false,hasPhoto=false)=>{
  const key=grade+'/'+id,parts=split(text),guide=window.writingGuide(grade,id,text);
- const rows=guide.map((row,k)=>row.kind==='manual'?row:scoreReason35(parts[row.part],key,row,k));
+ const rows=guide.map((row,k)=>gradeCriterion40(key,k,row,parts[row.part]));
  // Treat omissions only on submitted text. A photo may contain drawing or
  // handwritten work outside the portion selected for recognition.
  if(!submitted||hasPhoto||!String(text).trim())return rows;
@@ -1179,7 +1584,7 @@ window.scoreWriting35=(grade,id,text,submitted=false,hasPhoto=false)=>{
  return rows.map((row,k)=>{
   if(row.kind==='manual'||row.suggested!==null||row.kind==='conflict')return row;
   const full=parts[row.part].full;
-  const denied=/^(?:모르(?:겠(?:다|습니다|어요|음)?)?|잘모르겠습니다|패스|무응답|안씀|없음|생략|몰라요?)[.!?]*$/.test(full);
+  const denied=/^(?:모르(?:겠(?:다|습니다|어요|음)?)?|(?:잘)?모릅니다|잘모르겠습니다|패스|무응답|안씀|없음|생략|몰라요?)[.!?]*$/.test(full);
   const missing=!full&&labels.length>0;
   const context=contexts35[key]?.[k];
   const other=rows.some((r,j)=>j!==k&&r.part===row.part&&r.suggested!==null);
